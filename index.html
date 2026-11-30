@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>毎日ゲーム工房 | Daily Game Lab</title>
-<meta name="description" content="毎日1本、ブラウザですぐ遊べるミニゲームを公開中。スマホでもPCでも遊べます。">
-<meta property="og:title" content="毎日ゲーム工房 | Daily Game Lab">
-<meta property="og:description" content="毎日1本、ブラウザですぐ遊べるミニゲームを公開中。">
+<title>ふーさんのゲーム工房 | Fu-san's Game Lab</title>
+<meta name="description" content="完全無料。ブラウザで遊べるファンタジーゲームを公開していきます。スマホでもPCでも、インストール不要。">
+<meta property="og:title" content="ふーさんのゲーム工房 | Fu-san's Game Lab">
+<meta property="og:description" content="完全無料。ブラウザで遊べるファンタジーゲームを公開していきます。スマホでもPCでも、インストール不要。">
 <style>
   :root {
     --bg: #12131a;
@@ -131,17 +131,17 @@
 </head>
 <body>
 <header class="wrap top">
-  <a class="logo" href="./">毎日ゲーム<span>工房</span></a>
+  <a class="logo" id="logo" href="./">ふーさんのゲーム<span>工房</span></a>
   <select class="lang" id="lang" aria-label="Language">
-    <option value="ja">日本語</option>
+    <option value="ja">Japanese</option>
     <option value="en">English</option>
   </select>
 </header>
 
 <section class="hero">
   <div class="wrap">
-    <h1 id="heroTitle">毎日1本、遊べるゲームを。</h1>
-    <p id="heroText">ブラウザですぐ遊べるミニゲームを毎日1本作って公開しています。スマホでもPCでも、インストール不要。</p>
+    <h1 id="heroTitle">さあ、冒険の旅に出よう！</h1>
+    <p id="heroText">完全無料。ブラウザで遊べるファンタジーゲームを公開していきます。スマホでもPCでも、インストール不要。</p>
     <div class="progress">
       <div class="row"><span id="progLabel">100本チャレンジ</span><b><span id="done">0</span> / 100</b></div>
       <div class="meter"><div id="meter" style="width:0%"></div></div>
@@ -157,7 +157,7 @@
   <div class="grid" id="grid"></div>
 </main>
 
-<footer class="wrap" id="footer">© 毎日ゲーム工房</footer>
+<footer class="wrap" id="footer">© ふーさんのゲーム工房</footer>
 
 <script>
 {
@@ -174,28 +174,68 @@
       date: "2026-11-30",
       level: 1,
       icon: "🐉",
-      ja: { title: "Dragon Attack", text: "10秒間の連打でドラゴンを何体倒せるか勝負！ボスの画像は好きな写真に変えられます。" },
+      ja: { title: "ドラゴンアタック", text: "10秒間の連打でドラゴンを何体倒せるか勝負！ボスの画像は好きな写真に変えられます。" },
       en: { title: "Dragon Attack", text: "Tap like crazy for 10 seconds. How many dragons can you beat? Use your own boss image!" }
+    },
+    {
+      id: "game002",
+      date: "2026-12-01",
+      level: 1,
+      icon: "👁️",
+      ja: { title: "メデューサの眼光", text: "メデューサの目が光った瞬間にタップ！5回の平均反応速度で勝負。フライングすると石にされます。" },
+      en: { title: "Medusa's Gaze", text: "Tap the instant Medusa's eyes glow! Your score is the average of 5 tries. Tap too early and you turn to stone!" }
+    },
+    {
+      id: "game003",
+      date: "2026-12-02",
+      level: 1,
+      icon: "🛒",
+      ja: { title: "トロッコ大脱出", text: "トロッコでゴブリンから逃げろ！9秒前に止まると捕まり、11秒過ぎると崖から転落。10秒ちょうどでブレーキ！" },
+      en: { title: "Mine Cart Escape", text: "Flee the goblins by mine cart! Brake before 9s and they catch you; after 11s you fly off the cliff. Stop at 10!" }
+    },
+    {
+      id: "game004",
+      date: "2026-12-03",
+      level: 1,
+      icon: "🔨",
+      ja: { title: "ゴブリンたたき", text: "穴から出てくるゴブリンを30秒たたきまくれ！金ゴブリンは高得点、妖精をたたくと減点。" },
+      en: { title: "Whack-a-Goblin", text: "Whack goblins popping out of holes for 30 seconds! Gold ones score big — but don't hit the fairy." }
+    },
+    {
+      id: "game005",
+      date: "2026-12-04",
+      level: 1,
+      icon: "🔮",
+      ja: { title: "ルーンラッシュ", text: "古代の石板の封印を解け！ルーンを1から25まで順にタッチ。60秒を過ぎると罠が発動する。" },
+      en: { title: "Rune Rush", text: "Break the seal on the ancient tablet! Touch the runes from 1 to 25 in order — take 60 seconds and the trap springs." }
+    },
+    {
+      id: "game006",
+      date: "2026-12-05",
+      level: 1,
+      icon: "🧪",
+      ja: { title: "ポーションパニック", text: "文字の意味にだまされず「インクの色」の薬瓶を選べ！呪いの巻物では文字の意味で答える30秒勝負。" },
+      en: { title: "Potion Panic", text: "Pick the potion matching the INK color, not the word! On cursed scrolls, match the word instead. 30 seconds." }
     },
   ];
 
   // 次に公開予定のゲーム（「準備中」カードとして表示）
-  const NEXT = { icon: "⚡", ja: "反射神経テスト", en: "Reaction Test" };
+  const NEXT = { icon: "➗", ja: "暗算ラッシュ", en: "Mental Math Rush" };
 
   const T = {
     ja: {
-      heroTitle: "毎日1本、遊べるゲームを。",
-      heroText: "ブラウザですぐ遊べるミニゲームを毎日1本作って公開しています。スマホでもPCでも、インストール不要。",
+      heroTitle: "さあ、冒険の旅に出よう！",
+      heroText: "完全無料。ブラウザで遊べるファンタジーゲームを公開していきます。スマホでもPCでも、インストール不要。",
       progLabel: "100本チャレンジ", listTitle: "ゲーム一覧", listNote: "新しい順",
       play: "遊ぶ", soon: "準備中", soonText: "次のゲームを制作中です。お楽しみに！",
-      level: "難易度", pageTitle: "毎日ゲーム工房 | Daily Game Lab", footer: "© 毎日ゲーム工房"
+      level: "難易度", pageTitle: "ふーさんのゲーム工房 | Fu-san's Game Lab", footer: "© ふーさんのゲーム工房"
     },
     en: {
-      heroTitle: "A new game, every day.",
-      heroText: "Quick mini games you can play right in your browser — a new one every day. Works on phone and PC, no install needed.",
+      heroTitle: "Let's set out on an adventure!",
+      heroText: "Completely free. Fantasy games you can play right in your browser. Works on phone and PC, no install needed.",
       progLabel: "100-game challenge", listTitle: "Games", listNote: "Newest first",
       play: "Play", soon: "Coming soon", soonText: "The next game is in the works. Stay tuned!",
-      level: "Level", pageTitle: "Daily Game Lab | 毎日ゲーム工房", footer: "© Daily Game Lab"
+      level: "Level", pageTitle: "Fu-san's Game Lab | ふーさんのゲーム工房", footer: "© Fu-san's Game Lab"
     }
   };
 
@@ -212,6 +252,7 @@
     document.documentElement.lang = lang;
     document.title = t.pageTitle;
     document.getElementById("lang").value = lang;
+    document.getElementById("logo").innerHTML = lang === "ja" ? "ふーさんのゲーム<span>工房</span>" : "Fu-san's Game <span>Lab</span>";
     ["heroTitle", "heroText", "progLabel", "listTitle", "listNote", "footer"].forEach((id) => {
       document.getElementById(id).textContent = t[id];
     });
