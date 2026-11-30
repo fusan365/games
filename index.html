@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>毎日ゲーム工房 | Daily Game Lab</title>
+<meta name="description" content="毎日1本、ブラウザですぐ遊べるミニゲームを公開中。スマホでもPCでも遊べます。">
+<meta property="og:title" content="毎日ゲーム工房 | Daily Game Lab">
+<meta property="og:description" content="毎日1本、ブラウザですぐ遊べるミニゲームを公開中。">
+<style>
+  :root {
+    --bg: #12131a;
+    --panel: #1d1f2b;
+    --panel2: #272a3a;
+    --text: #f2f2f5;
+    --sub: #9a9db0;
+    --accent: #ff4f6d;
+    --accent2: #ffb84f;
+    --ok: #4fd18b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.6 "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  a { color: inherit; }
+  .wrap { width: 100%; max-width: 1040px; margin: 0 auto; padding: 0 max(4vw, 16px); }
+
+  /* ヘッダー */
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-block: 14px;
+  }
+  .logo { font-weight: 800; font-size: 18px; letter-spacing: 0.04em; text-decoration: none; }
+  .logo span { color: var(--accent2); }
+  .lang {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--panel2);
+    border-radius: 10px;
+    font: inherit;
+    font-size: 16px;
+    padding: 8px 10px;
+    min-height: 44px;
+    cursor: pointer;
+  }
+
+  /* メイン見出し */
+  .hero {
+    background:
+      radial-gradient(ellipse at 80% 0%, rgba(255, 79, 109, 0.25), transparent 60%),
+      radial-gradient(ellipse at 10% 100%, rgba(255, 184, 79, 0.18), transparent 60%),
+      #181a26;
+    border-bottom: 1px solid var(--panel2);
+    padding-block: clamp(28px, 6vw, 56px);
+  }
+  .hero h1 { font-size: clamp(30px, 6vw, 48px); line-height: 1.1; text-wrap: balance; }
+  .hero p { color: var(--sub); margin-top: 12px; max-width: 36em; }
+  .progress { margin-top: 22px; max-width: 460px; }
+  .progress .row { display: flex; justify-content: space-between; font-size: 14px; color: var(--sub); }
+  .progress .row b { color: var(--text); font-size: 22px; font-variant-numeric: tabular-nums; }
+  .meter { height: 12px; background: var(--panel2); border-radius: 6px; overflow: hidden; margin-top: 6px; }
+  .meter > div { height: 100%; background: linear-gradient(90deg, var(--accent2), var(--accent)); border-radius: 6px; }
+
+  /* ゲーム一覧 */
+  .list { padding-block: 32px 48px; flex: 1; }
+  .list-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .list-head h2 { font-size: 22px; }
+  .list-head small { color: var(--sub); font-size: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 16px; }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--panel2);
+    border-radius: 18px;
+    overflow: hidden;
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.15s, border-color 0.15s;
+  }
+  a.card:hover, a.card:focus-visible { transform: translateY(-4px); border-color: var(--accent); }
+  .thumb {
+    aspect-ratio: 1;
+    background: linear-gradient(135deg, #2c2f45, #1b1d2b);
+    position: relative;
+    display: grid;
+    place-items: center;
+    font-size: 56px;
+    color: var(--sub);
+  }
+  .thumb img { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; }
+  .badge {
+    position: absolute;
+    top: 10px; left: 10px;
+    background: rgba(10, 10, 18, 0.75);
+    border-radius: 8px;
+    padding: 2px 8px;
+    font-size: 13px;
+    font-weight: 700;
+    z-index: 2;
+    color: #fff;
+  }
+  .badge.new { left: auto; right: 10px; background: var(--accent); }
+  .info { padding: 12px 14px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .info h3 { font-size: 18px; line-height: 1.3; }
+  .info p { color: var(--sub); font-size: 14px; line-height: 1.5; flex: 1; }
+  .meta { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--sub); margin-top: 4px; }
+  .stars { color: var(--accent2); letter-spacing: 1px; }
+  .play {
+    margin-top: 10px;
+    background: var(--accent);
+    color: #fff;
+    text-align: center;
+    font-weight: 700;
+    border-radius: 10px;
+    padding: 10px;
+  }
+  .card.soon { opacity: 0.6; border-style: dashed; }
+  .card.soon .play { background: var(--panel2); color: var(--sub); }
+
+  footer { border-top: 1px solid var(--panel2); padding-block: 20px; color: var(--sub); font-size: 13px; text-align: center; }
+  :focus-visible { outline: 3px solid var(--accent2); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+</style>
+</head>
+<body>
+<header class="wrap top">
+  <a class="logo" href="./">毎日ゲーム<span>工房</span></a>
+  <select class="lang" id="lang" aria-label="Language">
+    <option value="ja">日本語</option>
+    <option value="en">English</option>
+  </select>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <h1 id="heroTitle">毎日1本、遊べるゲームを。</h1>
+    <p id="heroText">ブラウザですぐ遊べるミニゲームを毎日1本作って公開しています。スマホでもPCでも、インストール不要。</p>
+    <div class="progress">
+      <div class="row"><span id="progLabel">100本チャレンジ</span><b><span id="done">0</span> / 100</b></div>
+      <div class="meter"><div id="meter" style="width:0%"></div></div>
+    </div>
+  </div>
+</section>
+
+<main class="wrap list">
+  <div class="list-head">
+    <h2 id="listTitle">ゲーム一覧</h2>
+    <small id="listNote">新しい順</small>
+  </div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<footer class="wrap" id="footer">© 毎日ゲーム工房</footer>
+
+<script>
+{
+  /* =========================================================
+     ゲームを追加するときは、ここに1行（1ブロック）足すだけ。
+     id     : フォルダ名（game002 など）
+     date   : 公開日
+     level  : 難易度 1〜3
+     new    : true にすると「NEW」マークが付く
+     ========================================================= */
+  const GAMES = [
+    {
+      id: "game001",
+      date: "2026-11-30",
+      level: 1,
+      icon: "🐉",
+      ja: { title: "Dragon Attack", text: "10秒間の連打でドラゴンを何体倒せるか勝負！ボスの画像は好きな写真に変えられます。" },
+      en: { title: "Dragon Attack", text: "Tap like crazy for 10 seconds. How many dragons can you beat? Use your own boss image!" }
+    },
+  ];
+
+  // 次に公開予定のゲーム（「準備中」カードとして表示）
+  const NEXT = { icon: "⚡", ja: "反射神経テスト", en: "Reaction Test" };
+
+  const T = {
+    ja: {
+      heroTitle: "毎日1本、遊べるゲームを。",
+      heroText: "ブラウザですぐ遊べるミニゲームを毎日1本作って公開しています。スマホでもPCでも、インストール不要。",
+      progLabel: "100本チャレンジ", listTitle: "ゲーム一覧", listNote: "新しい順",
+      play: "遊ぶ", soon: "準備中", soonText: "次のゲームを制作中です。お楽しみに！",
+      level: "難易度", pageTitle: "毎日ゲーム工房 | Daily Game Lab", footer: "© 毎日ゲーム工房"
+    },
+    en: {
+      heroTitle: "A new game, every day.",
+      heroText: "Quick mini games you can play right in your browser — a new one every day. Works on phone and PC, no install needed.",
+      progLabel: "100-game challenge", listTitle: "Games", listNote: "Newest first",
+      play: "Play", soon: "Coming soon", soonText: "The next game is in the works. Stay tuned!",
+      level: "Level", pageTitle: "Daily Game Lab | 毎日ゲーム工房", footer: "© Daily Game Lab"
+    }
+  };
+
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+
+  let lang = store.get("hub-lang") || ((navigator.language || "ja").startsWith("ja") ? "ja" : "en");
+
+  function render() {
+    const t = T[lang];
+    document.documentElement.lang = lang;
+    document.title = t.pageTitle;
+    document.getElementById("lang").value = lang;
+    ["heroTitle", "heroText", "progLabel", "listTitle", "listNote", "footer"].forEach((id) => {
+      document.getElementById(id).textContent = t[id];
+    });
+
+    const done = GAMES.length;
+    document.getElementById("done").textContent = done;
+    document.getElementById("meter").style.width = Math.min(100, done) + "%";
+
+    const sorted = GAMES.slice().sort((a, b) => b.date.localeCompare(a.date));
+    const newest = sorted.length ? sorted[0].id : null;
+
+    const cards = sorted.map((g) => {
+      const no = "No." + g.id.replace(/\D/g, "").replace(/^0+/, "");
+      const isNew = g.id === newest;
+      return '<a class="card" href="' + esc(g.id) + '/">' +
+        '<div class="thumb">' + esc(g.icon || "🎮") +
+          '<img src="' + esc(g.id) + '/thumb.jpg" alt="" loading="lazy" onerror="this.remove()">' +
+          '<span class="badge">' + esc(no) + '</span>' +
+          (isNew ? '<span class="badge new">NEW</span>' : '') +
+        '</div>' +
+        '<div class="info">' +
+          '<h3>' + esc(g[lang].title) + '</h3>' +
+          '<p>' + esc(g[lang].text) + '</p>' +
+          '<div class="meta"><span>' + esc(g.date) + '</span>' +
+            '<span>' + esc(t.level) + ' <span class="stars">' + "★".repeat(g.level) + '</span></span></div>' +
+          '<div class="play">▶ ' + esc(t.play) + '</div>' +
+        '</div></a>';
+    });
+
+    if (NEXT && GAMES.length < 100) {
+      cards.push('<div class="card soon">' +
+        '<div class="thumb">' + esc(NEXT.icon) + '<span class="badge">No.' + (GAMES.length + 1) + '</span></div>' +
+        '<div class="info"><h3>' + esc(NEXT[lang]) + '</h3><p>' + esc(t.soonText) + '</p>' +
+        '<div class="play">' + esc(t.soon) + '</div></div></div>');
+    }
+
+    document.getElementById("grid").innerHTML = cards.join("");
+  }
+
+  document.getElementById("lang").addEventListener("change", (e) => {
+    lang = e.target.value;
+    store.set("hub-lang", lang);
+    render();
+  });
+
+  render();
+}
+</script>
+</body>
+</html>
