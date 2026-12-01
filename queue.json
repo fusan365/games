@@ -3,13 +3,33 @@
   "game007",
   "game008",
   "game009",
-  "game010"
+  "game010",
+  "game011",
+  "game012",
+  "game013",
+  "game014",
+  "game015",
+  "game016",
+  "game017",
+  "game018",
+  "game019",
+  "game020"
  ],
  "entries": {
   "game007": "    {\n      id: \"game007\",\n      date: \"2026-12-06\",\n      level: 2,\n      icon: \"🧙\",\n      ja: { title: \"魔法暗算バトル\", text: \"計算の答えを4択で選んで闇の魔女に魔法を放て！ミスや時間切れで反撃される、ライフ3つの勝負。\" },\n      en: { title: \"Arcane Math\", text: \"Pick the right answer to blast the dark witch with magic! Mistakes and timeouts let her strike back. 3 lives.\" }\n    },\n",
   "game008": "    {\n      id: \"game008\",\n      date: \"2026-12-07\",\n      level: 1,\n      icon: \"🧰\",\n      ja: { title: \"ミミックの宝探し\", text: \"16個の宝箱から同じお宝をそろえる神経衰弱。ミミックを開けると+5秒、100秒を過ぎると食べられる！\" },\n      en: { title: \"Mimic Memory\", text: \"Match the treasures in 16 chests. A mimic bite costs +5 seconds — take 100 seconds and you get eaten!\" }\n    },\n",
   "game009": "    {\n      id: \"game009\",\n      date: \"2026-12-08\",\n      level: 1,\n      icon: \"🔮\",\n      ja: { title: \"運命のハイ＆ロー\", text: \"占い師のカードで運命を読め！次のカードが大きいか小さいかを当てる。3回外すと終わり、52枚めくりきればボーナス。\" },\n      en: { title: \"Fate Cards\", text: \"Read your fate with the fortune teller's cards! Guess higher or lower. Miss 3 times and it's over; clear all 52 for a bonus.\" }\n    },\n",
-  "game010": "    {\n      id: \"game010\",\n      date: \"2026-12-09\",\n      level: 1,\n      icon: \"🔥\",\n      ja: { title: \"属性じゃんけん\", text: \"炎・森・水の三すくみ！精霊の属性に「勝て」「負けろ」「あいこ」の指示どおり素早く応える30秒勝負。\" },\n      en: { title: \"Element Clash\", text: \"Fire, Nature, Water! Answer the spirit's element as ordered — WIN, LOSE or DRAW — as fast as you can in 30 seconds.\" }\n    },\n"
+  "game010": "    {\n      id: \"game010\",\n      date: \"2026-12-09\",\n      level: 1,\n      icon: \"🔥\",\n      ja: { title: \"属性じゃんけん\", text: \"炎・森・水の三すくみ！精霊の属性に「勝て」「負けろ」「あいこ」の指示どおり素早く応える30秒勝負。\" },\n      en: { title: \"Element Clash\", text: \"Fire, Nature, Water! Answer the spirit's element as ordered — WIN, LOSE or DRAW — as fast as you can in 30 seconds.\" }\n    },\n",
+  "game011": "    {\n      id: \"game011\",\n      date: \"2026-12-10\",\n      level: 1,\n      icon: \"🔮\",\n      ja: { title: \"神託の数当て\", text: \"水晶玉が告げる1〜100の数を当てよう！外すと「大きい」「小さい」の神託が下る。少ない回数ほど高得点。\" },\n      en: { title: \"Oracle's Number\", text: \"Guess the number (1–100) in the crystal ball! The oracle tells you HIGHER or LOWER. Fewer tries, more points.\" }\n    },\n",
+  "game012": "    {\n      id: \"game012\",\n      date: \"2026-12-11\",\n      level: 2,\n      icon: \"🔐\",\n      ja: { title: \"宝物庫の暗号\", text: \"3けたの暗号を推理して宝物庫の扉を開けろ！ヒット＆ブローのヒントを頼りに10回以内で。\" },\n      en: { title: \"Vault Cipher\", text: \"Crack the 3-digit code to open the vault! Use the HIT & BLOW clues and solve it within 10 tries.\" }\n    },\n",
+  "game013": "    {\n      id: \"game013\",\n      date: \"2026-12-12\",\n      level: 1,\n      icon: \"🪨\",\n      ja: { title: \"偽ルーンを探せ\", text: \"石壁に並んだルーンの中から、1つだけまぎれた偽物を見つけ出せ！見破るほど石壁が大きくなる30秒勝負。\" },\n      en: { title: \"Rune Imposter\", text: \"Find the one fake rune hiding on the stone wall! The wall grows as you go. 30 seconds.\" }\n    },\n",
+  "game014": "    {\n      id: \"game014\",\n      date: \"2026-12-13\",\n      level: 1,\n      icon: \"💎\",\n      ja: { title: \"水晶の共鳴\", text: \"4つの水晶が光って奏でる音の順番を覚えて、同じ順に触れよう！1回ごとに長くなる記憶ゲーム。\" },\n      en: { title: \"Crystal Echo\", text: \"Watch the four crystals glow and sing, then touch them in the same order. The sequence grows every round!\" }\n    },\n",
+  "game015": "    {\n      id: \"game015\",\n      date: \"2026-12-14\",\n      level: 1,\n      icon: \"✨\",\n      ja: { title: \"星座の記憶\", text: \"一瞬だけ光る番号つきの星を覚えて、1から順にタップ！成功するたび星が増えていく瞬間記憶ゲーム。\" },\n      en: { title: \"Star Memory\", text: \"Memorize the numbered stars that flash for a moment, then tap them from 1 in order. More stars every round!\" }\n    },\n",
+  "game016": "    {\n      id: \"game016\",\n      date: \"2026-12-15\",\n      level: 1,\n      icon: \"👻\",\n      ja: { title: \"鬼火退治\", text: \"夜の森に浮かぶ鬼火をタップで消そう！金の鬼火は高得点、赤い呪いの鬼火は触ると減点の30秒勝負。\" },\n      en: { title: \"Wisp Hunt\", text: \"Tap the will-o'-wisps drifting through the night forest! Gold scores big, but don't touch the red cursed ones. 30 seconds.\" }\n    },\n",
+  "game017": "    {\n      id: \"game017\",\n      date: \"2026-12-16\",\n      level: 1,\n      icon: \"🔨\",\n      ja: { title: \"鍛冶屋の一撃\", text: \"真っ赤に焼けた剣を10回打って鍛えよう！動く印がまん中に来た瞬間にハンマーを振るタイミングゲーム。\" },\n      en: { title: \"Forge Strike\", text: \"Forge a red-hot blade with 10 hammer strikes! Swing the moment the moving mark hits the center.\" }\n    },\n",
+  "game018": "    {\n      id: \"game018\",\n      date: \"2026-12-17\",\n      level: 1,\n      icon: \"🎡\",\n      ja: { title: \"運命の輪\", text: \"回る運命の輪を、狙った紋章の位置でぴたりと止めろ！全5回、だんだん速くなる目押しゲーム。\" },\n      en: { title: \"Rune Wheel\", text: \"Stop the spinning wheel of fate with the target symbol right under the pointer! 5 rounds, getting faster.\" }\n    },\n",
+  "game019": "    {\n      id: \"game019\",\n      date: \"2026-12-18\",\n      level: 1,\n      icon: \"🐉\",\n      ja: { title: \"竜の秘宝スロット\", text: \"竜の宝物庫のスロットで金貨を増やせ！絵柄をねらって1つずつ止める目押しスロット（得点だけのゲームです）。\" },\n      en: { title: \"Dragon Hoard\", text: \"Grow your gold at the dragon's hoard slots! Aim and stop each reel yourself. (Points only)\" }\n    },\n",
+  "game020": "    {\n      id: \"game020\",\n      date: \"2026-12-19\",\n      level: 1,\n      icon: \"🎲\",\n      ja: { title: \"ダンジョンすごろく\", text: \"サイコロをふって地下迷宮を進め！金貨や宝箱、落とし穴やモンスターが待つ30マスのすごろく。\" },\n      en: { title: \"Dungeon Dice\", text: \"Roll your way through a 30-square dungeon full of gold, chests, pits and monsters!\" }\n    },\n"
  },
  "next_after": {
   "game007": {
@@ -28,9 +48,59 @@
    "en": "Element Clash"
   },
   "game010": {
-   "icon": "🔢",
-   "ja": "数当てゲーム",
-   "en": "Number Guess"
+   "icon": "🔮",
+   "ja": "神託の数当て",
+   "en": "Oracle's Number"
+  },
+  "game011": {
+   "icon": "🔐",
+   "ja": "宝物庫の暗号",
+   "en": "Vault Cipher"
+  },
+  "game012": {
+   "icon": "🪨",
+   "ja": "偽ルーンを探せ",
+   "en": "Rune Imposter"
+  },
+  "game013": {
+   "icon": "💎",
+   "ja": "水晶の共鳴",
+   "en": "Crystal Echo"
+  },
+  "game014": {
+   "icon": "✨",
+   "ja": "星座の記憶",
+   "en": "Star Memory"
+  },
+  "game015": {
+   "icon": "👻",
+   "ja": "鬼火退治",
+   "en": "Wisp Hunt"
+  },
+  "game016": {
+   "icon": "🔨",
+   "ja": "鍛冶屋の一撃",
+   "en": "Forge Strike"
+  },
+  "game017": {
+   "icon": "🎡",
+   "ja": "運命の輪",
+   "en": "Rune Wheel"
+  },
+  "game018": {
+   "icon": "🐉",
+   "ja": "竜の秘宝スロット",
+   "en": "Dragon Hoard"
+  },
+  "game019": {
+   "icon": "🎲",
+   "ja": "ダンジョンすごろく",
+   "en": "Dungeon Dice"
+  },
+  "game020": {
+   "icon": "⭕",
+   "ja": "三目並べ",
+   "en": "Tic-Tac-Toe"
   }
  }
 }

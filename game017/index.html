@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>鍛冶屋の一撃</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0d16; --panel: #1c1828; --panel2: #2d2740;
+    --text: #f0ecf8; --sub: #a49cb8; --accent: #b98cff; --accent2: #6ee7ff;
+    --ok: #7fd6a0; --bad: #ff6f7d; --btn: #2f3570; --btn2: #222656; --btnShadow: #14173a;
+    --bg:#120b08; --panel:#24150e; --panel2:#3e2618; --accent:#ff9a3d; --accent2:#ffd27a; --btn:#8a3a14; --btn2:#5a220a; --btnShadow:#2a0e04;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+    display: flex; justify-content: center; overflow: hidden;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .game { width: 100%; max-width: 480px; height: 100%; height: 100dvh; max-height: 840px;
+    display: flex; flex-direction: column; padding: 14px 16px 18px; gap: 10px; }
+  header { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; }
+  h1 { font-size: 22px; letter-spacing: 0.04em; }
+  h1 span { color: var(--accent); }
+  h1.en { font-family: "Cinzel", Georgia, serif; }
+  .best { color: var(--sub); font-size: 13px; margin-top: 2px; }
+  .lang { background: var(--panel); color: var(--text); border: 1px solid var(--panel2); border-radius: 10px;
+    font-size: 16px; font-family: inherit; padding: 8px 10px; min-height: 40px; cursor: pointer; }
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .stat { background: var(--panel); border-radius: 12px; padding: 8px 6px; text-align: center; }
+  .stat .label { color: var(--sub); font-size: 13px; }
+  .stat .value { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.3; }
+  .arena { flex: 1; min-height: 0; position: relative; border-radius: 24px; overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; padding: 12px; gap: 8px; }
+  .overlay { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center;
+    background: rgba(8, 7, 14, 0.84); text-align: center; padding: 18px; cursor: pointer; z-index: 20;
+    border: none; color: var(--text); font-family: inherit; }
+  .overlay.hide { display: none; }
+  .overlay .big { font-family: "Cinzel", Georgia, serif; font-size: 42px; font-weight: 900; color: var(--accent); text-shadow: 0 0 16px rgba(0,0,0,0.6); }
+  .overlay .small { font-size: 15px; margin-top: 10px; line-height: 1.7; white-space: pre-line; }
+  .hint { color: var(--sub); font-size: 13px; text-align: center; }
+  :focus-visible { outline: 3px solid var(--accent2); outline-offset: 2px; }
+  .btn { border: none; border-radius: 14px; cursor: pointer; font-family: inherit; font-weight: 800; color: var(--text);
+    background: linear-gradient(180deg, var(--btn), var(--btn2)); box-shadow: inset 0 1px 0 rgba(255,255,255,0.15), 0 4px 0 var(--btnShadow);
+    touch-action: manipulation; transition: transform 0.05s; }
+  .btn:active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.15), 0 1px 0 var(--btnShadow); }
+  .btn:disabled { opacity: 0.35; }
+  .shake { animation: shake 0.3s; }
+  @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .result { position: fixed; inset: 0; background: rgba(6, 5, 10, 0.86);
+    display: none; justify-content: center; align-items: center; padding: 20px; z-index: 50; }
+  .result.show { display: flex; }
+  .rcard { background: var(--panel); border-radius: 20px; padding: 24px 22px; width: 100%; max-width: 360px; text-align: center; }
+  .rcard .head { font-size: 22px; font-weight: 800; color: var(--accent2); }
+  .rcard .score { font-size: 54px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .rcard .unit { font-size: 18px; margin-left: 4px; color: var(--sub); }
+  .rcard .rank { font-size: 21px; font-weight: 700; margin: 4px 0; color: var(--accent); }
+  .rcard .detail { color: var(--sub); font-size: 15px; line-height: 1.7; }
+  .rcard .newbest { color: var(--ok); font-weight: 700; margin-top: 8px; display: none; }
+  .rcard button { margin-top: 18px; width: 100%; padding: 16px; font-size: 20px; font-weight: 700; font-family: inherit;
+    border: none; border-radius: 14px; background: var(--accent); color: #140a24; cursor: pointer; }
+  .arena { background: radial-gradient(ellipse at 50% 85%, #7a2a0a 0%, #2a120a 45%, #120b08 80%); justify-content: center; }
+  .sword { width: min(92%, 380px); filter: drop-shadow(0 0 18px rgba(255,120,40,0.6)); }
+  .sword svg { width: 100%; display: block; }
+  .sword.ring { animation: ring 0.25s; }
+  @keyframes ring { 30% { transform: translateY(5px); filter: drop-shadow(0 0 30px rgba(255,220,120,1)); } }
+  .anvil { width: min(60%, 220px); height: 34px; margin-top: -6px; border-radius: 6px 6px 14px 14px;
+    background: linear-gradient(180deg, #4a4f58, #22252a); box-shadow: 0 6px 0 #111; }
+  .verdict { height: 34px; font-size: 26px; font-weight: 900; text-shadow: 0 2px 0 #000; }
+  .verdict.perf { color: #ffe27a; } .verdict.good { color: var(--ok); } .verdict.miss { color: var(--bad); }
+  .gauge { position: relative; width: min(100%, 380px); height: 38px; border-radius: 19px; background: #2a1a12; border: 2px solid #5a3a22; overflow: hidden; flex: none; }
+  .zone { position: absolute; top: 0; bottom: 0; left: 50%; transform: translateX(-50%); }
+  .zone.good { background: rgba(127, 214, 160, 0.35); }
+  .zone.perf { background: rgba(255, 226, 122, 0.85); }
+  .marker { position: absolute; top: -2px; bottom: -2px; width: 6px; margin-left: -3px; background: #fff; box-shadow: 0 0 10px #fff; border-radius: 3px; }
+  .hammer { width: min(100%, 380px); min-height: 64px; font-size: 24px; margin-top: auto; }
+  .spark { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #ffd27a; box-shadow: 0 0 6px #ff9a3d; pointer-events: none; animation: spark 0.6s ease-out forwards; }
+  @keyframes spark { to { transform: translate(var(--dx), var(--dy)); opacity: 0; } }
+  @media (max-height: 700px) {
+    .hint { display: none; }
+    .game { gap: 7px; padding: 10px 14px 12px; }
+    .stat { padding: 5px 6px; }
+    .stat .value { font-size: 20px; }
+    h1 { font-size: 19px; }
+    .arena { padding: 8px; gap: 6px; }
+    .hammer { min-height: 52px; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+</style>
+</head>
+<body>
+<main class="game">
+  <header>
+    <div>
+      <h1 id="gTitle"></h1>
+      <p class="best"><span data-i18n="best"></span>：<span id="best">--</span></p>
+    </div>
+    <select class="lang" id="lang" aria-label="Language">
+      <option value="ja">Japanese</option>
+      <option value="en">English</option>
+    </select>
+  </header>
+  <section class="stats"><div class="stat"><div class="label" data-i18n="strike">打撃</div><div class="value" id="st">0</div></div><div class="stat"><div class="label" data-i18n="score">スコア</div><div class="value" id="score">0</div></div><div class="stat"><div class="label" data-i18n="lastL">今の一撃</div><div class="value" id="last">0</div></div></section>
+
+  <div class="arena" id="arena">
+    <div class="sword" id="sword">
+      <svg viewBox="0 0 300 70" aria-hidden="true">
+        <defs><linearGradient id="hot" x1="0" x2="1"><stop offset="0" stop-color="#5a5f68"/><stop id="heatStop" offset="0" stop-color="#ff6a1a"/><stop offset="1" stop-color="#ffe27a"/></linearGradient></defs>
+        <rect x="8" y="28" width="56" height="14" rx="5" fill="#5a3216"/>
+        <rect x="60" y="14" width="12" height="42" rx="3" fill="#8a6a2a"/>
+        <path d="M72 26 L270 26 L292 35 L270 44 L72 44 Z" fill="url(#hot)" stroke="#2a1a10" stroke-width="2"/>
+      </svg>
+    </div>
+    <div class="anvil"></div>
+    <div class="verdict" id="verdict"></div>
+    <div class="gauge" id="gauge">
+      <div class="zone good" id="zGood"></div><div class="zone perf" id="zPerf"></div>
+      <div class="marker" id="marker"></div>
+    </div>
+    <button class="btn hammer" id="hammer" type="button">🔨 <span data-i18n="strikeBtn">打つ！</span></button>
+    <button class="overlay" id="overlay" type="button"><span class="big" id="ovBig"></span><span class="small" id="ovSmall"></span></button>
+  </div>
+  <p class="hint" id="hint" data-i18n="hint"></p>
+</main>
+
+<div class="result" id="result">
+  <div class="rcard">
+    <div class="head" id="rHead"></div>
+    <div class="score"><span id="final"></span><span class="unit" id="rUnit"></span></div>
+    <div class="rank" id="rank"></div>
+    <div class="detail" id="detail"></div>
+    <div class="newbest" id="newbest" data-i18n="newBest"></div>
+    <button type="button" id="again" data-i18n="again"></button>
+  </div>
+</div>
+
+<script>
+{
+  /* ===== 共通の仕組み（全ゲーム共通） ===== */
+  const $ = (id) => document.getElementById(id);
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+  const rnd = (n) => Math.floor(Math.random() * n);
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const COMMON = {
+    ja: { newBest: "ベスト更新！", again: "もう一度", rankPrefix: "称号：", start: "START" },
+    en: { newBest: "New best!", again: "Play again", rankPrefix: "Rank: ", start: "START" }
+  };
+  let state = "ready";
+  let lang = "ja";
+  let isNewBest = false;
+  const t = () => Object.assign({}, COMMON[lang], T[lang]);
+  function show(big, small) {
+    if (big == null) { $("overlay").classList.add("hide"); return; }
+    $("overlay").classList.remove("hide");
+    $("ovBig").textContent = big;
+    $("ovSmall").textContent = small || "";
+  }
+  function bump(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+  function countdown(cb) {
+    state = "count";
+    let n = 3;
+    show(String(n), "");
+    const id = setInterval(() => {
+      n--;
+      if (n > 0) show(String(n), "");
+      else { clearInterval(id); show(null); cb(); }
+    }, 650);
+  }
+  function fillResult() {
+    const r = resultInfo();
+    $("rHead").textContent = r.head;
+    $("rHead").style.color = r.bad ? "var(--bad)" : "";
+    $("final").textContent = r.score;
+    $("rUnit").textContent = r.unit || "";
+    $("rank").textContent = t().rankPrefix + r.rank;
+    $("detail").innerHTML = r.detail || "";
+    $("newbest").style.display = isNewBest ? "block" : "none";
+  }
+  function openResult(newBest, delay) {
+    state = "done";
+    isNewBest = !!newBest;
+    drawBest();
+    fillResult();
+    setTimeout(() => $("result").classList.add("show"), delay == null ? 500 : delay);
+  }
+  function applyLang() {
+    document.documentElement.lang = lang;
+    $("gTitle").innerHTML = TITLE[lang];
+    $("gTitle").classList.toggle("en", lang === "en");
+    document.title = $("gTitle").textContent;
+    $("lang").value = lang;
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const v = t()[el.dataset.i18n];
+      if (typeof v === "string") el.textContent = v;
+    });
+    if (state === "ready") show(t().start, t().startSub);
+    gameLang();
+    drawBest();
+    if ($("result").classList.contains("show")) fillResult();
+  }
+  function reset() {
+    $("result").classList.remove("show");
+    state = "ready";
+    gameReset();
+    show(t().start, t().startSub);
+    drawBest();
+  }
+
+  /* ===== ゲーム本体 ===== */
+  const KEY = "forge";
+  const TITLE = { ja: "鍛冶屋の<span>一撃</span>", en: "Forge <span>Strike</span>" };
+  const STRIKES = 10;
+  const T = {
+    ja: { best: "ハイスコア", strike: "打撃", score: "スコア", lastL: "今の一撃", strikeBtn: "打つ！",
+      hint: "白い印が金色のまん中に来た瞬間に「打つ！」（PCはスペースキー）",
+      startSub: "真っ赤に焼けた剣を10回打って鍛えよう！\n白い印が金色のまん中に来た瞬間にハンマーを振る。\n回を重ねるほど印が速く、まん中が狭くなる。",
+      perf: "会心の一撃！", good: "いい音！", miss: "ずれた…",
+      head: "剣が完成した！", unit: "点",
+      detail: (p, g, m) => "会心 " + p + " 回 ／ いい音 " + g + " 回 ／ ずれ " + m + " 回",
+      ranks: ["なまくら刀", "見習いの剣", "職人の剣", "名匠の剣", "伝説の聖剣"] },
+    en: { best: "High score", strike: "Strike", score: "Score", lastL: "Last hit", strikeBtn: "Strike!",
+      hint: "Strike when the white mark hits the gold center (Space key on PC)",
+      startSub: "Forge the red-hot blade with 10 hammer strikes!\nSwing when the white mark is in the gold center.\nThe mark gets faster and the center narrower each strike.",
+      perf: "Perfect strike!", good: "Nice ring!", miss: "Off target…",
+      head: "The blade is forged!", unit: "pts",
+      detail: (p, g, m) => "Perfect: " + p + " / Good: " + g + " / Missed: " + m,
+      ranks: ["Dull Blade", "Apprentice's Sword", "Craftsman's Sword", "Master's Sword", "Legendary Holy Sword"] }
+  };
+  let best = Number(store.get(KEY + "-best")) || 0;
+  let n = 0, score = 0, last = 0, np = 0, ngood = 0, nm = 0, pos = 0, dir = 1, lastT = 0, busy = false, vKey = null, vCls = "";
+  function speed() { return 0.7 + n * 0.12; }            // 1秒に動く幅（ゲージ全体＝1）
+  function perfW() { return Math.max(0.035, 0.09 - n * 0.006); }
+  function goodW() { return Math.max(0.12, 0.26 - n * 0.013); }
+  function drawBest() { $("best").textContent = best; }
+  function drawStats() {
+    $("st").textContent = Math.min(n + 1, STRIKES) + " / " + STRIKES; $("score").textContent = score; $("last").textContent = last;
+    $("zPerf").style.width = perfW() * 100 + "%"; $("zGood").style.width = goodW() * 100 + "%";
+    document.getElementById("heatStop").setAttribute("offset", Math.min(0.9, n / STRIKES).toFixed(2));
+  }
+  function setV(k, cls) { vKey = k; vCls = cls || ""; $("verdict").textContent = k ? t()[k] : ""; $("verdict").className = "verdict " + vCls; }
+  function sparks() {
+    const a = $("arena"), r = a.getBoundingClientRect(), s = $("sword").getBoundingClientRect();
+    for (let i = 0; i < 14; i++) {
+      const d = document.createElement("div"); d.className = "spark";
+      d.style.left = (s.left - r.left + s.width * 0.55) + "px"; d.style.top = (s.top - r.top + s.height * 0.5) + "px";
+      d.style.setProperty("--dx", (Math.random() * 160 - 80) + "px"); d.style.setProperty("--dy", (-Math.random() * 90 - 10) + "px");
+      a.appendChild(d); setTimeout(() => d.remove(), 600);
+    }
+  }
+  function loop(now) {
+    if (state !== "play") return;
+    const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+    if (!busy) {
+      pos += dir * speed() * dt;
+      if (pos > 1) { pos = 2 - pos; dir = -1; } if (pos < 0) { pos = -pos; dir = 1; }
+      $("marker").style.left = pos * 100 + "%";
+    }
+    requestAnimationFrame(loop);
+  }
+  function strike() {
+    if (state === "ready") { startGame(); return; }
+    if (state !== "play" || busy) return;
+    busy = true;
+    const d = Math.abs(pos - 0.5);
+    if (d <= perfW() / 2) { last = 100; np++; setV("perf", "perf"); sparks(); }
+    else if (d <= goodW() / 2) { last = 50; ngood++; setV("good", "good"); sparks(); }
+    else { last = 0; nm++; setV("miss", "miss"); bump($("arena"), "shake"); }
+    bump($("sword"), "ring");
+    score += last; n++;
+    drawStats();
+    if (n >= STRIKES) { $("st").textContent = STRIKES + " / " + STRIKES; finish(); return; }
+    setTimeout(() => { busy = false; pos = Math.random() < 0.5 ? 0 : 1; dir = pos ? -1 : 1; }, 550);
+  }
+  $("hammer").addEventListener("pointerdown", (e) => { e.preventDefault(); strike(); });
+  function rankOf(s) { const st = [300, 500, 700, 900]; let i = 0; while (i < st.length && s >= st[i]) i++; return t().ranks[i]; }
+  function resultInfo() { return { head: t().head, score, unit: t().unit, rank: rankOf(score), detail: t().detail(np, ngood, nm) }; }
+  function finish() {
+    const nb = score > best;
+    if (nb) { best = score; store.set(KEY + "-best", String(best)); }
+    openResult(nb, 800);
+  }
+  function startGame() { countdown(() => { state = "play"; busy = false; pos = 0; dir = 1; lastT = performance.now(); requestAnimationFrame(loop); }); }
+  function gameReset() { n = 0; score = 0; last = 0; np = 0; ngood = 0; nm = 0; pos = 0; $("marker").style.left = "0%"; setV(null); drawStats(); }
+  function gameLang() { if (vKey) $("verdict").textContent = t()[vKey]; }
+  function gameKey(e) { if (e.code === "Space" && state === "play") { e.preventDefault(); strike(); } }
+
+  /* ===== 起動と操作 ===== */
+  lang = store.get(KEY + "-lang") || ((navigator.language || "ja").startsWith("ja") ? "ja" : "en");
+  $("overlay").addEventListener("pointerdown", (e) => { e.preventDefault(); if (state === "ready") startGame(); });
+  $("again").addEventListener("click", reset);
+  document.addEventListener("keydown", (e) => {
+    if (e.target && e.target.id === "lang") return;
+    if (e.repeat) return;
+    const go = e.code === "Space" || e.code === "Enter";
+    if (go && $("result").classList.contains("show")) { e.preventDefault(); reset(); return; }
+    if (go && state === "ready") { e.preventDefault(); startGame(); return; }
+    if (typeof gameKey === "function") gameKey(e);
+  });
+  $("lang").addEventListener("change", (e) => {
+    lang = e.target.value;
+    store.set(KEY + "-lang", lang);
+    applyLang();
+    e.target.blur();
+  });
+  document.addEventListener("contextmenu", (e) => e.preventDefault());
+  reset();
+  applyLang();
+}
+</script>
+</body>
+</html>

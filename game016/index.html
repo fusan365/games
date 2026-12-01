@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>鬼火退治</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0d16; --panel: #1c1828; --panel2: #2d2740;
+    --text: #f0ecf8; --sub: #a49cb8; --accent: #b98cff; --accent2: #6ee7ff;
+    --ok: #7fd6a0; --bad: #ff6f7d; --btn: #2f3570; --btn2: #222656; --btnShadow: #14173a;
+    --bg:#080d12; --panel:#121c24; --panel2:#203240; --accent:#7ff0ff; --accent2:#c6ff8a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+    display: flex; justify-content: center; overflow: hidden;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .game { width: 100%; max-width: 480px; height: 100%; height: 100dvh; max-height: 840px;
+    display: flex; flex-direction: column; padding: 14px 16px 18px; gap: 10px; }
+  header { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; }
+  h1 { font-size: 22px; letter-spacing: 0.04em; }
+  h1 span { color: var(--accent); }
+  h1.en { font-family: "Cinzel", Georgia, serif; }
+  .best { color: var(--sub); font-size: 13px; margin-top: 2px; }
+  .lang { background: var(--panel); color: var(--text); border: 1px solid var(--panel2); border-radius: 10px;
+    font-size: 16px; font-family: inherit; padding: 8px 10px; min-height: 40px; cursor: pointer; }
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .stat { background: var(--panel); border-radius: 12px; padding: 8px 6px; text-align: center; }
+  .stat .label { color: var(--sub); font-size: 13px; }
+  .stat .value { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.3; }
+  .arena { flex: 1; min-height: 0; position: relative; border-radius: 24px; overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; padding: 12px; gap: 8px; }
+  .overlay { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center;
+    background: rgba(8, 7, 14, 0.84); text-align: center; padding: 18px; cursor: pointer; z-index: 20;
+    border: none; color: var(--text); font-family: inherit; }
+  .overlay.hide { display: none; }
+  .overlay .big { font-family: "Cinzel", Georgia, serif; font-size: 42px; font-weight: 900; color: var(--accent); text-shadow: 0 0 16px rgba(0,0,0,0.6); }
+  .overlay .small { font-size: 15px; margin-top: 10px; line-height: 1.7; white-space: pre-line; }
+  .hint { color: var(--sub); font-size: 13px; text-align: center; }
+  :focus-visible { outline: 3px solid var(--accent2); outline-offset: 2px; }
+  .btn { border: none; border-radius: 14px; cursor: pointer; font-family: inherit; font-weight: 800; color: var(--text);
+    background: linear-gradient(180deg, var(--btn), var(--btn2)); box-shadow: inset 0 1px 0 rgba(255,255,255,0.15), 0 4px 0 var(--btnShadow);
+    touch-action: manipulation; transition: transform 0.05s; }
+  .btn:active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.15), 0 1px 0 var(--btnShadow); }
+  .btn:disabled { opacity: 0.35; }
+  .shake { animation: shake 0.3s; }
+  @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .result { position: fixed; inset: 0; background: rgba(6, 5, 10, 0.86);
+    display: none; justify-content: center; align-items: center; padding: 20px; z-index: 50; }
+  .result.show { display: flex; }
+  .rcard { background: var(--panel); border-radius: 20px; padding: 24px 22px; width: 100%; max-width: 360px; text-align: center; }
+  .rcard .head { font-size: 22px; font-weight: 800; color: var(--accent2); }
+  .rcard .score { font-size: 54px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .rcard .unit { font-size: 18px; margin-left: 4px; color: var(--sub); }
+  .rcard .rank { font-size: 21px; font-weight: 700; margin: 4px 0; color: var(--accent); }
+  .rcard .detail { color: var(--sub); font-size: 15px; line-height: 1.7; }
+  .rcard .newbest { color: var(--ok); font-weight: 700; margin-top: 8px; display: none; }
+  .rcard button { margin-top: 18px; width: 100%; padding: 16px; font-size: 20px; font-weight: 700; font-family: inherit;
+    border: none; border-radius: 14px; background: var(--accent); color: #140a24; cursor: pointer; }
+  .tbar { height: 6px; background: var(--panel); border-radius: 3px; overflow: hidden; }
+  .tbar > div { height: 100%; background: linear-gradient(90deg, #7ff0ff, #c6ff8a); transform-origin: left; }
+  .arena { padding: 0; background:
+      linear-gradient(180deg, transparent 70%, rgba(10, 30, 20, 0.9)),
+      radial-gradient(ellipse at 50% 110%, #1d3a2a 0%, transparent 60%),
+      radial-gradient(ellipse at 50% 20%, #12304a 0%, #080d12 75%); }
+  .field { position: absolute; inset: 0; overflow: hidden; touch-action: manipulation; }
+  .tree { position: absolute; bottom: 0; width: 22%; pointer-events: none; opacity: 0.85; }
+  .wisp { position: absolute; width: 64px; height: 64px; margin: -32px 0 0 -32px; border: none; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
+  .wisp .core { position: absolute; inset: 14px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    background: radial-gradient(circle at 45% 40%, #fff 0%, var(--c1) 40%, transparent 72%); box-shadow: 0 0 22px 8px var(--c2); }
+  .wisp .face { position: absolute; left: 0; right: 0; top: 26px; text-align: center; font-size: 12px; color: #102028; font-weight: 900; letter-spacing: 3px; }
+  .wisp.blue { --c1: #7ff0ff; --c2: rgba(127, 240, 255, 0.55); }
+  .wisp.gold { --c1: #ffe27a; --c2: rgba(255, 226, 122, 0.7); }
+  .wisp.red { --c1: #ff5a6a; --c2: rgba(255, 70, 90, 0.6); }
+  .wisp.pop { animation: wpop 0.25s forwards; pointer-events: none; }
+  @keyframes wpop { to { transform: scale(1.8); opacity: 0; } }
+  .pop { position: absolute; font-size: 22px; font-weight: 900; pointer-events: none; text-shadow: 0 2px 0 #000; animation: up 0.6s forwards; z-index: 5; }
+  @keyframes up { to { transform: translateY(-40px); opacity: 0; } }
+  .legend { display: flex; justify-content: center; gap: 12px; font-size: 13px; color: var(--sub); flex-wrap: wrap; }
+  .legend b { font-weight: 800; }
+  @media (max-height: 700px) {
+    .hint { display: none; }
+    .game { gap: 7px; padding: 10px 14px 12px; }
+    .stat { padding: 5px 6px; }
+    .stat .value { font-size: 20px; }
+    h1 { font-size: 19px; }
+    .arena { padding: 8px; gap: 6px; }
+    .wisp { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
+    .legend { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+</style>
+</head>
+<body>
+<main class="game">
+  <header>
+    <div>
+      <h1 id="gTitle"></h1>
+      <p class="best"><span data-i18n="best"></span>：<span id="best">--</span></p>
+    </div>
+    <select class="lang" id="lang" aria-label="Language">
+      <option value="ja">Japanese</option>
+      <option value="en">English</option>
+    </select>
+  </header>
+  <section class="stats"><div class="stat"><div class="label" data-i18n="time">のこり時間</div><div class="value" id="time">0</div></div><div class="stat"><div class="label" data-i18n="score">スコア</div><div class="value" id="score">0</div></div><div class="stat"><div class="label" data-i18n="combo">コンボ</div><div class="value" id="combo">0</div></div></section>
+  <div class="tbar"><div id="tbar"></div></div>
+  <div class="arena" id="arena">
+    <div class="field" id="field"></div>
+    <button class="overlay" id="overlay" type="button"><span class="big" id="ovBig"></span><span class="small" id="ovSmall"></span></button>
+  </div>
+  <p class="hint" id="hint" data-i18n="hint"></p>
+</main>
+
+<div class="result" id="result">
+  <div class="rcard">
+    <div class="head" id="rHead"></div>
+    <div class="score"><span id="final"></span><span class="unit" id="rUnit"></span></div>
+    <div class="rank" id="rank"></div>
+    <div class="detail" id="detail"></div>
+    <div class="newbest" id="newbest" data-i18n="newBest"></div>
+    <button type="button" id="again" data-i18n="again"></button>
+  </div>
+</div>
+
+<script>
+{
+  /* ===== 共通の仕組み（全ゲーム共通） ===== */
+  const $ = (id) => document.getElementById(id);
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+  const rnd = (n) => Math.floor(Math.random() * n);
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const COMMON = {
+    ja: { newBest: "ベスト更新！", again: "もう一度", rankPrefix: "称号：", start: "START" },
+    en: { newBest: "New best!", again: "Play again", rankPrefix: "Rank: ", start: "START" }
+  };
+  let state = "ready";
+  let lang = "ja";
+  let isNewBest = false;
+  const t = () => Object.assign({}, COMMON[lang], T[lang]);
+  function show(big, small) {
+    if (big == null) { $("overlay").classList.add("hide"); return; }
+    $("overlay").classList.remove("hide");
+    $("ovBig").textContent = big;
+    $("ovSmall").textContent = small || "";
+  }
+  function bump(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+  function countdown(cb) {
+    state = "count";
+    let n = 3;
+    show(String(n), "");
+    const id = setInterval(() => {
+      n--;
+      if (n > 0) show(String(n), "");
+      else { clearInterval(id); show(null); cb(); }
+    }, 650);
+  }
+  function fillResult() {
+    const r = resultInfo();
+    $("rHead").textContent = r.head;
+    $("rHead").style.color = r.bad ? "var(--bad)" : "";
+    $("final").textContent = r.score;
+    $("rUnit").textContent = r.unit || "";
+    $("rank").textContent = t().rankPrefix + r.rank;
+    $("detail").innerHTML = r.detail || "";
+    $("newbest").style.display = isNewBest ? "block" : "none";
+  }
+  function openResult(newBest, delay) {
+    state = "done";
+    isNewBest = !!newBest;
+    drawBest();
+    fillResult();
+    setTimeout(() => $("result").classList.add("show"), delay == null ? 500 : delay);
+  }
+  function applyLang() {
+    document.documentElement.lang = lang;
+    $("gTitle").innerHTML = TITLE[lang];
+    $("gTitle").classList.toggle("en", lang === "en");
+    document.title = $("gTitle").textContent;
+    $("lang").value = lang;
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const v = t()[el.dataset.i18n];
+      if (typeof v === "string") el.textContent = v;
+    });
+    if (state === "ready") show(t().start, t().startSub);
+    gameLang();
+    drawBest();
+    if ($("result").classList.contains("show")) fillResult();
+  }
+  function reset() {
+    $("result").classList.remove("show");
+    state = "ready";
+    gameReset();
+    show(t().start, t().startSub);
+    drawBest();
+  }
+
+  /* ===== ゲーム本体 ===== */
+  const KEY = "wisp";
+  const TITLE = { ja: "鬼火<span>退治</span>", en: "Wisp <span>Hunt</span>" };
+  const GAME_TIME = 30;
+  const T = {
+    ja: { best: "ハイスコア", time: "のこり時間", score: "スコア", combo: "コンボ",
+      hint: "浮かぶ鬼火をタップして消そう。赤い呪いの鬼火は触らないで！",
+      startSub: "夜の森に鬼火がふわふわと浮かんでくる。\nタップして消そう！ 青 +1　金 +5\n赤い「呪いの鬼火」に触ると −5 でコンボも切れる。30秒勝負！",
+      legend: "<b style='color:#7ff0ff'>青</b> +1　<b style='color:#ffe27a'>金</b> +5　<b style='color:#ff5a6a'>赤</b> −5",
+      head: "夜明けだ！", unit: "点",
+      detail: (b, g, r, c) => "消した鬼火 青 " + b + " ／ 金 " + g + "<br>呪いに触れた " + r + " 回 ／ 最大コンボ " + c,
+      ranks: ["怖がりの村人", "見習い退魔師", "退魔師", "森の守り手", "伝説の鬼火払い"] },
+    en: { best: "High score", time: "Time", score: "Score", combo: "Combo",
+      hint: "Tap the floating wisps to snuff them out. Don't touch the red cursed ones!",
+      startSub: "Will-o'-wisps drift up through the night forest.\nTap to snuff them out! Blue +1, Gold +5\nTouch a red cursed wisp and lose 5 points and your combo. 30 seconds!",
+      legend: "<b style='color:#7ff0ff'>Blue</b> +1　<b style='color:#ffe27a'>Gold</b> +5　<b style='color:#ff5a6a'>Red</b> −5",
+      head: "Dawn has come!", unit: "pts",
+      detail: (b, g, r, c) => "Blue: " + b + " / Gold: " + g + "<br>Cursed touched: " + r + " / Best combo: " + c,
+      ranks: ["Timid Villager", "Apprentice Exorcist", "Exorcist", "Forest Warden", "Legendary Wisp Hunter"] }
+  };
+  let best = Number(store.get(KEY + "-best")) || 0;
+  let score = 0, combo = 0, maxCombo = 0, nb = 0, ng = 0, nr = 0, startAt = 0, lastSpawn = 0, lastT = 0;
+  let wisps = [];
+  const field = $("field");
+  // 森の木（飾り）
+  [[-4, 0.9], [78, 1.1]].forEach(([x, s]) => {
+    const d = document.createElement("div");
+    d.className = "tree"; d.style.left = x + "%";
+    d.innerHTML = '<svg viewBox="0 0 100 160" style="width:100%;display:block;transform:scale(' + s + ');transform-origin:bottom"><path d="M45 160 L48 90 L52 90 L55 160 Z" fill="#0a1a12"/><path d="M50 10 L85 70 L65 70 L92 115 L8 115 L35 70 L15 70 Z" fill="#0d2418"/></svg>';
+    field.appendChild(d);
+  });
+  const legend = document.createElement("div");
+  legend.className = "legend"; legend.id = "legend";
+  $("arena").parentNode.insertBefore(legend, $("arena"));
+  function drawBest() { $("best").textContent = best; }
+  function drawStats() { $("score").textContent = score; $("combo").textContent = combo; }
+  function popText(x, y, txt, color) {
+    const p = document.createElement("div");
+    p.className = "pop"; p.textContent = txt; p.style.color = color;
+    p.style.left = (x - 14) + "px"; p.style.top = (y - 20) + "px";
+    field.appendChild(p); setTimeout(() => p.remove(), 600);
+  }
+  function spawn(el) {
+    const W = field.clientWidth, H = field.clientHeight;
+    const r = Math.random();
+    const kind = r < 0.1 ? "gold" : r < (el > 8 ? 0.3 : 0.18) ? "red" : "blue";
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "wisp " + kind;
+    b.innerHTML = '<div class="core"></div><div class="face">' + (kind === "red" ? "▼▼" : "• •") + '</div>';
+    const w = { el: b, kind, x: 40 + Math.random() * (W - 80), y: H + 40, vy: (55 + Math.random() * 45 + el * 3.2) * (kind === "gold" ? 1.5 : 1), ph: Math.random() * 6, amp: 14 + Math.random() * 22, alive: true };
+    b.addEventListener("pointerdown", (e) => { e.preventDefault(); hit(w); });
+    field.appendChild(b); wisps.push(w);
+  }
+  function hit(w) {
+    if (state !== "play" || !w.alive) return;
+    w.alive = false; w.el.classList.add("pop");
+    setTimeout(() => w.el.remove(), 250);
+    if (w.kind === "red") { score = Math.max(0, score - 5); combo = 0; nr++; popText(w.px, w.y, "-5", "#ff5a6a"); bump($("arena"), "shake"); }
+    else {
+      combo++; maxCombo = Math.max(maxCombo, combo);
+      const p = (w.kind === "gold" ? 5 : 1) + (combo >= 10 ? 1 : 0);
+      score += p; if (w.kind === "gold") ng++; else nb++;
+      popText(w.px, w.y, "+" + p, w.kind === "gold" ? "#ffe27a" : "#7ff0ff");
+    }
+    drawStats();
+  }
+  function loop(now) {
+    if (state !== "play") return;
+    const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+    const el = (now - startAt) / 1000, left = Math.max(0, GAME_TIME - el);
+    $("time").textContent = Math.ceil(left);
+    $("tbar").style.transform = "scaleX(" + (left / GAME_TIME) + ")";
+    if (left <= 0) { finish(); return; }
+    const gap = Math.max(260, 750 - el * 18);
+    if (now - lastSpawn > gap) { spawn(el); lastSpawn = now; }
+    wisps.forEach((w) => {
+      if (!w.alive) return;
+      w.y -= w.vy * dt; w.ph += dt * 2.2;
+      w.px = w.x + Math.sin(w.ph) * w.amp;
+      w.el.style.left = w.px + "px"; w.el.style.top = w.y + "px";
+      if (w.y < -40) { w.alive = false; w.el.remove(); if (w.kind !== "red") { combo = 0; drawStats(); } }
+    });
+    wisps = wisps.filter((w) => w.alive);
+    requestAnimationFrame(loop);
+  }
+  function rankOf(s) { const st = [30, 60, 90, 120]; let i = 0; while (i < st.length && s >= st[i]) i++; return t().ranks[i]; }
+  function resultInfo() { return { head: t().head, score, unit: t().unit, rank: rankOf(score), detail: t().detail(nb, ng, nr, maxCombo) }; }
+  function finish() {
+    $("time").textContent = "0"; $("tbar").style.transform = "scaleX(0)";
+    wisps.forEach((w) => w.el.remove()); wisps = [];
+    const n = score > best;
+    if (n) { best = score; store.set(KEY + "-best", String(best)); }
+    openResult(n);
+  }
+  function startGame() { countdown(() => { state = "play"; startAt = lastT = performance.now(); lastSpawn = 0; requestAnimationFrame(loop); }); }
+  function gameReset() {
+    wisps.forEach((w) => w.el.remove()); wisps = [];
+    score = 0; combo = 0; maxCombo = 0; nb = 0; ng = 0; nr = 0;
+    $("time").textContent = GAME_TIME; $("tbar").style.transform = "scaleX(1)"; drawStats();
+  }
+  function gameLang() { $("legend").innerHTML = t().legend; }
+
+  /* ===== 起動と操作 ===== */
+  lang = store.get(KEY + "-lang") || ((navigator.language || "ja").startsWith("ja") ? "ja" : "en");
+  $("overlay").addEventListener("pointerdown", (e) => { e.preventDefault(); if (state === "ready") startGame(); });
+  $("again").addEventListener("click", reset);
+  document.addEventListener("keydown", (e) => {
+    if (e.target && e.target.id === "lang") return;
+    if (e.repeat) return;
+    const go = e.code === "Space" || e.code === "Enter";
+    if (go && $("result").classList.contains("show")) { e.preventDefault(); reset(); return; }
+    if (go && state === "ready") { e.preventDefault(); startGame(); return; }
+    if (typeof gameKey === "function") gameKey(e);
+  });
+  $("lang").addEventListener("change", (e) => {
+    lang = e.target.value;
+    store.set(KEY + "-lang", lang);
+    applyLang();
+    e.target.blur();
+  });
+  document.addEventListener("contextmenu", (e) => e.preventDefault());
+  reset();
+  applyLang();
+}
+</script>
+</body>
+</html>

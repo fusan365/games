@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>宝物庫の暗号</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0d16; --panel: #1c1828; --panel2: #2d2740;
+    --text: #f0ecf8; --sub: #a49cb8; --accent: #b98cff; --accent2: #6ee7ff;
+    --ok: #7fd6a0; --bad: #ff6f7d; --btn: #2f3570; --btn2: #222656; --btnShadow: #14173a;
+    --bg:#100d08; --panel:#211a10; --panel2:#3a2c18; --accent:#f2c14e; --accent2:#ffe08a; --btn:#5a4426; --btn2:#3a2a14; --btnShadow:#1e1408;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+    display: flex; justify-content: center; overflow: hidden;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .game { width: 100%; max-width: 480px; height: 100%; height: 100dvh; max-height: 840px;
+    display: flex; flex-direction: column; padding: 14px 16px 18px; gap: 10px; }
+  header { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; }
+  h1 { font-size: 22px; letter-spacing: 0.04em; }
+  h1 span { color: var(--accent); }
+  h1.en { font-family: "Cinzel", Georgia, serif; }
+  .best { color: var(--sub); font-size: 13px; margin-top: 2px; }
+  .lang { background: var(--panel); color: var(--text); border: 1px solid var(--panel2); border-radius: 10px;
+    font-size: 16px; font-family: inherit; padding: 8px 10px; min-height: 40px; cursor: pointer; }
+  .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .stat { background: var(--panel); border-radius: 12px; padding: 8px 6px; text-align: center; }
+  .stat .label { color: var(--sub); font-size: 13px; }
+  .stat .value { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.3; }
+  .arena { flex: 1; min-height: 0; position: relative; border-radius: 24px; overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; padding: 12px; gap: 8px; }
+  .overlay { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center;
+    background: rgba(8, 7, 14, 0.84); text-align: center; padding: 18px; cursor: pointer; z-index: 20;
+    border: none; color: var(--text); font-family: inherit; }
+  .overlay.hide { display: none; }
+  .overlay .big { font-family: "Cinzel", Georgia, serif; font-size: 42px; font-weight: 900; color: var(--accent); text-shadow: 0 0 16px rgba(0,0,0,0.6); }
+  .overlay .small { font-size: 15px; margin-top: 10px; line-height: 1.7; white-space: pre-line; }
+  .hint { color: var(--sub); font-size: 13px; text-align: center; }
+  :focus-visible { outline: 3px solid var(--accent2); outline-offset: 2px; }
+  .btn { border: none; border-radius: 14px; cursor: pointer; font-family: inherit; font-weight: 800; color: var(--text);
+    background: linear-gradient(180deg, var(--btn), var(--btn2)); box-shadow: inset 0 1px 0 rgba(255,255,255,0.15), 0 4px 0 var(--btnShadow);
+    touch-action: manipulation; transition: transform 0.05s; }
+  .btn:active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.15), 0 1px 0 var(--btnShadow); }
+  .btn:disabled { opacity: 0.35; }
+  .shake { animation: shake 0.3s; }
+  @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .result { position: fixed; inset: 0; background: rgba(6, 5, 10, 0.86);
+    display: none; justify-content: center; align-items: center; padding: 20px; z-index: 50; }
+  .result.show { display: flex; }
+  .rcard { background: var(--panel); border-radius: 20px; padding: 24px 22px; width: 100%; max-width: 360px; text-align: center; }
+  .rcard .head { font-size: 22px; font-weight: 800; color: var(--accent2); }
+  .rcard .score { font-size: 54px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .rcard .unit { font-size: 18px; margin-left: 4px; color: var(--sub); }
+  .rcard .rank { font-size: 21px; font-weight: 700; margin: 4px 0; color: var(--accent); }
+  .rcard .detail { color: var(--sub); font-size: 15px; line-height: 1.7; }
+  .rcard .newbest { color: var(--ok); font-weight: 700; margin-top: 8px; display: none; }
+  .rcard button { margin-top: 18px; width: 100%; padding: 16px; font-size: 20px; font-weight: 700; font-family: inherit;
+    border: none; border-radius: 14px; background: var(--accent); color: #140a24; cursor: pointer; }
+  .arena { background: radial-gradient(ellipse at 50% 20%, #4a3618 0%, #1a130a 70%); }
+  .door { width: min(100%, 320px); padding: 12px; border-radius: 18px 18px 10px 10px; flex: none;
+    background: linear-gradient(180deg, #6b5030, #3e2c16); box-shadow: inset 0 0 0 3px #c9963a, inset 0 0 0 7px #3e2c16, inset 0 0 0 9px rgba(201,150,58,0.5), 0 10px 20px rgba(0,0,0,0.5); }
+  .door.open { animation: open 1s forwards; }
+  @keyframes open { 50% { filter: brightness(2); } 100% { filter: brightness(1.3); box-shadow: 0 0 40px 10px rgba(242,193,78,0.8); } }
+  .slots { display: flex; justify-content: center; gap: 10px; }
+  .slots span { width: 58px; height: 64px; border-radius: 10px; background: #1a120a; border: 2px solid #c9963a;
+    display: grid; place-items: center; font-family: "Cinzel", Georgia, serif; font-size: 34px; font-weight: 900; color: var(--accent2); }
+  .slots span.cur { box-shadow: 0 0 0 3px rgba(255,224,138,0.6); }
+  .legend { font-size: 13px; color: var(--sub); text-align: center; }
+  .legend b { color: var(--accent); }
+  .log { width: 100%; max-width: 360px; flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+  .row { display: grid; grid-template-columns: 2.2em 1fr auto; align-items: center; gap: 8px; padding: 4px 10px; border-radius: 8px; background: rgba(0,0,0,0.3); font-variant-numeric: tabular-nums; }
+  .row .n { color: var(--sub); font-size: 13px; }
+  .row .g { font-family: "Cinzel", Georgia, serif; font-size: 20px; font-weight: 900; letter-spacing: 0.25em; }
+  .row .hb { font-size: 14px; font-weight: 700; white-space: nowrap; }
+  .row .hb .h { color: #ff8a5a; } .row .hb .b { color: #7fc8ff; }
+  .pad { width: 100%; max-width: 360px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; flex: none; }
+  .pad .btn { min-height: 46px; font-size: 20px; }
+  .pad .wide { grid-column: span 2; }
+  .pad .ok { background: linear-gradient(180deg, #d9a441, #9a6a1a); color: #1e1408; }
+  @media (max-height: 700px) {
+    .hint { display: none; }
+    .game { gap: 7px; padding: 10px 14px 12px; }
+    .stat { padding: 5px 6px; }
+    .stat .value { font-size: 20px; }
+    h1 { font-size: 19px; }
+    .arena { padding: 8px; gap: 6px; }
+    .slots span { width: 48px; height: 52px; font-size: 28px; }
+    .pad .btn { min-height: 40px; font-size: 18px; }
+    .door { padding: 8px; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+</style>
+</head>
+<body>
+<main class="game">
+  <header>
+    <div>
+      <h1 id="gTitle"></h1>
+      <p class="best"><span data-i18n="best"></span>：<span id="best">--</span></p>
+    </div>
+    <select class="lang" id="lang" aria-label="Language">
+      <option value="ja">Japanese</option>
+      <option value="en">English</option>
+    </select>
+  </header>
+  <section class="stats"><div class="stat"><div class="label" data-i18n="tries">試行回数</div><div class="value" id="tr">0</div></div><div class="stat"><div class="label" data-i18n="leftL">残り</div><div class="value" id="left">0</div></div></section>
+
+  <div class="arena" id="arena">
+    <div class="door" id="door">
+      <div class="slots" id="slots"><span></span><span></span><span></span></div>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div class="log" id="log"></div>
+    <div class="pad" id="pad"></div>
+    <button class="overlay" id="overlay" type="button"><span class="big" id="ovBig"></span><span class="small" id="ovSmall"></span></button>
+  </div>
+  <p class="hint" id="hint" data-i18n="hint"></p>
+</main>
+
+<div class="result" id="result">
+  <div class="rcard">
+    <div class="head" id="rHead"></div>
+    <div class="score"><span id="final"></span><span class="unit" id="rUnit"></span></div>
+    <div class="rank" id="rank"></div>
+    <div class="detail" id="detail"></div>
+    <div class="newbest" id="newbest" data-i18n="newBest"></div>
+    <button type="button" id="again" data-i18n="again"></button>
+  </div>
+</div>
+
+<script>
+{
+  /* ===== 共通の仕組み（全ゲーム共通） ===== */
+  const $ = (id) => document.getElementById(id);
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+  const rnd = (n) => Math.floor(Math.random() * n);
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const COMMON = {
+    ja: { newBest: "ベスト更新！", again: "もう一度", rankPrefix: "称号：", start: "START" },
+    en: { newBest: "New best!", again: "Play again", rankPrefix: "Rank: ", start: "START" }
+  };
+  let state = "ready";
+  let lang = "ja";
+  let isNewBest = false;
+  const t = () => Object.assign({}, COMMON[lang], T[lang]);
+  function show(big, small) {
+    if (big == null) { $("overlay").classList.add("hide"); return; }
+    $("overlay").classList.remove("hide");
+    $("ovBig").textContent = big;
+    $("ovSmall").textContent = small || "";
+  }
+  function bump(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+  function countdown(cb) {
+    state = "count";
+    let n = 3;
+    show(String(n), "");
+    const id = setInterval(() => {
+      n--;
+      if (n > 0) show(String(n), "");
+      else { clearInterval(id); show(null); cb(); }
+    }, 650);
+  }
+  function fillResult() {
+    const r = resultInfo();
+    $("rHead").textContent = r.head;
+    $("rHead").style.color = r.bad ? "var(--bad)" : "";
+    $("final").textContent = r.score;
+    $("rUnit").textContent = r.unit || "";
+    $("rank").textContent = t().rankPrefix + r.rank;
+    $("detail").innerHTML = r.detail || "";
+    $("newbest").style.display = isNewBest ? "block" : "none";
+  }
+  function openResult(newBest, delay) {
+    state = "done";
+    isNewBest = !!newBest;
+    drawBest();
+    fillResult();
+    setTimeout(() => $("result").classList.add("show"), delay == null ? 500 : delay);
+  }
+  function applyLang() {
+    document.documentElement.lang = lang;
+    $("gTitle").innerHTML = TITLE[lang];
+    $("gTitle").classList.toggle("en", lang === "en");
+    document.title = $("gTitle").textContent;
+    $("lang").value = lang;
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const v = t()[el.dataset.i18n];
+      if (typeof v === "string") el.textContent = v;
+    });
+    if (state === "ready") show(t().start, t().startSub);
+    gameLang();
+    drawBest();
+    if ($("result").classList.contains("show")) fillResult();
+  }
+  function reset() {
+    $("result").classList.remove("show");
+    state = "ready";
+    gameReset();
+    show(t().start, t().startSub);
+    drawBest();
+  }
+
+  /* ===== ゲーム本体 ===== */
+  const KEY = "vault";
+  const TITLE = { ja: "宝物庫の<span>暗号</span>", en: "Vault <span>Cipher</span>" };
+  const LEN = 3, MAXT = 10;
+  const T = {
+    ja: { best: "最少記録", tries: "試行回数", leftL: "残り",
+      hint: "3つの数字（0〜9、重なりなし）を当てよう。PCは数字キーと Enter でも入力できます",
+      startSub: "宝物庫の扉には3けたの暗号がかかっている。\n数字は0〜9で、同じ数字は使われていない。\n🔥ヒット＝数字も場所も正解　💧ブロー＝数字だけ正解\n10回以内に扉を開けろ！",
+      legend: "<b>🔥ヒット</b> 数字も場所も正解　<b>💧ブロー</b> 数字だけ正解",
+      openHead: "宝物庫が開いた！", failHead: "扉は開かなかった…", unit: "回",
+      okDetail: (n) => n + " 回目で暗号を解いた", failDetail: (c) => "正解の暗号は " + c,
+      ranks: ["伝説の盗賊", "凄腕の錠前師", "宝探しの名人", "見習い錠前師", "ぎりぎりの冒険者"], failRank: "宝物庫の番人に追い返された" },
+    en: { best: "Best", tries: "Tries", leftL: "Left",
+      hint: "Guess the 3 digits (0–9, no repeats). On PC you can type digits and press Enter",
+      startSub: "The vault door is locked with a 3-digit code.\nDigits are 0–9, and none repeat.\n🔥HIT = right digit, right place   💧BLOW = right digit, wrong place\nOpen it within 10 tries!",
+      legend: "<b>🔥HIT</b> right place　<b>💧BLOW</b> right digit only",
+      openHead: "The vault is open!", failHead: "The door stayed shut…", unit: "tries",
+      okDetail: (n) => "Cracked on try " + n, failDetail: (c) => "The code was " + c,
+      ranks: ["Legendary Thief", "Master Locksmith", "Treasure Expert", "Apprentice Locksmith", "Lucky Adventurer"], failRank: "Chased off by the guard" }
+  };
+  let best = store.get(KEY + "-best"); best = best === null ? null : Number(best);
+  let code = [], entry = [], log = [], outcome = "";
+  const keys = ["1","2","3","4","5","6","7","8","9","0","del","ok"];
+  const btn = {};
+  keys.forEach((k) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "btn" + (k === "ok" ? " ok" : "");
+    b.textContent = k === "del" ? "⌫" : k === "ok" ? "✓" : k;
+    b.addEventListener("pointerdown", (e) => { e.preventDefault(); press(k); });
+    $("pad").appendChild(b); btn[k] = b;
+  });
+  function drawBest() { $("best").textContent = best == null ? "--" : best + (lang === "ja" ? "回" : ""); }
+  function draw() {
+    $("tr").textContent = log.length;
+    $("left").textContent = MAXT - log.length;
+    const s = $("slots").children;
+    for (let i = 0; i < LEN; i++) { s[i].textContent = state === "done" && outcome === "fail" ? code[i] : (entry[i] != null ? entry[i] : ""); s[i].classList.toggle("cur", i === entry.length && state === "play"); }
+    keys.forEach((k) => { if (/\d/.test(k)) btn[k].disabled = entry.includes(k); });
+    btn.ok.disabled = entry.length < LEN;
+    $("log").innerHTML = log.map((r, i) => '<div class="row"><span class="n">' + (i + 1) + '</span><span class="g">' + r.g + '</span><span class="hb"><span class="h">🔥' + r.h + '</span>　<span class="b">💧' + r.b + '</span></span></div>').reverse().join("");
+  }
+  function press(k) {
+    if (state === "ready") { startGame(); return; }
+    if (state !== "play") return;
+    if (k === "del") entry.pop();
+    else if (k === "ok") { if (entry.length === LEN) guess(); return; }
+    else if (entry.length < LEN && !entry.includes(k)) entry.push(k);
+    draw();
+  }
+  function guess() {
+    let h = 0, b = 0;
+    entry.forEach((d, i) => { if (code[i] === d) h++; else if (code.includes(d)) b++; });
+    log.push({ g: entry.join(""), h, b });
+    entry = [];
+    if (h === LEN) { outcome = "open"; $("door").classList.add("open"); draw(); finish(); return; }
+    if (log.length >= MAXT) { outcome = "fail"; state = "done"; bump($("arena"), "shake"); draw(); finish(); return; }
+    bump($("slots"), "shake");
+    draw();
+  }
+  function rankOf(n) { const st = [4, 6, 8, 9]; let i = 0; while (i < st.length && n >= st[i]) i++; return t().ranks[i]; }
+  function resultInfo() {
+    if (outcome === "fail") return { head: t().failHead, bad: true, score: MAXT + "+", unit: t().unit, rank: t().failRank, detail: t().failDetail(code.join("")) };
+    return { head: t().openHead, score: log.length, unit: t().unit, rank: rankOf(log.length), detail: t().okDetail(log.length) };
+  }
+  function finish() {
+    const nb = outcome === "open" && (best == null || log.length < best);
+    if (nb) { best = log.length; store.set(KEY + "-best", String(best)); }
+    openResult(nb, 1000);
+  }
+  function startGame() { state = "play"; show(null); draw(); }
+  function gameReset() {
+    code = shuffle(["0","1","2","3","4","5","6","7","8","9"]).slice(0, LEN);
+    entry = []; log = []; outcome = ""; $("door").classList.remove("open"); draw();
+  }
+  function gameLang() { $("legend").innerHTML = t().legend; draw(); }
+  function gameKey(e) {
+    if (state !== "play") return;
+    if (/^[0-9]$/.test(e.key)) { e.preventDefault(); press(e.key); }
+    else if (e.key === "Backspace") { e.preventDefault(); press("del"); }
+    else if (e.key === "Enter") { e.preventDefault(); press("ok"); }
+  }
+
+  /* ===== 起動と操作 ===== */
+  lang = store.get(KEY + "-lang") || ((navigator.language || "ja").startsWith("ja") ? "ja" : "en");
+  $("overlay").addEventListener("pointerdown", (e) => { e.preventDefault(); if (state === "ready") startGame(); });
+  $("again").addEventListener("click", reset);
+  document.addEventListener("keydown", (e) => {
+    if (e.target && e.target.id === "lang") return;
+    if (e.repeat) return;
+    const go = e.code === "Space" || e.code === "Enter";
+    if (go && $("result").classList.contains("show")) { e.preventDefault(); reset(); return; }
+    if (go && state === "ready") { e.preventDefault(); startGame(); return; }
+    if (typeof gameKey === "function") gameKey(e);
+  });
+  $("lang").addEventListener("change", (e) => {
+    lang = e.target.value;
+    store.set(KEY + "-lang", lang);
+    applyLang();
+    e.target.blur();
+  });
+  document.addEventListener("contextmenu", (e) => e.preventDefault());
+  reset();
+  applyLang();
+}
+</script>
+</body>
+</html>
