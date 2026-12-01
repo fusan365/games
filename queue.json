@@ -1,0 +1,36 @@
+{
+ "order": [
+  "game007",
+  "game008",
+  "game009",
+  "game010"
+ ],
+ "entries": {
+  "game007": "    {\n      id: \"game007\",\n      date: \"2026-12-06\",\n      level: 2,\n      icon: \"🧙\",\n      ja: { title: \"魔法暗算バトル\", text: \"計算の答えを4択で選んで闇の魔女に魔法を放て！ミスや時間切れで反撃される、ライフ3つの勝負。\" },\n      en: { title: \"Arcane Math\", text: \"Pick the right answer to blast the dark witch with magic! Mistakes and timeouts let her strike back. 3 lives.\" }\n    },\n",
+  "game008": "    {\n      id: \"game008\",\n      date: \"2026-12-07\",\n      level: 1,\n      icon: \"🧰\",\n      ja: { title: \"ミミックの宝探し\", text: \"16個の宝箱から同じお宝をそろえる神経衰弱。ミミックを開けると+5秒、100秒を過ぎると食べられる！\" },\n      en: { title: \"Mimic Memory\", text: \"Match the treasures in 16 chests. A mimic bite costs +5 seconds — take 100 seconds and you get eaten!\" }\n    },\n",
+  "game009": "    {\n      id: \"game009\",\n      date: \"2026-12-08\",\n      level: 1,\n      icon: \"🔮\",\n      ja: { title: \"運命のハイ＆ロー\", text: \"占い師のカードで運命を読め！次のカードが大きいか小さいかを当てる。3回外すと終わり、52枚めくりきればボーナス。\" },\n      en: { title: \"Fate Cards\", text: \"Read your fate with the fortune teller's cards! Guess higher or lower. Miss 3 times and it's over; clear all 52 for a bonus.\" }\n    },\n",
+  "game010": "    {\n      id: \"game010\",\n      date: \"2026-12-09\",\n      level: 1,\n      icon: \"🔥\",\n      ja: { title: \"属性じゃんけん\", text: \"炎・森・水の三すくみ！精霊の属性に「勝て」「負けろ」「あいこ」の指示どおり素早く応える30秒勝負。\" },\n      en: { title: \"Element Clash\", text: \"Fire, Nature, Water! Answer the spirit's element as ordered — WIN, LOSE or DRAW — as fast as you can in 30 seconds.\" }\n    },\n"
+ },
+ "next_after": {
+  "game007": {
+   "icon": "🧰",
+   "ja": "ミミックの宝探し",
+   "en": "Mimic Memory"
+  },
+  "game008": {
+   "icon": "🔮",
+   "ja": "運命のハイ＆ロー",
+   "en": "Fate Cards"
+  },
+  "game009": {
+   "icon": "🔥",
+   "ja": "属性じゃんけん",
+   "en": "Element Clash"
+  },
+  "game010": {
+   "icon": "🔢",
+   "ja": "数当てゲーム",
+   "en": "Number Guess"
+  }
+ }
+}
