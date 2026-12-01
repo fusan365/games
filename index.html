@@ -261,7 +261,7 @@
     document.getElementById("done").textContent = done;
     document.getElementById("meter").style.width = Math.min(100, done) + "%";
 
-    const sorted = GAMES.slice().sort((a, b) => b.date.localeCompare(a.date));
+    const sorted = GAMES.slice().sort((a, b) => b.id.localeCompare(a.id)); // 番号の大きい順（新しい順）
     const newest = sorted.length ? sorted[0].id : null;
 
     const cards = sorted.map((g) => {
