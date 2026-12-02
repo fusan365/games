@@ -108,6 +108,22 @@
   .boss.hit { animation: hit 0.12s; }
   .boss.dead { animation: dead 0.45s forwards; }
   .boss.appear { animation: appear 0.35s; }
+  .boss.fall { animation: fall 1.1s ease-in forwards; transform-origin: 50% 85%; }
+  .arena.quake { animation: quake 0.5s 0.45s; }
+  @keyframes fall {
+    0% { transform: translate(-50%, -52%) perspective(700px) rotateX(0); filter: brightness(2.5); opacity: 1; }
+    12% { transform: translate(-50%, -54%) perspective(700px) rotateX(-8deg); filter: brightness(1.3); }
+    50% { transform: translate(-50%, -52%) perspective(700px) rotateX(72deg); filter: grayscale(0.6) brightness(0.6); opacity: 1; }
+    58% { transform: translate(-50%, -52%) perspective(700px) rotateX(62deg); }
+    68% { transform: translate(-50%, -52%) perspective(700px) rotateX(72deg); filter: grayscale(0.9) brightness(0.45); opacity: 1; }
+    100% { transform: translate(-50%, -52%) perspective(700px) rotateX(72deg); filter: grayscale(1) brightness(0.3); opacity: 0; }
+  }
+  @keyframes quake {
+    0%, 100% { transform: translate(0, 0); }
+    20% { transform: translate(-6px, 3px); } 40% { transform: translate(5px, -3px); }
+    60% { transform: translate(-4px, 2px); } 80% { transform: translate(3px, -1px); }
+  }
+  .pop.slay { font-size: 34px; color: #ffd84f; text-shadow: 0 3px 0 #000, 0 0 14px #ff8a3d; animation-duration: 1.4s; white-space: nowrap; }
   @keyframes hit {
     0% { transform: translate(-50%, -52%) scale(1); filter: brightness(1); }
     40% { transform: translate(-47%, -52%) scale(0.95); filter: brightness(2.2) saturate(0.4); }
@@ -196,7 +212,7 @@
     h1 { font-size: 19px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .boss.hit, .boss.appear { animation: none; }
+    .boss.hit, .boss.appear, .arena.quake { animation: none; }
   }
 </style>
 </head>
@@ -260,6 +276,7 @@
   const GAME_TIME = 10;
   const BASE_HP = 20;     // 1体目のHP
   const HP_STEP = 10;     // 倒すたびに増えるHP
+  const SLAY_AT = 3;      // この数だけ倒すと「ドラゴン討伐」の演出
 
   const T = {
     ja: {
@@ -268,8 +285,8 @@
       upload: "ボスの画像を変える", resetImg: "元のドラゴンに戻す",
       timeup: "タイムアップ！", unitTaps: "回", newBest: "自己ベスト更新！", again: "もう一度",
       start: "スタート", startSub: "10秒でドラゴンを何体倒せるか！", go: "連打！",
-      boss: (lv) => "ドラゴン Lv." + lv, ko: "撃破！",
-      detail: (k, r, n) => "倒したドラゴン " + k + " 体<br>1秒あたり " + r + " 回" + (n ? "<br>最後のドラゴン 残りHP " + n : ""),
+      boss: (lv) => "ドラゴン Lv." + lv, ko: "撃破！", slay: "ドラゴン討伐！",
+      detail: (k, r, n) => (k >= SLAY_AT ? "🐉 ドラゴン討伐成功！<br>" : "") + "倒したドラゴン " + k + " 体<br>1秒あたり " + r + " 回" + (n ? "<br>最後のドラゴン 残りHP " + n : ""),
       rankPrefix: "称号：",
       ranks: ["見習い", "中級者", "上級者", "達人", "名人", "伝説の指"],
       saved: "画像を設定しました", savedTemp: "画像を設定しました（大きいため、ページを閉じると元に戻ります）",
@@ -281,8 +298,8 @@
       upload: "Change boss image", resetImg: "Restore default dragon",
       timeup: "Time's up!", unitTaps: "taps", newBest: "New personal best!", again: "Play again",
       start: "START", startSub: "How many dragons can you beat in 10 seconds?", go: "TAP!",
-      boss: (lv) => "Dragon Lv." + lv, ko: "K.O.!",
-      detail: (k, r, n) => "Dragons defeated: " + k + "<br>" + r + " taps per second" + (n ? "<br>Last dragon HP left: " + n : ""),
+      boss: (lv) => "Dragon Lv." + lv, ko: "K.O.!", slay: "Dragon Slain!",
+      detail: (k, r, n) => (k >= SLAY_AT ? "🐉 Dragon slain!<br>" : "") + "Dragons defeated: " + k + "<br>" + r + " taps per second" + (n ? "<br>Last dragon HP left: " + n : ""),
       rankPrefix: "Rank: ",
       ranks: ["Rookie", "Fighter", "Expert", "Master", "Champion", "Legendary Finger"],
       saved: "Boss image set", savedTemp: "Boss image set (too large to keep after closing the page)",
@@ -348,7 +365,8 @@
     maxHp = BASE_HP + (level - 1) * HP_STEP;
     hp = maxHp;
     updateBoss();
-    bossImg.classList.remove("dead", "hit");
+    bossImg.classList.remove("dead", "hit", "fall");
+    arena.classList.remove("quake");
     void bossImg.offsetWidth;
     bossImg.classList.add("appear");
   }
@@ -417,13 +435,22 @@
       kills++;
       $("kills").textContent = kills;
       bossImg.classList.remove("hit");
-      bossImg.classList.add("dead");
-      popText(t().ko, null, null, "ko");
+      const slay = kills === SLAY_AT;
+      if (slay) {
+        // 3体目：ドラゴンが倒れる
+        bossImg.classList.add("fall");
+        arena.classList.remove("quake"); void arena.offsetWidth; arena.classList.add("quake");
+        const ar = arena.getBoundingClientRect();
+        popText(t().slay, ar.left + ar.width / 2, ar.top + ar.height * 0.3, "slay");
+      } else {
+        bossImg.classList.add("dead");
+        popText(t().ko, null, null, "ko");
+      }
       setTimeout(() => {
         if (state !== "playing") return;
         level++;
         newBoss();
-      }, 350);
+      }, slay ? 1100 : 350);
     }
   }
 
