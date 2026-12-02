@@ -31,7 +31,7 @@
   .best { color: var(--sub); font-size: 13px; margin-top: 2px; }
   .lang { background: var(--panel); color: var(--text); border: 1px solid var(--panel2); border-radius: 10px;
     font-size: 16px; font-family: inherit; padding: 8px 10px; min-height: 40px; cursor: pointer; }
-  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .stat { background: var(--panel); border-radius: 12px; padding: 8px 6px; text-align: center; }
   .stat .label { color: var(--sub); font-size: 13px; }
   .stat .value { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.3; }
@@ -152,7 +152,7 @@
       <option value="en">English</option>
     </select>
   </header>
-  <section class="stats"><div class="stat"><div class="label" data-i18n="tries">試行回数</div><div class="value" id="tr">0</div></div><div class="stat"><div class="label" data-i18n="leftL">残り回数</div><div class="value" id="left">0</div></div><div class="stat"><div class="label" data-i18n="timeL">残り時間</div><div class="value" id="tm">0</div></div></section>
+  <section class="stats"><div class="stat"><div class="label" data-i18n="tries">試行回数</div><div class="value" id="tr">0</div></div><div class="stat"><div class="label" data-i18n="leftL">残り回数</div><div class="value" id="left">0</div></div></section>
 
   <div class="arena" id="arena">
     <div class="door" id="door">
@@ -258,22 +258,22 @@
   /* ===== ゲーム本体 ===== */
   const KEY = "vault";
   const TITLE = { ja: "宝物庫の<span>暗号</span>", en: "Vault <span>Cipher</span>" };
-  const LEN = 3, MAXT = 10, TURN = 10, TOTAL = 100; // 1回10秒、全体100秒
+  const LEN = 3, MAXT = 10, TURN = 10; // 1回10秒
   const T = {
     ja: { best: "最少記録", tries: "試行回数", leftL: "残り回数", timeL: "残り時間",
-      hint: "3つの数字（0〜9、重なりなし）を当てよう。1回10秒・全体100秒。PCは数字キーと Enter でも入力できます",
-      startSub: "宝物庫の扉には3けたの暗号がかかっている。\n数字は0〜9で、同じ数字は使われていない。\n🔥ヒット＝数字も場所も正解　💧ブロー＝数字だけ正解\n1回の入力は10秒以内！10回まちがえるか100秒たつと罠が発動する！",
+      hint: "3つの数字（0〜9、重なりなし）を当てよう。1回の入力は10秒以内。PCは数字キーと Enter でも入力できます",
+      startSub: "宝物庫の扉には3けたの暗号がかかっている。\n数字は0〜9で、同じ数字は使われていない。\n🔥ヒット＝数字も場所も正解　💧ブロー＝数字だけ正解\n1回の入力は10秒以内！10回まちがえると罠が発動する！",
       trapHead: "罠が発動した！", timeout: "時間切れ", turnLeft: (s) => "のこり " + s + " 秒",
-      trapDetail: (c, why) => (why === "time" ? "100秒が過ぎてしまった" : "10回まちがえてしまった") + "<br>正解の暗号は " + c,
+      trapDetail: (c) => "10回まちがえてしまった<br>正解の暗号は " + c,
       legend: "<b>🔥ヒット</b> 数字も場所も正解　<b>💧ブロー</b> 数字だけ正解",
       openHead: "宝物庫が開いた！", failHead: "扉は開かなかった…", unit: "回",
       okDetail: (n) => n + " 回目で暗号を解いた", failDetail: (c) => "正解の暗号は " + c,
       ranks: ["伝説の盗賊", "凄腕の錠前師", "宝探しの名人", "見習い錠前師", "ぎりぎりの冒険者"], failRank: "罠にかかった冒険者" },
     en: { best: "Best", tries: "Tries", leftL: "Left", timeL: "Time",
-      hint: "Guess the 3 digits (0–9, no repeats). 10 s per try, 100 s in all. On PC you can type digits and press Enter",
-      startSub: "The vault door is locked with a 3-digit code.\nDigits are 0–9, and none repeat.\n🔥HIT = right digit, right place   💧BLOW = right digit, wrong place\n10 seconds per try! Miss 10 times or run past 100 seconds and the trap springs!",
+      hint: "Guess the 3 digits (0–9, no repeats). 10 s per try. On PC you can type digits and press Enter",
+      startSub: "The vault door is locked with a 3-digit code.\nDigits are 0–9, and none repeat.\n🔥HIT = right digit, right place   💧BLOW = right digit, wrong place\n10 seconds per try! Miss 10 times and the trap springs!",
       trapHead: "The trap sprang!", timeout: "Time up", turnLeft: (s) => s + " s left",
-      trapDetail: (c, why) => (why === "time" ? "100 seconds ran out" : "You missed 10 times") + "<br>The code was " + c,
+      trapDetail: (c) => "You missed 10 times<br>The code was " + c,
       legend: "<b>🔥HIT</b> right place　<b>💧BLOW</b> right digit only",
       openHead: "The vault is open!", failHead: "The door stayed shut…", unit: "tries",
       okDetail: (n) => "Cracked on try " + n, failDetail: (c) => "The code was " + c,
@@ -312,9 +312,7 @@
   }
   function drawTime() {
     const now = performance.now();
-    const total = state === "play" ? Math.max(0, TOTAL - (now - t0) / 1000) : (state === "done" ? Math.max(0, TOTAL - (endAt - t0) / 1000) : TOTAL);
     const turn = state === "play" ? Math.max(0, TURN - (now - turnAt) / 1000) : TURN;
-    $("tm").textContent = total.toFixed(1);
     $("turnbar").style.transform = "scaleX(" + (turn / TURN) + ")";
     $("turnbar").classList.toggle("low", turn < 3);
     $("turnTxt").textContent = t().turnLeft(turn.toFixed(1));
@@ -323,7 +321,6 @@
   function tick() {
     if (state !== "play") return;
     const now = performance.now();
-    if (now - t0 >= TOTAL * 1000) { why = "time"; trap(); return; }
     if (now - turnAt >= TURN * 1000) {
       log.push({ to: true }); entry = []; turnAt = now;
       if (log.length >= MAXT) { why = "miss"; trap(); return; }
@@ -358,7 +355,7 @@
   }
   function rankOf(n) { const st = [4, 6, 8, 9]; let i = 0; while (i < st.length && n >= st[i]) i++; return t().ranks[i]; }
   function resultInfo() {
-    if (outcome === "fail") return { head: t().trapHead, bad: true, score: log.length, unit: t().unit, rank: t().failRank, detail: t().trapDetail(code.join(""), why) };
+    if (outcome === "fail") return { head: t().trapHead, bad: true, score: log.length, unit: t().unit, rank: t().failRank, detail: t().trapDetail(code.join("")) };
     return { head: t().openHead, score: log.length, unit: t().unit, rank: rankOf(log.length), detail: t().okDetail(log.length) };
   }
   function finish() {
