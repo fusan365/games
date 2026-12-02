@@ -258,22 +258,22 @@
   /* ===== ゲーム本体 ===== */
   const KEY = "vault";
   const TITLE = { ja: "宝物庫の<span>暗号</span>", en: "Vault <span>Cipher</span>" };
-  const LEN = 3, MAXT = 10, TURN = 10, TOTAL = 30; // 1回10秒、全体30秒
+  const LEN = 3, MAXT = 10, TURN = 10, TOTAL = 100; // 1回10秒、全体100秒
   const T = {
     ja: { best: "最少記録", tries: "試行回数", leftL: "残り回数", timeL: "残り時間",
-      hint: "3つの数字（0〜9、重なりなし）を当てよう。1回10秒・全体30秒。PCは数字キーと Enter でも入力できます",
-      startSub: "宝物庫の扉には3けたの暗号がかかっている。\n数字は0〜9で、同じ数字は使われていない。\n🔥ヒット＝数字も場所も正解　💧ブロー＝数字だけ正解\n1回の入力は10秒以内！10回まちがえるか30秒たつと罠が発動する！",
+      hint: "3つの数字（0〜9、重なりなし）を当てよう。1回10秒・全体100秒。PCは数字キーと Enter でも入力できます",
+      startSub: "宝物庫の扉には3けたの暗号がかかっている。\n数字は0〜9で、同じ数字は使われていない。\n🔥ヒット＝数字も場所も正解　💧ブロー＝数字だけ正解\n1回の入力は10秒以内！10回まちがえるか100秒たつと罠が発動する！",
       trapHead: "罠が発動した！", timeout: "時間切れ", turnLeft: (s) => "のこり " + s + " 秒",
-      trapDetail: (c, why) => (why === "time" ? "30秒が過ぎてしまった" : "10回まちがえてしまった") + "<br>正解の暗号は " + c,
+      trapDetail: (c, why) => (why === "time" ? "100秒が過ぎてしまった" : "10回まちがえてしまった") + "<br>正解の暗号は " + c,
       legend: "<b>🔥ヒット</b> 数字も場所も正解　<b>💧ブロー</b> 数字だけ正解",
       openHead: "宝物庫が開いた！", failHead: "扉は開かなかった…", unit: "回",
       okDetail: (n) => n + " 回目で暗号を解いた", failDetail: (c) => "正解の暗号は " + c,
       ranks: ["伝説の盗賊", "凄腕の錠前師", "宝探しの名人", "見習い錠前師", "ぎりぎりの冒険者"], failRank: "罠にかかった冒険者" },
     en: { best: "Best", tries: "Tries", leftL: "Left", timeL: "Time",
-      hint: "Guess the 3 digits (0–9, no repeats). 10 s per try, 30 s in all. On PC you can type digits and press Enter",
-      startSub: "The vault door is locked with a 3-digit code.\nDigits are 0–9, and none repeat.\n🔥HIT = right digit, right place   💧BLOW = right digit, wrong place\n10 seconds per try! Miss 10 times or run past 30 seconds and the trap springs!",
+      hint: "Guess the 3 digits (0–9, no repeats). 10 s per try, 100 s in all. On PC you can type digits and press Enter",
+      startSub: "The vault door is locked with a 3-digit code.\nDigits are 0–9, and none repeat.\n🔥HIT = right digit, right place   💧BLOW = right digit, wrong place\n10 seconds per try! Miss 10 times or run past 100 seconds and the trap springs!",
       trapHead: "The trap sprang!", timeout: "Time up", turnLeft: (s) => s + " s left",
-      trapDetail: (c, why) => (why === "time" ? "30 seconds ran out" : "You missed 10 times") + "<br>The code was " + c,
+      trapDetail: (c, why) => (why === "time" ? "100 seconds ran out" : "You missed 10 times") + "<br>The code was " + c,
       legend: "<b>🔥HIT</b> right place　<b>💧BLOW</b> right digit only",
       openHead: "The vault is open!", failHead: "The door stayed shut…", unit: "tries",
       okDetail: (n) => "Cracked on try " + n, failDetail: (c) => "The code was " + c,
