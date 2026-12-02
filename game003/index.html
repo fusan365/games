@@ -46,8 +46,8 @@
   .stat .label { color: var(--sub); font-size: 13px; }
   .stat .value { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.35; }
 
-  /* ルール帯：9秒前は捕まる／9〜11秒が安全／11秒で転落 */
-  .rule { display: grid; grid-template-columns: 9fr 2fr 2fr; height: 22px; border-radius: 8px; overflow: hidden; font-size: 12px; font-weight: 700; }
+  /* ルール帯：9.5秒以内は捕まる／9.5〜10.5秒が安全／10.5秒で転落 */
+  .rule { display: grid; grid-template-columns: 19fr 2fr 2fr; height: 22px; border-radius: 8px; overflow: hidden; font-size: 12px; font-weight: 700; }
   .rule div { display: grid; place-items: center; white-space: nowrap; }
   .rule .r1 { background: #4a5a2a; color: #d9f0a8; }
   .rule .r2 { background: #2f6b4a; color: #c9ffe0; }
@@ -168,7 +168,7 @@
   </section>
 
   <div class="rule">
-    <div class="r1" data-i18n="r1">〜9秒 ゴブリンに捕まる</div>
+    <div class="r1" data-i18n="r1">〜9.5秒 ゴブリンに捕まる</div>
     <div class="r2" data-i18n="r2">安全</div>
     <div class="r3" data-i18n="r3">崖</div>
   </div>
@@ -209,14 +209,14 @@
 {
   // ゲームのタイトル（言語で切り替え）
   const TITLE = { ja: "トロッコ<span>大脱出</span>", en: "Mine Cart <span>Escape</span>" };
-  const CATCH = 9, TARGET = 10, CLIFF = 11; // 秒
+  const CATCH = 9.5, TARGET = 10, CLIFF = 10.5; // 秒
   const VISIBLE = 3;                         // 3秒で暗闇に入る
   const ANIM = 1.6;                          // 結果の演出の長さ（秒）
 
   const T = {
     ja: {
       best: "ベスト誤差", last: "今回", bestShort: "ベスト誤差", escapes: "生還",
-      r1: "〜9秒 ゴブリンに捕まる", r2: "安全", r3: "崖",
+      r1: "〜9.5秒 ゴブリンに捕まる", r2: "安全", r3: "崖",
       hint: "タップで発進、10秒だと思ったらタップでブレーキ（PCはスペースキーも可）",
       sec: "秒", newBest: "ベスト更新！", again: "もう一度",
       start: "スタート", startSub: "ゴブリンから逃げろ！10秒ちょうどでブレーキ",
@@ -231,7 +231,7 @@
     },
     en: {
       best: "Best gap", last: "Last", bestShort: "Best gap", escapes: "Escapes",
-      r1: "Before 9s: goblins catch you", r2: "Safe", r3: "Cliff",
+      r1: "Up to 9.5s: goblins catch you", r2: "Safe", r3: "Cliff",
       hint: "Tap to go, then tap to brake when you think 10 seconds have passed (Space key on PC)",
       sec: "sec", newBest: "New best!", again: "Play again",
       start: "START", startSub: "Escape the goblins! Brake at exactly 10 seconds",
@@ -365,7 +365,7 @@
   function rankOf() {
     if (outcome === "caught") return t().rankCaught;
     if (outcome === "fall") return t().rankFell;
-    const gap = Math.abs(stopT - TARGET), steps = [0.05, 0.2, 0.5];
+    const gap = Math.abs(stopT - TARGET), steps = [0.05, 0.15, 0.3];
     let i = 0;
     while (i < steps.length && gap > steps[i]) i++;
     return t().ranksSafe[i];
@@ -375,7 +375,7 @@
     const h = $("rHead");
     h.textContent = outcome === "caught" ? t().caught : outcome === "fall" ? t().fell : t().safe;
     h.className = "head " + (outcome === "safe" ? "good" : "bad");
-    $("final").textContent = outcome === "fall" ? "11.00+" : stopT.toFixed(2);
+    $("final").textContent = outcome === "fall" ? CLIFF.toFixed(2) + "+" : stopT.toFixed(2);
     $("diff").textContent = outcome === "fall" ? "" : t().gap(stopT - TARGET);
     $("rank").textContent = t().rankPrefix + rankOf();
     $("newbest").style.display = isNewBest ? "block" : "none";
@@ -383,7 +383,7 @@
 
   function stop(nowMs) {
     stopT = (nowMs - startAt) / 1000;
-    outcome = stopT < CATCH ? "caught" : stopT >= CLIFF ? "fall" : "safe";
+    outcome = stopT <= CATCH ? "caught" : stopT >= CLIFF ? "fall" : "safe";
     tries++;
     isNewBest = false;
     if (outcome === "safe") {
@@ -396,7 +396,7 @@
     }
     store.set("cart-tries", String(tries));
     store.set("cart-wins", String(wins));
-    $("clock").textContent = outcome === "fall" ? "11.00" : stopT.toFixed(2);
+    $("clock").textContent = outcome === "fall" ? CLIFF.toFixed(2) : stopT.toFixed(2);
     overlayForState();
     drawStats();
     fillResult();
