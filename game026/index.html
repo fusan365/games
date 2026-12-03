@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>ポーション調合</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0d16; --panel: #1c1828; --panel2: #2d2740;
+    --text: #f0ecf8; --sub: #a49cb8; --accent: #b98cff; --accent2: #6ee7ff;
+    --ok: #7fd6a0; --bad: #ff6f7d; --btn: #2f3570; --btn2: #222656; --btnShadow: #14173a;
+    --bg:#0b0f12; --panel:#162026; --panel2:#24343e; --accent:#7ff0c8; --accent2:#ffb3e0; --btn:#245a52; --btn2:#183e38; --btnShadow:#081a16;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+    display: flex; justify-content: center; overflow: hidden;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .game { width: 100%; max-width: 480px; height: 100%; height: 100dvh; max-height: 840px;
+    display: flex; flex-direction: column; padding: 14px 16px 18px; gap: 10px; }
+  header { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; }
+  h1 { font-size: 22px; letter-spacing: 0.04em; }
+  h1 span { color: var(--accent); }
+  h1.en { font-family: "Cinzel", Georgia, serif; }
+  .best { color: var(--sub); font-size: 13px; margin-top: 2px; }
+  .lang { background: var(--panel); color: var(--text); border: 1px solid var(--panel2); border-radius: 10px;
+    font-size: 16px; font-family: inherit; padding: 8px 10px; min-height: 40px; cursor: pointer; }
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .stat { background: var(--panel); border-radius: 12px; padding: 8px 6px; text-align: center; }
+  .stat .label { color: var(--sub); font-size: 13px; }
+  .stat .value { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.3; }
+  .arena { flex: 1; min-height: 0; position: relative; border-radius: 24px; overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; padding: 12px; gap: 8px; }
+  .overlay { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center;
+    background: rgba(8, 7, 14, 0.84); text-align: center; padding: 18px; cursor: pointer; z-index: 20;
+    border: none; color: var(--text); font-family: inherit; }
+  .overlay.hide { display: none; }
+  .overlay .big { font-family: "Cinzel", Georgia, serif; font-size: 42px; font-weight: 900; color: var(--accent); text-shadow: 0 0 16px rgba(0,0,0,0.6); }
+  .overlay .small { font-size: 15px; margin-top: 10px; line-height: 1.7; white-space: pre-line; }
+  .hint { color: var(--sub); font-size: 13px; text-align: center; }
+  :focus-visible { outline: 3px solid var(--accent2); outline-offset: 2px; }
+  .btn { border: none; border-radius: 14px; cursor: pointer; font-family: inherit; font-weight: 800; color: var(--text);
+    background: linear-gradient(180deg, var(--btn), var(--btn2)); box-shadow: inset 0 1px 0 rgba(255,255,255,0.15), 0 4px 0 var(--btnShadow);
+    touch-action: manipulation; transition: transform 0.05s; }
+  .btn:active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.15), 0 1px 0 var(--btnShadow); }
+  .btn:disabled { opacity: 0.35; }
+  .shake { animation: shake 0.3s; }
+  @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .result { position: fixed; inset: 0; background: rgba(6, 5, 10, 0.86);
+    display: none; justify-content: center; align-items: center; padding: 20px; z-index: 50; }
+  .result.show { display: flex; }
+  .rcard { background: var(--panel); border-radius: 20px; padding: 24px 22px; width: 100%; max-width: 360px; text-align: center; }
+  .rcard .head { font-size: 22px; font-weight: 800; color: var(--accent2); }
+  .rcard .score { font-size: 54px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .rcard .unit { font-size: 18px; margin-left: 4px; color: var(--sub); }
+  .rcard .rank { font-size: 21px; font-weight: 700; margin: 4px 0; color: var(--accent); }
+  .rcard .detail { color: var(--sub); font-size: 15px; line-height: 1.7; }
+  .rcard .newbest { color: var(--ok); font-weight: 700; margin-top: 8px; display: none; }
+  .rcard button { margin-top: 18px; width: 100%; padding: 16px; font-size: 20px; font-weight: 700; font-family: inherit;
+    border: none; border-radius: 14px; background: var(--accent); color: #140a24; cursor: pointer; }
+  .arena { background: radial-gradient(ellipse at 50% 40%, #1c3a3a 0%, #0b0f12 72%); justify-content: center; }
+  .shelf { width: min(100%, 400px); display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 14px 10px; flex: 1; min-height: 0; }
+  .flask { position: relative; width: 44px; height: 150px; border: none; padding: 0; cursor: pointer; background: transparent; touch-action: manipulation;
+    transition: transform 0.12s; }
+  .flask .glass { position: absolute; left: 0; right: 0; bottom: 0; height: 132px; border-radius: 6px 6px 22px 22px; overflow: hidden;
+    background: rgba(200,240,255,0.08); box-shadow: inset 0 0 0 2px rgba(220,245,255,0.55), inset 6px 0 8px rgba(255,255,255,0.12);
+    display: flex; flex-direction: column-reverse; }
+  .flask .neck { position: absolute; left: 8px; right: 8px; top: 0; height: 20px; border-radius: 4px 4px 0 0; box-shadow: inset 0 0 0 2px rgba(220,245,255,0.55); background: rgba(200,240,255,0.06); }
+  .flask .liq { height: 25%; flex: none; }
+  .flask.sel { transform: translateY(-14px); }
+  .flask.sel .glass { box-shadow: inset 0 0 0 2px #ffe08a, 0 0 16px 4px rgba(255,224,138,0.6); }
+  .flask.done .glass { box-shadow: inset 0 0 0 2px #7ff0c8, 0 0 14px 3px rgba(127,240,200,0.5); }
+  .verdict { height: 30px; font-size: 22px; font-weight: 900; color: #ffd76a; text-shadow: 0 2px 0 #000; }
+  .retry { width: min(100%, 260px); min-height: 44px; font-size: 15px; margin-top: auto; }
+  @media (max-height: 700px) {
+    .hint { display: none; }
+    .game { gap: 7px; padding: 10px 14px 12px; }
+    .stat { padding: 5px 6px; }
+    .stat .value { font-size: 20px; }
+    h1 { font-size: 19px; }
+    .arena { padding: 8px; gap: 6px; }
+    .flask { width: 38px; height: 124px; } .flask .glass { height: 108px; } .flask .neck { height: 16px; }
+    .retry { min-height: 38px; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+</style>
+</head>
+<body>
+<main class="game">
+  <header>
+    <div>
+      <h1 id="gTitle"></h1>
+      <p class="best"><span data-i18n="best"></span>：<span id="best">--</span></p>
+    </div>
+    <select class="lang" id="lang" aria-label="Language">
+      <option value="ja">Japanese</option>
+      <option value="en">English</option>
+    </select>
+  </header>
+  <section class="stats"><div class="stat"><div class="label" data-i18n="stage">ステージ</div><div class="value" id="st">0</div></div><div class="stat"><div class="label" data-i18n="moves">手数</div><div class="value" id="mv">0</div></div><div class="stat"><div class="label" data-i18n="time">タイム</div><div class="value" id="tm">0</div></div></section>
+
+  <div class="arena" id="arena">
+    <div class="shelf" id="shelf"></div>
+    <div class="verdict" id="verdict"></div>
+    <button class="btn retry" id="retry" type="button" data-i18n="retry">このステージを最初から</button>
+    <button class="overlay" id="overlay" type="button"><span class="big" id="ovBig"></span><span class="small" id="ovSmall"></span></button>
+  </div>
+  <p class="hint" id="hint" data-i18n="hint"></p>
+</main>
+
+<div class="result" id="result">
+  <div class="rcard">
+    <div class="head" id="rHead"></div>
+    <div class="score"><span id="final"></span><span class="unit" id="rUnit"></span></div>
+    <div class="rank" id="rank"></div>
+    <div class="detail" id="detail"></div>
+    <div class="newbest" id="newbest" data-i18n="newBest"></div>
+    <button type="button" id="again" data-i18n="again"></button>
+  </div>
+</div>
+
+<script>
+{
+  /* ===== 共通の仕組み（全ゲーム共通） ===== */
+  const $ = (id) => document.getElementById(id);
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+  const rnd = (n) => Math.floor(Math.random() * n);
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const COMMON = {
+    ja: { newBest: "ベスト更新！", again: "もう一度", rankPrefix: "称号：", start: "START" },
+    en: { newBest: "New best!", again: "Play again", rankPrefix: "Rank: ", start: "START" }
+  };
+  let state = "ready";
+  let lang = "ja";
+  let isNewBest = false;
+  const t = () => Object.assign({}, COMMON[lang], T[lang]);
+  function show(big, small) {
+    if (big == null) { $("overlay").classList.add("hide"); return; }
+    $("overlay").classList.remove("hide");
+    $("ovBig").textContent = big;
+    $("ovSmall").textContent = small || "";
+  }
+  function bump(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+  function countdown(cb) {
+    state = "count";
+    let n = 3;
+    show(String(n), "");
+    const id = setInterval(() => {
+      n--;
+      if (n > 0) show(String(n), "");
+      else { clearInterval(id); show(null); cb(); }
+    }, 650);
+  }
+  function fillResult() {
+    const r = resultInfo();
+    $("rHead").textContent = r.head;
+    $("rHead").style.color = r.bad ? "var(--bad)" : "";
+    $("final").textContent = r.score;
+    $("rUnit").textContent = r.unit || "";
+    $("rank").textContent = t().rankPrefix + r.rank;
+    $("detail").innerHTML = r.detail || "";
+    $("newbest").style.display = isNewBest ? "block" : "none";
+  }
+  function openResult(newBest, delay) {
+    state = "done";
+    isNewBest = !!newBest;
+    drawBest();
+    fillResult();
+    setTimeout(() => $("result").classList.add("show"), delay == null ? 500 : delay);
+  }
+  function applyLang() {
+    document.documentElement.lang = lang;
+    $("gTitle").innerHTML = TITLE[lang];
+    $("gTitle").classList.toggle("en", lang === "en");
+    document.title = $("gTitle").textContent;
+    $("lang").value = lang;
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const v = t()[el.dataset.i18n];
+      if (typeof v === "string") el.textContent = v;
+    });
+    if (state === "ready") show(t().start, t().startSub);
+    gameLang();
+    drawBest();
+    if ($("result").classList.contains("show")) fillResult();
+  }
+  function reset() {
+    $("result").classList.remove("show");
+    state = "ready";
+    gameReset();
+    show(t().start, t().startSub);
+    drawBest();
+  }
+
+  /* ===== ゲーム本体 ===== */
+  const KEY = "potion";
+  const TITLE = { ja: "ポーション<span>調合</span>", en: "Potion <span>Sort</span>" };
+  const CAP = 4, STAGES = [3, 4, 5]; // 色の数（空きびんは2本）
+  const COLORS = ["#ff4f6d", "#4fb0ff", "#ffd24a", "#7be06a", "#c07bff", "#ff9a3c"];
+  const T = {
+    ja: { best: "最速クリア", stage: "ステージ", moves: "手数", time: "タイム", retry: "このステージを最初から",
+      hint: "注ぐびん → 受けるびん の順にタップ。上の色が同じか、空のびんにだけ注げる",
+      startSub: "魔法の薬を色ごとに分けて調合しよう。\nびんをタップして選び、別のびんをタップすると注げる。\n注げるのは、上の色が同じびんか空のびんだけ。\n全3ステージ。タイムを競おう！",
+      clear: "調合完了！", head: "すべての薬ができあがった", unit: "秒",
+      detail: (m) => "合計 " + m + " 手でクリア",
+      ranks: ["薬をこぼす見習い", "薬草係", "調合師", "錬金術師", "伝説の錬金術師"] },
+    en: { best: "Best time", stage: "Stage", moves: "Moves", time: "Time", retry: "Restart this stage",
+      hint: "Tap the flask to pour from, then the flask to pour into. You can pour onto the same color or into an empty flask",
+      startSub: "Sort the magic potions so each flask holds one color.\nTap a flask to pick it, then tap another to pour.\nYou can pour only onto the same color or into an empty flask.\n3 stages. Race the clock!",
+      clear: "Brewed!", head: "Every potion is ready", unit: "s",
+      detail: (m) => "Solved in " + m + " moves in total",
+      ranks: ["Spilling Apprentice", "Herb Keeper", "Potion Maker", "Alchemist", "Legendary Alchemist"] }
+  };
+  const bestRaw = Number(store.get(KEY + "-best"));
+  let best = bestRaw > 0 ? bestRaw : null;
+  let stage = 0, fl = [], start0 = [], sel = -1, moves = 0, total = 0, t0 = 0, endT = 0, timer = null, busy = false, cleared = false;
+  let btns = [];
+  function drawBest() { $("best").textContent = best == null ? "--" : best.toFixed(1); }
+  function elapsed() { return state === "play" ? (performance.now() - t0) / 1000 : state === "done" ? endT : 0; }
+  function drawStats() { $("st").textContent = (stage + 1) + " / " + STAGES.length; $("mv").textContent = total + moves; $("tm").textContent = elapsed().toFixed(1); }
+  const top = (f) => f[f.length - 1];
+  const full = (f) => f.length === CAP && f.every((c) => c === f[0]);
+  function canPour(a, b) { return a.length > 0 && b.length < CAP && (b.length === 0 || top(b) === top(a)) && !(full(a)); }
+  function pour(st, i, j) {
+    const a = st[i], b = st[j], c = top(a); let k = 0;
+    while (a.length && top(a) === c && b.length < CAP) { b.push(a.pop()); k++; }
+    return k;
+  }
+  // 解けるかどうかを深さ優先で確かめる
+  function solvable(st0) {
+    const seen = new Set(); let nodes = 0;
+    const key = (st) => st.map((f) => f.join("")).sort().join("|");
+    const done = (st) => st.every((f) => f.length === 0 || full(f));
+    function dfs(st) {
+      if (done(st)) return true;
+      if (++nodes > 30000) return false;
+      const k = key(st); if (seen.has(k)) return false; seen.add(k);
+      for (let i = 0; i < st.length; i++) for (let j = 0; j < st.length; j++) {
+        if (i === j || !canPour(st[i], st[j])) continue;
+        if (st[j].length === 0 && st[i].every((c) => c === st[i][0])) continue; // 単色を空びんへ移すのはむだ
+        const nx = st.map((f) => f.slice()); pour(nx, i, j);
+        if (dfs(nx)) return true;
+      }
+      return false;
+    }
+    return dfs(st0.map((f) => f.slice()));
+  }
+  function makeStage() {
+    const nc = STAGES[stage];
+    for (let tries = 0; tries < 200; tries++) {
+      const pool = shuffle([].concat(...[...Array(nc).keys()].map((c) => Array(CAP).fill(c))));
+      fl = []; for (let i = 0; i < nc; i++) fl.push(pool.slice(i * CAP, i * CAP + CAP));
+      fl.push([], []);
+      if (fl.some((f) => f.length && full(f))) continue;
+      if (solvable(fl)) break;
+    }
+    start0 = fl.map((f) => f.slice()); sel = -1; moves = 0; cleared = false;
+    build(); draw(); $("verdict").textContent = ""; drawStats();
+  }
+  function build() {
+    const s = $("shelf"); s.innerHTML = ""; btns = [];
+    fl.forEach((_, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "flask"; b.setAttribute("aria-label", String(i + 1));
+      b.innerHTML = '<span class="neck"></span><span class="glass"></span>';
+      b.addEventListener("pointerdown", (e) => { e.preventDefault(); tap(i); });
+      s.appendChild(b); btns.push(b);
+    });
+  }
+  function draw() {
+    btns.forEach((b, i) => {
+      const g = b.querySelector(".glass");
+      g.innerHTML = fl[i].map((c) => '<span class="liq" style="background:linear-gradient(90deg,' + COLORS[c] + 'cc,' + COLORS[c] + ',' + COLORS[c] + 'cc)"></span>').join("");
+      b.classList.toggle("sel", i === sel); b.classList.toggle("done", full(fl[i]));
+    });
+  }
+  function tap(i) {
+    if (state === "ready") { startGame(); return; }
+    if (state !== "play" || busy) return;
+    if (sel < 0) { if (fl[i].length) { sel = i; draw(); } return; }
+    if (sel === i) { sel = -1; draw(); return; }
+    if (!canPour(fl[sel], fl[i])) { bump(btns[i], "shake"); sel = fl[i].length ? i : -1; draw(); return; }
+    pour(fl, sel, i); sel = -1; moves++; draw(); drawStats();
+    if (fl.every((f) => f.length === 0 || full(f))) {
+      busy = true; cleared = true; total += moves; moves = 0; $("verdict").textContent = t().clear;
+      setTimeout(() => { busy = false; stage++; if (stage >= STAGES.length) { finish(); return; } makeStage(); }, 900);
+    }
+  }
+  $("retry").addEventListener("click", () => { if (state !== "play" || busy) return; total += moves; fl = start0.map((f) => f.slice()); sel = -1; moves = 0; draw(); drawStats(); });
+  function rankOf(s) { const st = [200, 130, 90, 60]; let i = 0; while (i < st.length && s <= st[i]) i++; return t().ranks[i]; }
+  function resultInfo() { return { head: t().head, score: endT.toFixed(1), unit: t().unit, rank: rankOf(endT), detail: t().detail(total) }; }
+  function finish() {
+    clearInterval(timer); endT = (performance.now() - t0) / 1000;
+    const nb = best == null || endT < best;
+    if (nb) { best = Math.round(endT * 10) / 10; store.set(KEY + "-best", String(best)); }
+    openResult(nb, 200);
+    stage = STAGES.length - 1; drawStats();
+  }
+  function startGame() {
+    countdown(() => {
+      state = "play"; stage = 0; total = 0; makeStage(); t0 = performance.now();
+      clearInterval(timer); timer = setInterval(drawStats, 100);
+    });
+  }
+  function gameReset() {
+    clearInterval(timer); stage = 0; total = 0; moves = 0; endT = 0; busy = false; sel = -1;
+    fl = [[0, 1, 0, 2], [1, 2, 0, 1], [2, 0, 1, 2], [], []]; build(); draw(); $("verdict").textContent = ""; drawStats();
+  }
+  function gameLang() { if (cleared && busy) $("verdict").textContent = t().clear; }
+
+  /* ===== 起動と操作 ===== */
+  lang = store.get(KEY + "-lang") || ((navigator.language || "ja").startsWith("ja") ? "ja" : "en");
+  $("overlay").addEventListener("pointerdown", (e) => { e.preventDefault(); if (state === "ready") startGame(); });
+  $("again").addEventListener("click", reset);
+  document.addEventListener("keydown", (e) => {
+    if (e.target && e.target.id === "lang") return;
+    if (e.repeat) return;
+    const go = e.code === "Space" || e.code === "Enter";
+    if (go && $("result").classList.contains("show")) { e.preventDefault(); reset(); return; }
+    if (go && state === "ready") { e.preventDefault(); startGame(); return; }
+    if (typeof gameKey === "function") gameKey(e);
+  });
+  $("lang").addEventListener("change", (e) => {
+    lang = e.target.value;
+    store.set(KEY + "-lang", lang);
+    applyLang();
+    e.target.blur();
+  });
+  document.addEventListener("contextmenu", (e) => e.preventDefault());
+  reset();
+  applyLang();
+}
+</script>
+<script data-goatcounter="https://fusan365.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

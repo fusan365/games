@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>呪文詠唱</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0d16; --panel: #1c1828; --panel2: #2d2740;
+    --text: #f0ecf8; --sub: #a49cb8; --accent: #b98cff; --accent2: #6ee7ff;
+    --ok: #7fd6a0; --bad: #ff6f7d; --btn: #2f3570; --btn2: #222656; --btnShadow: #14173a;
+    --bg:#0c0a12; --panel:#1a1626; --panel2:#2c2640; --accent:#ffb3ff; --accent2:#8fe6ff; --btn:#3e2a6a; --btn2:#2a1c4c; --btnShadow:#120a24;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+    display: flex; justify-content: center; overflow: hidden;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .game { width: 100%; max-width: 480px; height: 100%; height: 100dvh; max-height: 840px;
+    display: flex; flex-direction: column; padding: 14px 16px 18px; gap: 10px; }
+  header { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; }
+  h1 { font-size: 22px; letter-spacing: 0.04em; }
+  h1 span { color: var(--accent); }
+  h1.en { font-family: "Cinzel", Georgia, serif; }
+  .best { color: var(--sub); font-size: 13px; margin-top: 2px; }
+  .lang { background: var(--panel); color: var(--text); border: 1px solid var(--panel2); border-radius: 10px;
+    font-size: 16px; font-family: inherit; padding: 8px 10px; min-height: 40px; cursor: pointer; }
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .stat { background: var(--panel); border-radius: 12px; padding: 8px 6px; text-align: center; }
+  .stat .label { color: var(--sub); font-size: 13px; }
+  .stat .value { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.3; }
+  .arena { flex: 1; min-height: 0; position: relative; border-radius: 24px; overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; padding: 12px; gap: 8px; }
+  .overlay { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center;
+    background: rgba(8, 7, 14, 0.84); text-align: center; padding: 18px; cursor: pointer; z-index: 20;
+    border: none; color: var(--text); font-family: inherit; }
+  .overlay.hide { display: none; }
+  .overlay .big { font-family: "Cinzel", Georgia, serif; font-size: 42px; font-weight: 900; color: var(--accent); text-shadow: 0 0 16px rgba(0,0,0,0.6); }
+  .overlay .small { font-size: 15px; margin-top: 10px; line-height: 1.7; white-space: pre-line; }
+  .hint { color: var(--sub); font-size: 13px; text-align: center; }
+  :focus-visible { outline: 3px solid var(--accent2); outline-offset: 2px; }
+  .btn { border: none; border-radius: 14px; cursor: pointer; font-family: inherit; font-weight: 800; color: var(--text);
+    background: linear-gradient(180deg, var(--btn), var(--btn2)); box-shadow: inset 0 1px 0 rgba(255,255,255,0.15), 0 4px 0 var(--btnShadow);
+    touch-action: manipulation; transition: transform 0.05s; }
+  .btn:active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.15), 0 1px 0 var(--btnShadow); }
+  .btn:disabled { opacity: 0.35; }
+  .shake { animation: shake 0.3s; }
+  @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .result { position: fixed; inset: 0; background: rgba(6, 5, 10, 0.86);
+    display: none; justify-content: center; align-items: center; padding: 20px; z-index: 50; }
+  .result.show { display: flex; }
+  .rcard { background: var(--panel); border-radius: 20px; padding: 24px 22px; width: 100%; max-width: 360px; text-align: center; }
+  .rcard .head { font-size: 22px; font-weight: 800; color: var(--accent2); }
+  .rcard .score { font-size: 54px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .rcard .unit { font-size: 18px; margin-left: 4px; color: var(--sub); }
+  .rcard .rank { font-size: 21px; font-weight: 700; margin: 4px 0; color: var(--accent); }
+  .rcard .detail { color: var(--sub); font-size: 15px; line-height: 1.7; }
+  .rcard .newbest { color: var(--ok); font-weight: 700; margin-top: 8px; display: none; }
+  .rcard button { margin-top: 18px; width: 100%; padding: 16px; font-size: 20px; font-weight: 700; font-family: inherit;
+    border: none; border-radius: 14px; background: var(--accent); color: #140a24; cursor: pointer; }
+  .arena { background: radial-gradient(ellipse at 50% 30%, #2e2050 0%, #0c0a12 72%); justify-content: center; }
+  .scroll { width: min(100%, 380px); min-height: 92px; padding: 14px 12px; border-radius: 14px; flex: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px;
+    background: linear-gradient(180deg, #e8d8b0, #cdb88a); box-shadow: inset 0 0 0 3px #8a6a3a, 0 6px 14px rgba(0,0,0,0.5); }
+  .scroll b { width: 1.3em; font-family: "Cinzel", Georgia, serif; font-size: clamp(30px, 9vw, 42px); font-weight: 900; text-align: center; color: #5a3a1a; transition: color 0.1s; }
+  .scroll b.done { color: #7a2ad8; text-shadow: 0 0 10px rgba(180,100,255,0.8); }
+  .scroll b.cur { border-bottom: 3px solid #7a2ad8; }
+  .scroll.cast { animation: cast 0.45s; }
+  @keyframes cast { 50% { box-shadow: inset 0 0 0 3px #b070ff, 0 0 30px 10px rgba(180,100,255,0.8); } }
+  .verdict { height: 28px; font-size: 21px; font-weight: 900; text-shadow: 0 2px 0 #000; }
+  .verdict.ok { color: #d8a8ff; } .verdict.ng { color: var(--bad); }
+  .pad { width: min(100%, 340px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: auto; flex: none; }
+  .pad .btn { min-height: 56px; font-size: 26px; font-family: "Cinzel", Georgia, serif; }
+  .pad .btn.zero { grid-column: 2; }
+  @media (max-height: 700px) {
+    .hint { display: none; }
+    .game { gap: 7px; padding: 10px 14px 12px; }
+    .stat { padding: 5px 6px; }
+    .stat .value { font-size: 20px; }
+    h1 { font-size: 19px; }
+    .arena { padding: 8px; gap: 6px; }
+    .pad .btn { min-height: 44px; font-size: 22px; }
+    .scroll { min-height: 72px; padding: 8px; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+</style>
+</head>
+<body>
+<main class="game">
+  <header>
+    <div>
+      <h1 id="gTitle"></h1>
+      <p class="best"><span data-i18n="best"></span>：<span id="best">--</span></p>
+    </div>
+    <select class="lang" id="lang" aria-label="Language">
+      <option value="ja">Japanese</option>
+      <option value="en">English</option>
+    </select>
+  </header>
+  <section class="stats"><div class="stat"><div class="label" data-i18n="score">詠唱力</div><div class="value" id="score">0</div></div><div class="stat"><div class="label" data-i18n="time">残り時間</div><div class="value" id="tm">0</div></div><div class="stat"><div class="label" data-i18n="spells">呪文</div><div class="value" id="spells">0</div></div></section>
+
+  <div class="arena" id="arena">
+    <div class="scroll" id="scroll"></div>
+    <div class="verdict" id="verdict"></div>
+    <div class="pad" id="pad"></div>
+    <button class="overlay" id="overlay" type="button"><span class="big" id="ovBig"></span><span class="small" id="ovSmall"></span></button>
+  </div>
+  <p class="hint" id="hint" data-i18n="hint"></p>
+</main>
+
+<div class="result" id="result">
+  <div class="rcard">
+    <div class="head" id="rHead"></div>
+    <div class="score"><span id="final"></span><span class="unit" id="rUnit"></span></div>
+    <div class="rank" id="rank"></div>
+    <div class="detail" id="detail"></div>
+    <div class="newbest" id="newbest" data-i18n="newBest"></div>
+    <button type="button" id="again" data-i18n="again"></button>
+  </div>
+</div>
+
+<script>
+{
+  /* ===== 共通の仕組み（全ゲーム共通） ===== */
+  const $ = (id) => document.getElementById(id);
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+  const rnd = (n) => Math.floor(Math.random() * n);
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const COMMON = {
+    ja: { newBest: "ベスト更新！", again: "もう一度", rankPrefix: "称号：", start: "START" },
+    en: { newBest: "New best!", again: "Play again", rankPrefix: "Rank: ", start: "START" }
+  };
+  let state = "ready";
+  let lang = "ja";
+  let isNewBest = false;
+  const t = () => Object.assign({}, COMMON[lang], T[lang]);
+  function show(big, small) {
+    if (big == null) { $("overlay").classList.add("hide"); return; }
+    $("overlay").classList.remove("hide");
+    $("ovBig").textContent = big;
+    $("ovSmall").textContent = small || "";
+  }
+  function bump(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+  function countdown(cb) {
+    state = "count";
+    let n = 3;
+    show(String(n), "");
+    const id = setInterval(() => {
+      n--;
+      if (n > 0) show(String(n), "");
+      else { clearInterval(id); show(null); cb(); }
+    }, 650);
+  }
+  function fillResult() {
+    const r = resultInfo();
+    $("rHead").textContent = r.head;
+    $("rHead").style.color = r.bad ? "var(--bad)" : "";
+    $("final").textContent = r.score;
+    $("rUnit").textContent = r.unit || "";
+    $("rank").textContent = t().rankPrefix + r.rank;
+    $("detail").innerHTML = r.detail || "";
+    $("newbest").style.display = isNewBest ? "block" : "none";
+  }
+  function openResult(newBest, delay) {
+    state = "done";
+    isNewBest = !!newBest;
+    drawBest();
+    fillResult();
+    setTimeout(() => $("result").classList.add("show"), delay == null ? 500 : delay);
+  }
+  function applyLang() {
+    document.documentElement.lang = lang;
+    $("gTitle").innerHTML = TITLE[lang];
+    $("gTitle").classList.toggle("en", lang === "en");
+    document.title = $("gTitle").textContent;
+    $("lang").value = lang;
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const v = t()[el.dataset.i18n];
+      if (typeof v === "string") el.textContent = v;
+    });
+    if (state === "ready") show(t().start, t().startSub);
+    gameLang();
+    drawBest();
+    if ($("result").classList.contains("show")) fillResult();
+  }
+  function reset() {
+    $("result").classList.remove("show");
+    state = "ready";
+    gameReset();
+    show(t().start, t().startSub);
+    drawBest();
+  }
+
+  /* ===== ゲーム本体 ===== */
+  const KEY = "chant";
+  const TITLE = { ja: "呪文<span>詠唱</span>", en: "Spell <span>Chant</span>" };
+  const TIME = 30;
+  const T = {
+    ja: { best: "最高詠唱力", score: "詠唱力", time: "残り時間", spells: "呪文",
+      hint: "巻物の数字を左から順に押そう（PCは数字キー）。まちがえると その呪文は最初から",
+      startSub: "巻物に書かれた呪文の数字を、左から順にすばやく唱えよう！\nまちがえると、その呪文は最初からやり直し。\n唱えきると数字の数だけ詠唱力アップ。呪文はだんだん長くなる。\n30秒でどこまで唱えられる？",
+      ok: (n) => "詠唱成功！ +" + n, ng: "詠唱失敗！ 最初から",
+      head: "魔力が尽きた！", unit: "",
+      detail: (s, m) => "唱えた呪文 " + s + " ／ 失敗 " + m,
+      ranks: ["口ごもる見習い", "見習い魔導士", "詠唱士", "早口の大魔導士", "伝説の詠唱者"] },
+    en: { best: "Best power", score: "Power", time: "Time", spells: "Spells",
+      hint: "Press the digits on the scroll from left to right (number keys on PC). A mistake restarts that spell",
+      startSub: "Chant the digits on the spell scroll from left to right, fast!\nOne mistake and the spell starts over.\nFinish a spell to gain power equal to its length. Spells get longer.\nHow much can you chant in 30 seconds?",
+      ok: (n) => "Spell cast! +" + n, ng: "Fizzled! Start over",
+      head: "Out of mana!", unit: "",
+      detail: (s, m) => "Spells cast " + s + " / Fizzles " + m,
+      ranks: ["Mumbling Apprentice", "Novice Mage", "Chanter", "Swift Archmage", "Legendary Chanter"] }
+  };
+  let best = Number(store.get(KEY + "-best")) || 0;
+  let score = 0, spells = 0, miss = 0, seq = [], pos = 0, endAt = 0, timer = null, vKey = null, vArg = null, vCls = "";
+  ["1","2","3","4","5","6","7","8","9","0"].forEach((d) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "btn" + (d === "0" ? " zero" : ""); b.textContent = d;
+    b.addEventListener("pointerdown", (e) => { e.preventDefault(); press(d); });
+    $("pad").appendChild(b);
+  });
+  function drawBest() { $("best").textContent = best; }
+  function left() { return state === "play" ? Math.max(0, (endAt - performance.now()) / 1000) : state === "done" ? 0 : TIME; }
+  function drawStats() { $("score").textContent = score; $("tm").textContent = left().toFixed(1); $("spells").textContent = spells; }
+  function setV(k, a, cls) { vKey = k; vArg = a; vCls = cls || ""; drawV(); }
+  function drawV() { const v = vKey ? t()[vKey] : ""; $("verdict").textContent = typeof v === "function" ? v(vArg) : v; $("verdict").className = "verdict " + vCls; }
+  function drawScroll() { $("scroll").innerHTML = seq.map((d, i) => '<b class="' + (i < pos ? "done" : i === pos && state === "play" ? "cur" : "") + '">' + d + "</b>").join(""); }
+  function newSpell() {
+    const len = Math.min(9, 3 + Math.floor(spells / 2));
+    seq = Array.from({ length: len }, () => String(rnd(10))); pos = 0; drawScroll();
+  }
+  function press(d) {
+    if (state === "ready") { startGame(); return; }
+    if (state !== "play") return;
+    if (d === seq[pos]) {
+      pos++; drawScroll();
+      if (pos === seq.length) { score += seq.length; spells++; setV("ok", seq.length, "ok"); bump($("scroll"), "cast"); drawStats(); newSpell(); }
+    } else { miss++; pos = 0; setV("ng", null, "ng"); bump($("scroll"), "shake"); drawScroll(); }
+  }
+  function tick() { if (state !== "play") return; drawStats(); if (left() <= 0) finish(); }
+  function rankOf(s) { const st = [25, 45, 65, 90]; let i = 0; while (i < st.length && s >= st[i]) i++; return t().ranks[i]; }
+  function resultInfo() { return { head: t().head, score, unit: t().unit, rank: rankOf(score), detail: t().detail(spells, miss) }; }
+  function finish() {
+    clearInterval(timer);
+    const nb = score > best;
+    if (nb) { best = score; store.set(KEY + "-best", String(best)); }
+    openResult(nb, 200); drawStats(); drawScroll();
+  }
+  function startGame() { countdown(() => { state = "play"; endAt = performance.now() + TIME * 1000; newSpell(); clearInterval(timer); timer = setInterval(tick, 50); }); }
+  function gameReset() { clearInterval(timer); score = 0; spells = 0; miss = 0; seq = ["3", "1", "4"]; pos = 0; setV(null); drawScroll(); drawStats(); }
+  function gameLang() { drawV(); }
+  function gameKey(e) { const m = /^(Digit|Numpad)([0-9])$/.exec(e.code); if (m && state === "play") { e.preventDefault(); press(m[2]); } }
+
+  /* ===== 起動と操作 ===== */
+  lang = store.get(KEY + "-lang") || ((navigator.language || "ja").startsWith("ja") ? "ja" : "en");
+  $("overlay").addEventListener("pointerdown", (e) => { e.preventDefault(); if (state === "ready") startGame(); });
+  $("again").addEventListener("click", reset);
+  document.addEventListener("keydown", (e) => {
+    if (e.target && e.target.id === "lang") return;
+    if (e.repeat) return;
+    const go = e.code === "Space" || e.code === "Enter";
+    if (go && $("result").classList.contains("show")) { e.preventDefault(); reset(); return; }
+    if (go && state === "ready") { e.preventDefault(); startGame(); return; }
+    if (typeof gameKey === "function") gameKey(e);
+  });
+  $("lang").addEventListener("change", (e) => {
+    lang = e.target.value;
+    store.set(KEY + "-lang", lang);
+    applyLang();
+    e.target.blur();
+  });
+  document.addEventListener("contextmenu", (e) => e.preventDefault());
+  reset();
+  applyLang();
+}
+</script>
+<script data-goatcounter="https://fusan365.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

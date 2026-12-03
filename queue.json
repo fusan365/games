@@ -13,7 +13,17 @@
   "game017",
   "game018",
   "game019",
-  "game020"
+  "game020",
+  "game021",
+  "game022",
+  "game023",
+  "game024",
+  "game025",
+  "game026",
+  "game027",
+  "game028",
+  "game029",
+  "game030"
  ],
  "entries": {
   "game007": "    {\n      id: \"game007\",\n      date: \"2026-12-06\",\n      level: 2,\n      icon: \"🧙\",\n      ja: { title: \"魔法暗算バトル\", text: \"計算の答えを4択で選んで闇の魔女に魔法を放て！ミスや時間切れで反撃される、ライフ3つの勝負。\" },\n      en: { title: \"Arcane Math\", text: \"Pick the right answer to blast the dark witch with magic! Mistakes and timeouts let her strike back. 3 lives.\" }\n    },\n",
@@ -29,7 +39,17 @@
   "game017": "    {\n      id: \"game017\",\n      date: \"2026-12-16\",\n      level: 1,\n      icon: \"🔨\",\n      ja: { title: \"鍛冶屋の一撃\", text: \"真っ赤に焼けた剣を10回打って鍛えよう！動く印がまん中に来た瞬間にハンマーを振るタイミングゲーム。\" },\n      en: { title: \"Forge Strike\", text: \"Forge a red-hot blade with 10 hammer strikes! Swing the moment the moving mark hits the center.\" }\n    },\n",
   "game018": "    {\n      id: \"game018\",\n      date: \"2026-12-17\",\n      level: 1,\n      icon: \"🎡\",\n      ja: { title: \"運命の輪\", text: \"運命の輪の回る針を、狙った紋章でぴたりと止めろ！全5回、だんだん速くなる目押しゲーム。\" },\n      en: { title: \"Rune Wheel\", text: \"Stop the spinning needle of the wheel of fate right on the target symbol! 5 rounds, getting faster.\" }\n    },\n",
   "game019": "    {\n      id: \"game019\",\n      date: \"2026-12-18\",\n      level: 1,\n      icon: \"🐉\",\n      ja: { title: \"竜の秘宝スロット\", text: \"竜の宝物庫のスロットで金貨を増やせ！絵柄をねらって1つずつ止める目押しスロット（得点だけのゲームです）。\" },\n      en: { title: \"Dragon Hoard\", text: \"Grow your gold at the dragon's hoard slots! Aim and stop each reel yourself. (Points only)\" }\n    },\n",
-  "game020": "    {\n      id: \"game020\",\n      date: \"2026-12-19\",\n      level: 1,\n      icon: \"🎲\",\n      ja: { title: \"ダンジョンすごろく\", text: \"サイコロをふって地下迷宮を進め！金貨や宝箱、落とし穴やモンスターが待つ30マスのすごろく。\" },\n      en: { title: \"Dungeon Dice\", text: \"Roll your way through a 30-square dungeon full of gold, chests, pits and monsters!\" }\n    },\n"
+  "game020": "    {\n      id: \"game020\",\n      date: \"2026-12-19\",\n      level: 1,\n      icon: \"🎲\",\n      ja: { title: \"ダンジョンすごろく\", text: \"サイコロをふって地下迷宮を進め！金貨や宝箱、落とし穴やモンスターが待つ30マスのすごろく。\" },\n      en: { title: \"Dungeon Dice\", text: \"Roll your way through a 30-square dungeon full of gold, chests, pits and monsters!\" }\n    },\n",
+  "game021": "    {\n      id: \"game021\",\n      date: \"2026-12-20\",\n      level: 1,\n      icon: \"⭕\",\n      ja: { title: \"魔法陣の三目並べ\", text: \"闇の魔術師と魔法陣で三目並べ！全5回戦、勝ち点を集めよう。魔術師はだんだん強くなる。\" },\n      en: { title: \"Rune Tic-Tac-Toe\", text: \"Play tic-tac-toe against the dark sorcerer on a magic circle! 5 rounds, and the sorcerer keeps getting stronger.\" }\n    },\n",
+  "game022": "    {\n      id: \"game022\",\n      date: \"2026-12-21\",\n      level: 1,\n      icon: \"🕯️\",\n      ja: { title: \"呪いの燭台\", text: \"魔女と交互にろうそくの火を1〜3本ずつ消していく。最後の呪いの炎を消した方が負け！全5回戦の頭脳勝負。\" },\n      en: { title: \"Cursed Candles\", text: \"Take turns with the witch snuffing out 1–3 candles. Whoever snuffs the last cursed flame loses! A 5-round battle of wits.\" }\n    },\n",
+  "game023": "    {\n      id: \"game023\",\n      date: \"2026-12-22\",\n      level: 1,\n      icon: \"🏮\",\n      ja: { title: \"魔法灯を消せ\", text: \"タップした灯りと上下左右がいっしょに切り替わる。3×3から5×5まで、魔法灯を全部消すタイムを競うパズル。\" },\n      en: { title: \"Lantern Out\", text: \"Tapping a lantern flips it and its neighbors. Put out every lantern from 3×3 up to 5×5 as fast as you can!\" }\n    },\n",
+  "game024": "    {\n      id: \"game024\",\n      date: \"2026-12-23\",\n      level: 2,\n      icon: \"🧩\",\n      ja: { title: \"石版パズル\", text: \"崩れた石版を1から順に並べ直せ！3×3と4×4の2ステージ、スライドパズルのタイムアタック。\" },\n      en: { title: \"Stone Slide\", text: \"Slide the broken tablets back into order! A sliding-puzzle time attack in two stages: 3×3 and 4×4.\" }\n    },\n",
+  "game025": "    {\n      id: \"game025\",\n      date: \"2026-12-24\",\n      level: 2,\n      icon: \"🗼\",\n      ja: { title: \"賢者の塔\", text: \"賢者の円盤を左の塔から右の塔へすべて移せ！大きい円盤は小さい円盤に乗せられない。円盤3〜5枚のタイムアタック。\" },\n      en: { title: \"Sage's Tower\", text: \"Move all the sage's discs from the left tower to the right! A bigger disc can never sit on a smaller one. 3 to 5 discs, against the clock.\" }\n    },\n",
+  "game026": "    {\n      id: \"game026\",\n      date: \"2026-12-25\",\n      level: 2,\n      icon: \"⚗️\",\n      ja: { title: \"ポーション調合\", text: \"まざった魔法の薬を、びんからびんへ注いで色ごとに分けよう！全3ステージのタイムアタック。\" },\n      en: { title: \"Potion Sort\", text: \"Pour the mixed-up magic potions between flasks until each holds one color! A 3-stage time attack.\" }\n    },\n",
+  "game027": "    {\n      id: \"game027\",\n      date: \"2026-12-26\",\n      level: 1,\n      icon: \"🚩\",\n      ja: { title: \"騎士団の旗あげ\", text: \"騎士団長の号令どおりに赤と白の旗を上げ下げ！「あげないで」のひっかけに注意。号令はどんどん速くなる。\" },\n      en: { title: \"Banner Command\", text: \"Raise and lower the red and white banners as the commander orders! Watch out for \\\"don't\\\" tricks. Orders keep getting faster.\" }\n    },\n",
+  "game028": "    {\n      id: \"game028\",\n      date: \"2026-12-27\",\n      level: 1,\n      icon: \"🏹\",\n      ja: { title: \"風の精霊の矢\", text: \"青い矢は同じ向き、赤い矢は反対の向きへスワイプ！まちがえると時間が減る30秒勝負。\" },\n      en: { title: \"Wind Arrows\", text: \"Swipe the same way as blue arrows and the opposite way for red ones! A 30-second challenge where mistakes cost time.\" }\n    },\n",
+  "game029": "    {\n      id: \"game029\",\n      date: \"2026-12-28\",\n      level: 1,\n      icon: \"⚖️\",\n      ja: { title: \"天秤の審判\", text: \"天秤にのせられた2つの計算、答えが大きいのはどっち？すばやく見抜く30秒の計算バトル。\" },\n      en: { title: \"Scale of Judgment\", text: \"Two sums sit on the scale. Which one is bigger? A 30-second battle of quick judgment.\" }\n    },\n",
+  "game030": "    {\n      id: \"game030\",\n      date: \"2026-12-29\",\n      level: 1,\n      icon: \"📜\",\n      ja: { title: \"呪文詠唱\", text: \"巻物に書かれた呪文の数字を左から順にすばやく入力！まちがえると最初から。30秒でどこまで唱えられる？\" },\n      en: { title: \"Spell Chant\", text: \"Tap the spell's digits on the scroll from left to right, fast! One slip and it starts over. How much can you chant in 30 seconds?\" }\n    },\n"
  },
  "next_after": {
   "game007": {
@@ -99,8 +119,58 @@
   },
   "game020": {
    "icon": "⭕",
-   "ja": "三目並べ",
-   "en": "Tic-Tac-Toe"
+   "ja": "魔法陣の三目並べ",
+   "en": "Rune Tic-Tac-Toe"
+  },
+  "game021": {
+   "icon": "🕯️",
+   "ja": "呪いの燭台",
+   "en": "Cursed Candles"
+  },
+  "game022": {
+   "icon": "🏮",
+   "ja": "魔法灯を消せ",
+   "en": "Lantern Out"
+  },
+  "game023": {
+   "icon": "🧩",
+   "ja": "石版パズル",
+   "en": "Stone Slide"
+  },
+  "game024": {
+   "icon": "🗼",
+   "ja": "賢者の塔",
+   "en": "Sage's Tower"
+  },
+  "game025": {
+   "icon": "⚗️",
+   "ja": "ポーション調合",
+   "en": "Potion Sort"
+  },
+  "game026": {
+   "icon": "🚩",
+   "ja": "騎士団の旗あげ",
+   "en": "Banner Command"
+  },
+  "game027": {
+   "icon": "🏹",
+   "ja": "風の精霊の矢",
+   "en": "Wind Arrows"
+  },
+  "game028": {
+   "icon": "⚖️",
+   "ja": "天秤の審判",
+   "en": "Scale of Judgment"
+  },
+  "game029": {
+   "icon": "📜",
+   "ja": "呪文詠唱",
+   "en": "Spell Chant"
+  },
+  "game030": {
+   "icon": "🎯",
+   "ja": "的当て",
+   "en": "Target Shot"
   }
  }
 }

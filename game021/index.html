@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>魔法陣の三目並べ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0d16; --panel: #1c1828; --panel2: #2d2740;
+    --text: #f0ecf8; --sub: #a49cb8; --accent: #b98cff; --accent2: #6ee7ff;
+    --ok: #7fd6a0; --bad: #ff6f7d; --btn: #2f3570; --btn2: #222656; --btnShadow: #14173a;
+    --bg:#0c0a16; --panel:#1a1630; --panel2:#2c2650; --accent:#7fd8ff; --accent2:#ffb3e0; --btn:#3a3080; --btn2:#262058; --btnShadow:#120e30;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+    display: flex; justify-content: center; overflow: hidden;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .game { width: 100%; max-width: 480px; height: 100%; height: 100dvh; max-height: 840px;
+    display: flex; flex-direction: column; padding: 14px 16px 18px; gap: 10px; }
+  header { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; }
+  h1 { font-size: 22px; letter-spacing: 0.04em; }
+  h1 span { color: var(--accent); }
+  h1.en { font-family: "Cinzel", Georgia, serif; }
+  .best { color: var(--sub); font-size: 13px; margin-top: 2px; }
+  .lang { background: var(--panel); color: var(--text); border: 1px solid var(--panel2); border-radius: 10px;
+    font-size: 16px; font-family: inherit; padding: 8px 10px; min-height: 40px; cursor: pointer; }
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .stat { background: var(--panel); border-radius: 12px; padding: 8px 6px; text-align: center; }
+  .stat .label { color: var(--sub); font-size: 13px; }
+  .stat .value { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.3; }
+  .arena { flex: 1; min-height: 0; position: relative; border-radius: 24px; overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; padding: 12px; gap: 8px; }
+  .overlay { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center;
+    background: rgba(8, 7, 14, 0.84); text-align: center; padding: 18px; cursor: pointer; z-index: 20;
+    border: none; color: var(--text); font-family: inherit; }
+  .overlay.hide { display: none; }
+  .overlay .big { font-family: "Cinzel", Georgia, serif; font-size: 42px; font-weight: 900; color: var(--accent); text-shadow: 0 0 16px rgba(0,0,0,0.6); }
+  .overlay .small { font-size: 15px; margin-top: 10px; line-height: 1.7; white-space: pre-line; }
+  .hint { color: var(--sub); font-size: 13px; text-align: center; }
+  :focus-visible { outline: 3px solid var(--accent2); outline-offset: 2px; }
+  .btn { border: none; border-radius: 14px; cursor: pointer; font-family: inherit; font-weight: 800; color: var(--text);
+    background: linear-gradient(180deg, var(--btn), var(--btn2)); box-shadow: inset 0 1px 0 rgba(255,255,255,0.15), 0 4px 0 var(--btnShadow);
+    touch-action: manipulation; transition: transform 0.05s; }
+  .btn:active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.15), 0 1px 0 var(--btnShadow); }
+  .btn:disabled { opacity: 0.35; }
+  .shake { animation: shake 0.3s; }
+  @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .result { position: fixed; inset: 0; background: rgba(6, 5, 10, 0.86);
+    display: none; justify-content: center; align-items: center; padding: 20px; z-index: 50; }
+  .result.show { display: flex; }
+  .rcard { background: var(--panel); border-radius: 20px; padding: 24px 22px; width: 100%; max-width: 360px; text-align: center; }
+  .rcard .head { font-size: 22px; font-weight: 800; color: var(--accent2); }
+  .rcard .score { font-size: 54px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .rcard .unit { font-size: 18px; margin-left: 4px; color: var(--sub); }
+  .rcard .rank { font-size: 21px; font-weight: 700; margin: 4px 0; color: var(--accent); }
+  .rcard .detail { color: var(--sub); font-size: 15px; line-height: 1.7; }
+  .rcard .newbest { color: var(--ok); font-weight: 700; margin-top: 8px; display: none; }
+  .rcard button { margin-top: 18px; width: 100%; padding: 16px; font-size: 20px; font-weight: 700; font-family: inherit;
+    border: none; border-radius: 14px; background: var(--accent); color: #140a24; cursor: pointer; }
+  .arena { background: radial-gradient(circle at 50% 45%, #2a2058 0%, #0c0a16 70%); justify-content: center; }
+  .turn { font-size: 16px; font-weight: 800; min-height: 24px; color: var(--sub); }
+  .turn.me { color: var(--accent); } .turn.cpu { color: #ff7a8a; }
+  .board { position: relative; width: min(100%, 340px, 46vh); aspect-ratio: 1; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 8px; flex: none;
+    padding: 10px; border-radius: 50%; background: radial-gradient(circle, rgba(127,216,255,0.12) 0%, transparent 70%);
+    box-shadow: 0 0 0 2px rgba(127,216,255,0.35), 0 0 40px rgba(127,216,255,0.2); }
+  .cell { border: none; border-radius: 14px; cursor: pointer; display: grid; place-items: center; padding: 0;
+    background: radial-gradient(circle at 50% 40%, #2e2860, #1a1638); box-shadow: inset 0 0 0 1px rgba(127,216,255,0.25);
+    font-family: "Cinzel", Georgia, serif; font-size: clamp(38px, 12vw, 58px); font-weight: 900; line-height: 1; }
+  .cell.o { color: #8fe6ff; text-shadow: 0 0 10px #2fb8ff, 0 0 22px rgba(47,184,255,0.7); }
+  .cell.x { color: #ff8a9a; text-shadow: 0 0 10px #ff3050, 0 0 22px rgba(255,48,80,0.7); }
+  .cell.put { animation: put 0.25s; }
+  @keyframes put { 0% { transform: scale(0.4); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  .cell.line { background: radial-gradient(circle at 50% 40%, #5a4a20, #2a2010); box-shadow: inset 0 0 0 2px #ffd76a, 0 0 18px rgba(255,215,106,0.7); }
+  .verdict { height: 34px; font-size: 24px; font-weight: 900; text-shadow: 0 2px 0 #000; }
+  .verdict.win { color: #ffd76a; } .verdict.draw { color: var(--sub); } .verdict.lose { color: var(--bad); }
+  @media (max-height: 700px) {
+    .hint { display: none; }
+    .game { gap: 7px; padding: 10px 14px 12px; }
+    .stat { padding: 5px 6px; }
+    .stat .value { font-size: 20px; }
+    h1 { font-size: 19px; }
+    .arena { padding: 8px; gap: 6px; }
+    .board { width: min(100%, 290px, 44vh); gap: 6px; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+</style>
+</head>
+<body>
+<main class="game">
+  <header>
+    <div>
+      <h1 id="gTitle"></h1>
+      <p class="best"><span data-i18n="best"></span>：<span id="best">--</span></p>
+    </div>
+    <select class="lang" id="lang" aria-label="Language">
+      <option value="ja">Japanese</option>
+      <option value="en">English</option>
+    </select>
+  </header>
+  <section class="stats"><div class="stat"><div class="label" data-i18n="round">ラウンド</div><div class="value" id="r">0</div></div><div class="stat"><div class="label" data-i18n="pts">勝ち点</div><div class="value" id="pts">0</div></div><div class="stat"><div class="label" data-i18n="rec">戦績</div><div class="value" id="rec">0</div></div></section>
+
+  <div class="arena" id="arena">
+    <div class="turn" id="turn"></div>
+    <div class="board" id="board"></div>
+    <div class="verdict" id="verdict"></div>
+    <button class="overlay" id="overlay" type="button"><span class="big" id="ovBig"></span><span class="small" id="ovSmall"></span></button>
+  </div>
+  <p class="hint" id="hint" data-i18n="hint"></p>
+</main>
+
+<div class="result" id="result">
+  <div class="rcard">
+    <div class="head" id="rHead"></div>
+    <div class="score"><span id="final"></span><span class="unit" id="rUnit"></span></div>
+    <div class="rank" id="rank"></div>
+    <div class="detail" id="detail"></div>
+    <div class="newbest" id="newbest" data-i18n="newBest"></div>
+    <button type="button" id="again" data-i18n="again"></button>
+  </div>
+</div>
+
+<script>
+{
+  /* ===== 共通の仕組み（全ゲーム共通） ===== */
+  const $ = (id) => document.getElementById(id);
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+  const rnd = (n) => Math.floor(Math.random() * n);
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const COMMON = {
+    ja: { newBest: "ベスト更新！", again: "もう一度", rankPrefix: "称号：", start: "START" },
+    en: { newBest: "New best!", again: "Play again", rankPrefix: "Rank: ", start: "START" }
+  };
+  let state = "ready";
+  let lang = "ja";
+  let isNewBest = false;
+  const t = () => Object.assign({}, COMMON[lang], T[lang]);
+  function show(big, small) {
+    if (big == null) { $("overlay").classList.add("hide"); return; }
+    $("overlay").classList.remove("hide");
+    $("ovBig").textContent = big;
+    $("ovSmall").textContent = small || "";
+  }
+  function bump(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+  function countdown(cb) {
+    state = "count";
+    let n = 3;
+    show(String(n), "");
+    const id = setInterval(() => {
+      n--;
+      if (n > 0) show(String(n), "");
+      else { clearInterval(id); show(null); cb(); }
+    }, 650);
+  }
+  function fillResult() {
+    const r = resultInfo();
+    $("rHead").textContent = r.head;
+    $("rHead").style.color = r.bad ? "var(--bad)" : "";
+    $("final").textContent = r.score;
+    $("rUnit").textContent = r.unit || "";
+    $("rank").textContent = t().rankPrefix + r.rank;
+    $("detail").innerHTML = r.detail || "";
+    $("newbest").style.display = isNewBest ? "block" : "none";
+  }
+  function openResult(newBest, delay) {
+    state = "done";
+    isNewBest = !!newBest;
+    drawBest();
+    fillResult();
+    setTimeout(() => $("result").classList.add("show"), delay == null ? 500 : delay);
+  }
+  function applyLang() {
+    document.documentElement.lang = lang;
+    $("gTitle").innerHTML = TITLE[lang];
+    $("gTitle").classList.toggle("en", lang === "en");
+    document.title = $("gTitle").textContent;
+    $("lang").value = lang;
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const v = t()[el.dataset.i18n];
+      if (typeof v === "string") el.textContent = v;
+    });
+    if (state === "ready") show(t().start, t().startSub);
+    gameLang();
+    drawBest();
+    if ($("result").classList.contains("show")) fillResult();
+  }
+  function reset() {
+    $("result").classList.remove("show");
+    state = "ready";
+    gameReset();
+    show(t().start, t().startSub);
+    drawBest();
+  }
+
+  /* ===== ゲーム本体 ===== */
+  const KEY = "tictac";
+  const TITLE = { ja: "魔法陣の<span>三目並べ</span>", en: "Rune <span>Tic-Tac-Toe</span>" };
+  const ROUNDS = 5, ME = "o", CPU = "x";
+  const LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  const T = {
+    ja: { best: "最高勝ち点", round: "ラウンド", pts: "勝ち点", rec: "戦績",
+      hint: "マスをタップして◯を置こう。縦・横・ななめに3つそろえたら勝ち（PCは1〜9キー）",
+      startSub: "闇の魔術師と魔法陣で三目並べの勝負！\nあなたは◯、魔術師は✕。3つそろえたら勝ち。\n全5回戦。勝ち 3点・引き分け 1点。\n魔術師はだんだん強くなる…",
+      myTurn: "あなたの番（◯）", cpuTurn: "魔術師が考え中…",
+      win: "勝った！ +3", draw: "引き分け +1", lose: "負けた…",
+      head: "決着！", unit: "点",
+      detail: (w, d, l) => w + " 勝 " + d + " 分 " + l + " 敗",
+      ranks: ["魔術師の弟子にも負ける", "見習い魔導士", "一人前の魔導士", "大魔導士", "魔法陣の覇者"] },
+    en: { best: "Best points", round: "Round", pts: "Points", rec: "Record",
+      hint: "Tap a square to place your ◯. Three in a row wins (keys 1–9 on PC)",
+      startSub: "Challenge the dark sorcerer to tic-tac-toe on the magic circle!\nYou are ◯, the sorcerer is ✕. Three in a row wins.\n5 rounds. Win 3 pts, draw 1 pt.\nThe sorcerer gets stronger each round…",
+      myTurn: "Your turn (◯)", cpuTurn: "The sorcerer is thinking…",
+      win: "You win! +3", draw: "Draw +1", lose: "You lose…",
+      head: "The duel is over!", unit: "pts",
+      detail: (w, d, l) => w + " W / " + d + " D / " + l + " L",
+      ranks: ["Beaten by an Apprentice", "Novice Mage", "Skilled Mage", "Archmage", "Master of the Circle"] }
+  };
+  let best = Number(store.get(KEY + "-best")) || 0;
+  let round = 1, pts = 0, w = 0, d = 0, l = 0, cells = Array(9).fill(""), turn = ME, busy = false, vKey = null, vCls = "";
+  const btns = [];
+  for (let i = 0; i < 9; i++) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "cell"; b.setAttribute("aria-label", String(i + 1));
+    b.addEventListener("pointerdown", (e) => { e.preventDefault(); play(i); });
+    $("board").appendChild(b); btns.push(b);
+  }
+  function drawBest() { $("best").textContent = best; }
+  function drawStats() {
+    $("r").textContent = Math.min(round, ROUNDS) + " / " + ROUNDS; $("pts").textContent = pts; $("rec").textContent = w + "-" + d + "-" + l;
+  }
+  function drawTurn() {
+    const el = $("turn");
+    if (state !== "play" || busy && turn === ME) { el.textContent = ""; el.className = "turn"; return; }
+    el.textContent = turn === ME ? t().myTurn : t().cpuTurn; el.className = "turn " + (turn === ME ? "me" : "cpu");
+  }
+  function setV(k, cls) { vKey = k; vCls = cls || ""; $("verdict").textContent = k ? t()[k] : ""; $("verdict").className = "verdict " + vCls; }
+  function drawBoard() { btns.forEach((b, i) => { b.textContent = cells[i] === ME ? "◯" : cells[i] === CPU ? "✕" : ""; b.className = "cell " + cells[i]; }); }
+  function winner(c) {
+    for (const L of LINES) if (c[L[0]] && c[L[0]] === c[L[1]] && c[L[1]] === c[L[2]]) return { p: c[L[0]], line: L };
+    if (c.every(Boolean)) return { p: "draw", line: [] };
+    return null;
+  }
+  // 魔術師の手：勝てるなら勝つ・負けそうなら防ぐ・中央・角…（ラウンドが進むほどミスが減る）
+  function cpuMove() {
+    const empty = cells.map((v, i) => (v ? -1 : i)).filter((i) => i >= 0);
+    const miss = [0.45, 0.3, 0.2, 0.1, 0.04][round - 1] || 0.04;
+    if (Math.random() < miss) return empty[rnd(empty.length)];
+    const find = (p) => { for (const i of empty) { const c = cells.slice(); c[i] = p; const r = winner(c); if (r && r.p === p) return i; } return -1; };
+    let m = find(CPU); if (m >= 0) return m;
+    m = find(ME); if (m >= 0) return m;
+    if (!cells[4]) return 4;
+    // 相手が対角の角を取ったら辺を取る
+    if (cells[4] === CPU && ((cells[0] === ME && cells[8] === ME) || (cells[2] === ME && cells[6] === ME))) {
+      const sides = [1, 3, 5, 7].filter((i) => !cells[i]); if (sides.length) return sides[rnd(sides.length)];
+    }
+    const corners = [0, 2, 6, 8].filter((i) => !cells[i]); if (corners.length) return corners[rnd(corners.length)];
+    return empty[rnd(empty.length)];
+  }
+  function place(i, p) { cells[i] = p; drawBoard(); bump(btns[i], "put"); }
+  function play(i) {
+    if (state === "ready") { startGame(); return; }
+    if (state !== "play" || busy || turn !== ME || cells[i]) return;
+    place(i, ME);
+    if (check()) return;
+    turn = CPU; busy = true; drawTurn();
+    setTimeout(cpuTurn, 550);
+  }
+  function cpuTurn() {
+    if (state !== "play") return;
+    place(cpuMove(), CPU);
+    busy = false;
+    if (check()) return;
+    turn = ME; drawTurn();
+  }
+  function check() {
+    const r = winner(cells);
+    if (!r) return false;
+    busy = true;
+    if (r.p === ME) { pts += 3; w++; setV("win", "win"); }
+    else if (r.p === CPU) { l++; setV("lose", "lose"); bump($("arena"), "shake"); }
+    else { pts += 1; d++; setV("draw", "draw"); }
+    r.line.forEach((k) => btns[k].classList.add("line"));
+    drawStats(); $("turn").textContent = "";
+    setTimeout(() => { round++; if (round > ROUNDS) { finish(); return; } newRound(); }, 1500);
+    return true;
+  }
+  function newRound() {
+    cells = Array(9).fill(""); drawBoard(); setV(null); drawStats();
+    turn = round % 2 === 1 ? ME : CPU; busy = turn === CPU; drawTurn();
+    if (turn === CPU) setTimeout(cpuTurn, 650);
+  }
+  function rankOf(s) { const st = [4, 7, 10, 13]; let i = 0; while (i < st.length && s >= st[i]) i++; return t().ranks[i]; }
+  function resultInfo() { return { head: t().head, score: pts, unit: t().unit, rank: rankOf(pts), detail: t().detail(w, d, l) }; }
+  function finish() {
+    round = ROUNDS;
+    const nb = pts > best;
+    if (nb) { best = pts; store.set(KEY + "-best", String(best)); }
+    openResult(nb, 200);
+  }
+  function startGame() { state = "play"; show(null); newRound(); }
+  function gameReset() { round = 1; pts = 0; w = 0; d = 0; l = 0; busy = false; cells = Array(9).fill(""); drawBoard(); setV(null); drawStats(); drawTurn(); }
+  function gameLang() { if (vKey) $("verdict").textContent = t()[vKey]; drawTurn(); }
+  function gameKey(e) { const m = /^(Digit|Numpad)([1-9])$/.exec(e.code); if (m && state === "play") { e.preventDefault(); play(Number(m[2]) - 1); } }
+
+  /* ===== 起動と操作 ===== */
+  lang = store.get(KEY + "-lang") || ((navigator.language || "ja").startsWith("ja") ? "ja" : "en");
+  $("overlay").addEventListener("pointerdown", (e) => { e.preventDefault(); if (state === "ready") startGame(); });
+  $("again").addEventListener("click", reset);
+  document.addEventListener("keydown", (e) => {
+    if (e.target && e.target.id === "lang") return;
+    if (e.repeat) return;
+    const go = e.code === "Space" || e.code === "Enter";
+    if (go && $("result").classList.contains("show")) { e.preventDefault(); reset(); return; }
+    if (go && state === "ready") { e.preventDefault(); startGame(); return; }
+    if (typeof gameKey === "function") gameKey(e);
+  });
+  $("lang").addEventListener("change", (e) => {
+    lang = e.target.value;
+    store.set(KEY + "-lang", lang);
+    applyLang();
+    e.target.blur();
+  });
+  document.addEventListener("contextmenu", (e) => e.preventDefault());
+  reset();
+  applyLang();
+}
+</script>
+<script data-goatcounter="https://fusan365.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
