@@ -6,6 +6,7 @@
 - main にまだ無い一番若い番号のゲームを queue からコピーする
 - トップページ index.html の GAMES に、その日付でカードを足す
 - 準備中カード（NEXT）を次のゲームに変える
+- ブログ blog/posts.js に紹介記事を1件足す
 公開したゲームの id を標準出力に出す。公開するものが無ければ何もしない。
 """
 import json, os, re, shutil, sys
@@ -30,4 +31,15 @@ if nx:
     h = re.sub(r'const NEXT = \{[^\n]*\};',
                'const NEXT = { icon: "%s", ja: "%s", en: "%s" };' % (nx["icon"], nx["ja"], nx["en"]), h, count=1)
 open("index.html", "w", encoding="utf-8").write(h)
+
+# ブログ（blog/posts.js）にも記事を1件追加する
+bp = os.path.join("blog", "posts.js")
+if os.path.exists(bp) and gid in q.get("blog", {}):
+    b = open(bp, encoding="utf-8").read()
+    banchor = "  // ここに新しい記事が入ります\n"
+    assert banchor in b, "ブログの記事データの終わりが見つかりません"
+    if 'id: "' + gid + '"' not in b:
+        post = re.sub(r'date: "\d{4}-\d{2}-\d{2}"', 'date: "' + date + '"', q["blog"][gid])
+        b = b.replace(banchor, post + banchor, 1)
+        open(bp, "w", encoding="utf-8").write(b)
 print(gid)
