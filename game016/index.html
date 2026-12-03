@@ -247,7 +247,7 @@
     const b = document.createElement("button");
     b.type = "button"; b.className = "wisp " + kind;
     b.innerHTML = '<div class="core"></div><div class="face">' + (kind === "red" ? "▼▼" : "• •") + '</div>';
-    const w = { el: b, kind, x: 40 + Math.random() * (W - 80), y: H + 40, vy: (55 + Math.random() * 45 + el * 3.2) * (kind === "gold" ? 1.5 : 1), ph: Math.random() * 6, amp: 14 + Math.random() * 22, alive: true };
+    const w = { el: b, kind, x: 40 + Math.random() * (W - 80), y: H + 40, vy: (95 + Math.random() * 70 + el * 5) * (kind === "gold" ? 1.5 : 1), ph: Math.random() * 6, amp: 14 + Math.random() * 22, alive: true };
     b.addEventListener("pointerdown", (e) => { e.preventDefault(); hit(w); });
     field.appendChild(b); wisps.push(w);
   }
@@ -271,7 +271,7 @@
     $("time").textContent = Math.ceil(left);
     $("tbar").style.transform = "scaleX(" + (left / GAME_TIME) + ")";
     if (left <= 0) { finish(); return; }
-    const gap = Math.max(260, 750 - el * 18);
+    const gap = Math.max(140, 400 - el * 10);
     if (now - lastSpawn > gap) { spawn(el); lastSpawn = now; }
     wisps.forEach((w) => {
       if (!w.alive) return;
@@ -283,7 +283,7 @@
     wisps = wisps.filter((w) => w.alive);
     requestAnimationFrame(loop);
   }
-  function rankOf(s) { const st = [30, 60, 90, 120]; let i = 0; while (i < st.length && s >= st[i]) i++; return t().ranks[i]; }
+  function rankOf(s) { const st = [50, 100, 150, 200]; let i = 0; while (i < st.length && s >= st[i]) i++; return t().ranks[i]; }
   function resultInfo() { return { head: t().head, score, unit: t().unit, rank: rankOf(score), detail: t().detail(nb, ng, nr, maxCombo) }; }
   function finish() {
     $("time").textContent = "0"; $("tbar").style.transform = "scaleX(0)";
