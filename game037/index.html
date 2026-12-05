@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>ルーン崩し</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0d16; --panel: #1c1828; --panel2: #2d2740;
+    --text: #f0ecf8; --sub: #a49cb8; --accent: #b98cff; --accent2: #6ee7ff;
+    --ok: #7fd6a0; --bad: #ff6f7d; --btn: #2f3570; --btn2: #222656; --btnShadow: #14173a;
+    --bg:#0b0d12; --panel:#161a24; --panel2:#262c3c; --accent:#ffb84a; --accent2:#7ad8ff; --btn:#2c3a5a; --btn2:#1c2640; --btnShadow:#0a1020;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+    display: flex; justify-content: center; overflow: hidden;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .game { width: 100%; max-width: 480px; height: 100%; height: 100dvh; max-height: 840px;
+    display: flex; flex-direction: column; padding: 14px 16px 18px; gap: 10px; }
+  header { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; }
+  h1 { font-size: 22px; letter-spacing: 0.04em; }
+  h1 span { color: var(--accent); }
+  h1.en { font-family: "Cinzel", Georgia, serif; }
+  .best { color: var(--sub); font-size: 13px; margin-top: 2px; }
+  .lang { background: var(--panel); color: var(--text); border: 1px solid var(--panel2); border-radius: 10px;
+    font-size: 16px; font-family: inherit; padding: 8px 10px; min-height: 40px; cursor: pointer; }
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .stat { background: var(--panel); border-radius: 12px; padding: 8px 6px; text-align: center; }
+  .stat .label { color: var(--sub); font-size: 13px; }
+  .stat .value { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.3; }
+  .arena { flex: 1; min-height: 0; position: relative; border-radius: 24px; overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; padding: 12px; gap: 8px; }
+  .overlay { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center;
+    background: rgba(8, 7, 14, 0.84); text-align: center; padding: 18px; cursor: pointer; z-index: 20;
+    border: none; color: var(--text); font-family: inherit; }
+  .overlay.hide { display: none; }
+  .overlay .big { font-family: "Cinzel", Georgia, serif; font-size: 42px; font-weight: 900; color: var(--accent); text-shadow: 0 0 16px rgba(0,0,0,0.6); }
+  .overlay .small { font-size: 15px; margin-top: 10px; line-height: 1.7; white-space: pre-line; }
+  .hint { color: var(--sub); font-size: 13px; text-align: center; }
+  :focus-visible { outline: 3px solid var(--accent2); outline-offset: 2px; }
+  .btn { border: none; border-radius: 14px; cursor: pointer; font-family: inherit; font-weight: 800; color: var(--text);
+    background: linear-gradient(180deg, var(--btn), var(--btn2)); box-shadow: inset 0 1px 0 rgba(255,255,255,0.15), 0 4px 0 var(--btnShadow);
+    touch-action: manipulation; transition: transform 0.05s; }
+  .btn:active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.15), 0 1px 0 var(--btnShadow); }
+  .btn:disabled { opacity: 0.35; }
+  .shake { animation: shake 0.3s; }
+  @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .result { position: fixed; inset: 0; background: rgba(6, 5, 10, 0.86);
+    display: none; justify-content: center; align-items: center; padding: 20px; z-index: 50; }
+  .result.show { display: flex; }
+  .rcard { background: var(--panel); border-radius: 20px; padding: 24px 22px; width: 100%; max-width: 360px; text-align: center; }
+  .rcard .head { font-size: 22px; font-weight: 800; color: var(--accent2); }
+  .rcard .score { font-size: 54px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .rcard .unit { font-size: 18px; margin-left: 4px; color: var(--sub); }
+  .rcard .rank { font-size: 21px; font-weight: 700; margin: 4px 0; color: var(--accent); }
+  .rcard .detail { color: var(--sub); font-size: 15px; line-height: 1.7; }
+  .rcard .newbest { color: var(--ok); font-weight: 700; margin-top: 8px; display: none; }
+  .rcard button { margin-top: 18px; width: 100%; padding: 16px; font-size: 20px; font-weight: 700; font-family: inherit;
+    border: none; border-radius: 14px; background: var(--accent); color: #140a24; cursor: pointer; }
+  .arena { background: #06080c; padding: 6px; }
+  .stage { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; }
+  #cv { display: block; border-radius: 12px; touch-action: none; box-shadow: 0 0 0 2px #3a3020, 0 0 24px rgba(0,0,0,0.6); }
+  @media (max-height: 700px) {
+    .hint { display: none; }
+    .game { gap: 7px; padding: 10px 14px 12px; }
+    .stat { padding: 5px 6px; }
+    .stat .value { font-size: 20px; }
+    h1 { font-size: 19px; }
+    .arena { padding: 8px; gap: 6px; }
+
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+</style>
+</head>
+<body>
+<main class="game">
+  <header>
+    <div>
+      <h1 id="gTitle"></h1>
+      <p class="best"><span data-i18n="best"></span>：<span id="best">--</span></p>
+    </div>
+    <select class="lang" id="lang" aria-label="Language">
+      <option value="ja">Japanese</option>
+      <option value="en">English</option>
+    </select>
+  </header>
+  <section class="stats"><div class="stat"><div class="label" data-i18n="score">得点</div><div class="value" id="sc">0</div></div><div class="stat"><div class="label" data-i18n="level">面</div><div class="value" id="lv">0</div></div><div class="stat"><div class="label" data-i18n="lives">残り</div><div class="value" id="lf">0</div></div></section>
+
+  <div class="arena" id="arena">
+    <div class="stage"><canvas id="cv"></canvas></div>
+    <button class="overlay" id="overlay" type="button"><span class="big" id="ovBig"></span><span class="small" id="ovSmall"></span></button>
+  </div>
+  <p class="hint" id="hint" data-i18n="hint"></p>
+</main>
+
+<div class="result" id="result">
+  <div class="rcard">
+    <div class="head" id="rHead"></div>
+    <div class="score"><span id="final"></span><span class="unit" id="rUnit"></span></div>
+    <div class="rank" id="rank"></div>
+    <div class="detail" id="detail"></div>
+    <div class="newbest" id="newbest" data-i18n="newBest"></div>
+    <button type="button" id="again" data-i18n="again"></button>
+  </div>
+</div>
+
+<script>
+{
+  /* ===== 共通の仕組み（全ゲーム共通） ===== */
+  const $ = (id) => document.getElementById(id);
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+  const rnd = (n) => Math.floor(Math.random() * n);
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const COMMON = {
+    ja: { newBest: "ベスト更新！", again: "もう一度", rankPrefix: "称号：", start: "START" },
+    en: { newBest: "New best!", again: "Play again", rankPrefix: "Rank: ", start: "START" }
+  };
+  let state = "ready";
+  let lang = "ja";
+  let isNewBest = false;
+  const t = () => Object.assign({}, COMMON[lang], T[lang]);
+  function show(big, small) {
+    if (big == null) { $("overlay").classList.add("hide"); return; }
+    $("overlay").classList.remove("hide");
+    $("ovBig").textContent = big;
+    $("ovSmall").textContent = small || "";
+  }
+  function bump(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+  function countdown(cb) {
+    state = "count";
+    let n = 3;
+    show(String(n), "");
+    const id = setInterval(() => {
+      n--;
+      if (n > 0) show(String(n), "");
+      else { clearInterval(id); show(null); cb(); }
+    }, 650);
+  }
+  function fillResult() {
+    const r = resultInfo();
+    $("rHead").textContent = r.head;
+    $("rHead").style.color = r.bad ? "var(--bad)" : "";
+    $("final").textContent = r.score;
+    $("rUnit").textContent = r.unit || "";
+    $("rank").textContent = t().rankPrefix + r.rank;
+    $("detail").innerHTML = r.detail || "";
+    $("newbest").style.display = isNewBest ? "block" : "none";
+  }
+  function openResult(newBest, delay) {
+    state = "done";
+    isNewBest = !!newBest;
+    drawBest();
+    fillResult();
+    setTimeout(() => $("result").classList.add("show"), delay == null ? 500 : delay);
+  }
+  function applyLang() {
+    document.documentElement.lang = lang;
+    $("gTitle").innerHTML = TITLE[lang];
+    $("gTitle").classList.toggle("en", lang === "en");
+    document.title = $("gTitle").textContent;
+    $("lang").value = lang;
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const v = t()[el.dataset.i18n];
+      if (typeof v === "string") el.textContent = v;
+    });
+    if (state === "ready") show(t().start, t().startSub);
+    gameLang();
+    drawBest();
+    if ($("result").classList.contains("show")) fillResult();
+  }
+  function reset() {
+    $("result").classList.remove("show");
+    state = "ready";
+    gameReset();
+    show(t().start, t().startSub);
+    drawBest();
+  }
+
+  /* ===== ゲーム本体 ===== */
+
+  function fitCanvas(cv, aw, ah) {
+    const box = cv.parentElement, bw = box.clientWidth, bh = box.clientHeight;
+    const s = Math.max(0.1, Math.min(bw / aw, bh / ah)), w = Math.floor(aw * s), h = Math.floor(ah * s), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.style.width = w + "px"; cv.style.height = h + "px"; cv.width = Math.max(1, Math.round(w * dpr)); cv.height = Math.max(1, Math.round(h * dpr));
+    const ctx = cv.getContext("2d"); ctx.setTransform(cv.width / aw, 0, 0, cv.height / ah, 0, 0); return ctx;
+  }
+  function toLogical(cv, e, aw, ah) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * aw, y: (e.clientY - r.top) / r.height * ah }; }
+  const held = {};
+  document.addEventListener("keydown", (e) => { held[e.code] = true; if (e.code.startsWith("Arrow") && state === "play") e.preventDefault(); });
+  document.addEventListener("keyup", (e) => { held[e.code] = false; });
+  const KEY = "breakout";
+  const TITLE = { ja: "ルーン<span>崩し</span>", en: "Rune <span>Breaker</span>" };
+  const W = 300, H = 420, COLS = 8, BW = 33, BH = 14, BX = (W - COLS * BW - (COLS - 1) * 3) / 2, BY = 56;
+  const ROWC = ["#e0505a", "#f08a3a", "#f0c43a", "#6ad06a", "#4ab0e0", "#8a6ae0", "#d06ac0"];
+  const RUNES = "ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ";
+  const T = {
+    ja: { best: "ハイスコア", score: "得点", level: "面", lives: "残り",
+      hint: "画面をドラッグ（PCは←→キー）で杖を動かす。タップかスペースで魔法球を放つ",
+      startSub: "魔法の杖で光の球を打ち返し、\nルーン石のブロックをすべて壊そう。\n金色の石は2回当てると壊れる。\n落ちてくるアイテムを杖で取ろう！\n✦球が増える　⟷杖が長くなる　▬ガード\n球を3回落とすとゲームオーバー。",
+      multi: "✦ 魔法球が増えた！", wide: "⟷ 杖が長くなった！", guard: "▬ ガード出現！",
+      launch: "タップで発射", clear: "面クリア！", head: "ゲームオーバー", unit: "点",
+      detail: (lv, b) => lv + " 面まで到達 ／ 壊した石 " + b + " 個",
+      ranks: ["石につまずく者", "見習い魔術師", "ルーン使い", "石砕きの魔導士", "ルーンの覇者"] },
+    en: { best: "High score", score: "Score", level: "Stage", lives: "Lives",
+      hint: "Drag (or ← → keys) to move the staff. Tap or press Space to launch the orb",
+      startSub: "Bounce the glowing orb with your staff\nand break every rune stone.\nGold stones need two hits.\nCatch falling items with your staff!\n✦ More orbs  ⟷ Longer staff  ▬ Guard\nDrop the orb 3 times and it's game over.",
+      multi: "✦ More orbs!", wide: "⟷ Longer staff!", guard: "▬ Guard up!",
+      launch: "Tap to launch", clear: "Stage clear!", head: "Game over", unit: "pts",
+      detail: (lv, b) => "Reached stage " + lv + " / Stones broken " + b,
+      ranks: ["Stone Stumbler", "Apprentice Mage", "Rune Caster", "Stone Breaker", "Lord of Runes"] }
+  };
+  let best = Number(store.get(KEY + "-best")) || 0;
+  const cv = $("cv"); let ctx = fitCanvas(cv, W, H);
+  let score = 0, level = 1, lives = 3, broken = 0, bricks = [], pad = { x: W / 2, w: 58 }, balls = [], stuck = true, items = [], wideT = 0, guard = 0, raf = 0, lastT = 0, banner = "", bannerT = 0, parts = [];
+  function drawBest() { $("best").textContent = best || "--"; }
+  function drawStats() { $("sc").textContent = score; $("lv").textContent = level; $("lf").textContent = "●".repeat(Math.max(0, lives)) || "0"; }
+  function makeLevel() {
+    bricks = []; const rows = Math.min(7, 4 + level);
+    for (let r = 0; r < rows; r++) for (let c = 0; c < COLS; c++) {
+      if (level >= 3 && (r + c + level) % 7 === 0) continue;
+      const gold = level >= 2 && (r === 0 || (level >= 4 && r === 2)) && c % 2 === (level % 2);
+      bricks.push({ x: BX + c * (BW + 3), y: BY + r * (BH + 4), r, hp: gold ? 2 : 1, gold, g: RUNES[(r * 7 + c * 3 + level) % RUNES.length] });
+    }
+    resetBall();
+  }
+  function speed() { return 210 + (level - 1) * 22; }
+  function resetBall() { stuck = true; balls = [{ x: pad.x, y: 392, vx: 0, vy: 0, r: 5 }]; items = []; }
+  const ITEM = { multi: { c: "#4ab0ff", g: "✦" }, wide: { c: "#5ad06a", g: "⟷" }, guard: { c: "#b07aff", g: "▬" } };
+  function dropItem(x, y) { if (Math.random() > 0.16) return; const k = ["multi", "wide", "guard"][Math.floor(Math.random() * 3)]; items.push({ x, y, k }); }
+  function getItem(k) {
+    score += 30; banner = k; bannerT = 1.1;
+    if (k === "wide") wideT = 15;
+    else if (k === "guard") guard = 2;
+    else { const src = balls.slice(0, 3); for (const b of src) for (const da of [-0.45, 0.45]) { if (balls.length >= 9) break; const s = Math.hypot(b.vx, b.vy) || speed(), a = Math.atan2(b.vx, -b.vy) + da; balls.push({ x: b.x, y: b.y, vx: Math.sin(a) * s, vy: -Math.abs(Math.cos(a) * s), r: 5 }); } }
+    drawStats();
+  }
+  function launch() { if (state !== "play" || !stuck) return; stuck = false; const a = (-60 + Math.random() * 30) * Math.PI / 180 * (Math.random() < 0.5 ? 1 : -1); const s = speed(); balls[0].vx = Math.sin(a) * s; balls[0].vy = -Math.cos(a) * s; }
+  function burst(x, y, col) { for (let i = 0; i < 8; i++) parts.push({ x, y, vx: (Math.random() - 0.5) * 160, vy: (Math.random() - 0.5) * 160, life: 0.5, col }); }
+  function step(dt) {
+    let mv = 0; if (held.ArrowLeft || held.KeyA) mv -= 1; if (held.ArrowRight || held.KeyD) mv += 1;
+    const tw = wideT > 0 ? 92 : 58; pad.w += (tw - pad.w) * Math.min(1, dt * 8); if (wideT > 0) wideT -= dt;
+    pad.x = Math.max(pad.w / 2, Math.min(W - pad.w / 2, pad.x + mv * 330 * dt));
+    for (const it of items) { it.y += 95 * dt; if (!it.got && it.y >= 392 && it.y <= 412 && Math.abs(it.x - pad.x) <= pad.w / 2 + 9) { it.got = true; getItem(it.k); } }
+    items = items.filter((it) => !it.got && it.y < H + 12);
+    if (stuck) { balls[0].x = pad.x; balls[0].y = 392; return; }
+    for (const ball of balls) {
+    const n = Math.ceil(Math.hypot(ball.vx, ball.vy) * dt / 3);
+    for (let k = 0; k < n; k++) {
+      const d = dt / n; ball.x += ball.vx * d; ball.y += ball.vy * d;
+      if (ball.x < ball.r) { ball.x = ball.r; ball.vx = Math.abs(ball.vx); }
+      if (ball.x > W - ball.r) { ball.x = W - ball.r; ball.vx = -Math.abs(ball.vx); }
+      if (ball.y < ball.r + 22) { ball.y = ball.r + 22; ball.vy = Math.abs(ball.vy); }
+      if (ball.vy > 0 && ball.y + ball.r >= 398 && ball.y + ball.r <= 410 && Math.abs(ball.x - pad.x) <= pad.w / 2 + ball.r) {
+        const off = (ball.x - pad.x) / (pad.w / 2), a = Math.max(-1, Math.min(1, off)) * 62 * Math.PI / 180, s = Math.min(speed() * 1.6, Math.hypot(ball.vx, ball.vy) * 1.01);
+        ball.vx = Math.sin(a) * s; ball.vy = -Math.cos(a) * s; ball.y = 398 - ball.r;
+      }
+      if (guard > 0 && ball.vy > 0 && ball.y + ball.r >= 413) { ball.y = 413 - ball.r; ball.vy = -Math.abs(ball.vy); guard--; burst(ball.x, 415, "#b07aff"); }
+      for (const b of bricks) {
+        if (b.hp <= 0) continue;
+        const cx = Math.max(b.x, Math.min(ball.x, b.x + BW)), cy = Math.max(b.y, Math.min(ball.y, b.y + BH));
+        if ((ball.x - cx) ** 2 + (ball.y - cy) ** 2 > ball.r * ball.r) continue;
+        const ox = Math.min(ball.x + ball.r - b.x, b.x + BW - (ball.x - ball.r)), oy = Math.min(ball.y + ball.r - b.y, b.y + BH - (ball.y - ball.r));
+        if (ox < oy) ball.vx = ball.x < b.x + BW / 2 ? -Math.abs(ball.vx) : Math.abs(ball.vx); else ball.vy = ball.y < b.y + BH / 2 ? -Math.abs(ball.vy) : Math.abs(ball.vy);
+        b.hp--;
+        if (b.hp <= 0) { broken++; score += (7 - b.r) * 10 + (b.gold ? 50 : 0); burst(b.x + BW / 2, b.y + BH / 2, b.gold ? "#ffd84a" : ROWC[b.r]); dropItem(b.x + BW / 2, b.y + BH / 2); }
+        drawStats(); break;
+      }
+      if (ball.y > H + 10) { ball.dead = true; break; }
+    }
+    }
+    balls = balls.filter((b) => !b.dead);
+    if (!balls.length) { lives--; wideT = 0; drawStats(); if (lives <= 0) { finish(); return; } resetBall(); return; }
+    if (bricks.every((b) => b.hp <= 0)) { level++; score += 200; banner = "clear"; bannerT = 1.4; drawStats(); makeLevel(); }
+  }
+  function draw() {
+    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#1a1424"); g.addColorStop(1, "#0a0c14"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = "rgba(255,255,255,0.04)"; for (let y = 30; y < H; y += 24) for (let x = (y / 24 % 2) * 20; x < W; x += 40) ctx.strokeRect(x, y, 40, 24);
+    ctx.fillStyle = "#3a2c1a"; ctx.fillRect(0, 0, W, 22); ctx.fillStyle = "#c89a4a"; ctx.fillRect(0, 20, W, 2);
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    for (const b of bricks) {
+      if (b.hp <= 0) continue;
+      const col = b.gold ? (b.hp > 1 ? "#ffd84a" : "#b08a2a") : ROWC[b.r];
+      ctx.fillStyle = col; ctx.fillRect(b.x, b.y, BW, BH);
+      ctx.fillStyle = "rgba(255,255,255,0.3)"; ctx.fillRect(b.x, b.y, BW, 3); ctx.fillStyle = "rgba(0,0,0,0.3)"; ctx.fillRect(b.x, b.y + BH - 3, BW, 3);
+      ctx.fillStyle = "rgba(20,10,0,0.55)"; ctx.font = "bold 11px serif"; ctx.fillText(b.g, b.x + BW / 2, b.y + BH / 2 + 1);
+    }
+    const pg = ctx.createLinearGradient(0, 398, 0, 408); pg.addColorStop(0, "#ffe08a"); pg.addColorStop(1, "#8a5a1a");
+    ctx.fillStyle = pg; ctx.beginPath(); ctx.roundRect(pad.x - pad.w / 2, 398, pad.w, 9, 4); ctx.fill();
+    ctx.fillStyle = "#7ad8ff"; ctx.beginPath(); ctx.arc(pad.x - pad.w / 2, 402, 4, 0, 7); ctx.arc(pad.x + pad.w / 2, 402, 4, 0, 7); ctx.fill();
+    if (guard > 0) { ctx.fillStyle = guard > 1 ? "#b07aff" : "rgba(176,122,255,0.55)"; ctx.shadowColor = "#b07aff"; ctx.shadowBlur = 10; ctx.fillRect(0, 413, W, 4); ctx.shadowBlur = 0; }
+    for (const it of items) { const m = ITEM[it.k]; ctx.fillStyle = m.c; ctx.beginPath(); ctx.roundRect(it.x - 13, it.y - 8, 26, 16, 8); ctx.fill(); ctx.strokeStyle = "rgba(255,255,255,0.7)"; ctx.lineWidth = 1.5; ctx.stroke(); ctx.fillStyle = "#fff"; ctx.font = "bold 12px sans-serif"; ctx.fillText(m.g, it.x, it.y + 1); }
+    ctx.shadowColor = "#9ae8ff"; ctx.shadowBlur = 14; ctx.fillStyle = "#e8fbff"; for (const ball of balls) { ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, 7); ctx.fill(); } ctx.shadowBlur = 0;
+    for (const p of parts) { ctx.globalAlpha = Math.max(0, p.life * 2); ctx.fillStyle = p.col; ctx.fillRect(p.x - 2, p.y - 2, 4, 4); } ctx.globalAlpha = 1;
+    ctx.fillStyle = "#fff"; ctx.font = "bold 16px sans-serif";
+    if (bannerT > 0) { ctx.fillStyle = "#ffd84a"; ctx.font = banner === "clear" ? "900 26px sans-serif" : "900 18px sans-serif"; ctx.fillText(t()[banner], W / 2, 300); }
+    else if (stuck && state === "play") { ctx.fillStyle = "rgba(255,255,255,0.8)"; ctx.font = "bold 15px sans-serif"; ctx.fillText(t().launch, W / 2, 340); }
+  }
+  function loop(now) {
+    raf = requestAnimationFrame(loop);
+    const dt = Math.min(0.033, (now - lastT) / 1000); lastT = now;
+    if (state === "play") step(dt);
+    parts.forEach((p) => { p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; }); parts = parts.filter((p) => p.life > 0);
+    if (bannerT > 0) bannerT -= dt;
+    draw();
+  }
+  let dragging = false;
+  cv.addEventListener("pointerdown", (e) => { e.preventDefault(); if (state === "ready") { startGame(); return; } dragging = true; cv.setPointerCapture && cv.setPointerCapture(e.pointerId); pad.x = Math.max(pad.w / 2, Math.min(W - pad.w / 2, toLogical(cv, e, W, H).x)); launch(); });
+  cv.addEventListener("pointermove", (e) => { if (!dragging || state !== "play") return; pad.x = Math.max(pad.w / 2, Math.min(W - pad.w / 2, toLogical(cv, e, W, H).x)); });
+  const endDrag = () => { dragging = false; }; cv.addEventListener("pointerup", endDrag); cv.addEventListener("pointercancel", endDrag);
+  function gameKey(e) { if (e.code === "Space" || e.code === "ArrowUp") { e.preventDefault(); launch(); } }
+  function rankOf(s) { const st = [800, 2000, 4000, 7000]; let i = 0; while (i < st.length && s >= st[i]) i++; return t().ranks[i]; }
+  function resultInfo() { return { head: t().head, score, unit: t().unit, rank: rankOf(score), detail: t().detail(level, broken), bad: true }; }
+  function finish() { const nb = score > best; if (nb) { best = score; store.set(KEY + "-best", String(best)); } balls = []; openResult(nb, 600); }
+  function startGame() { countdown(() => { state = "play"; score = 0; level = 1; lives = 3; broken = 0; pad.x = W / 2; wideT = 0; guard = 0; makeLevel(); drawStats(); }); }
+  function gameReset() { score = 0; level = 1; lives = 3; broken = 0; pad.x = W / 2; wideT = 0; guard = 0; pad.w = 58; parts = []; bannerT = 0; makeLevel(); drawStats(); cancelAnimationFrame(raf); lastT = performance.now(); raf = requestAnimationFrame(loop); }
+  function gameLang() {}
+  new ResizeObserver(() => { ctx = fitCanvas(cv, W, H); }).observe(cv.parentElement);
+
+  /* ===== 起動と操作 ===== */
+  lang = store.get(KEY + "-lang") || ((navigator.language || "ja").startsWith("ja") ? "ja" : "en");
+  $("overlay").addEventListener("pointerdown", (e) => { e.preventDefault(); if (state === "ready") startGame(); });
+  $("again").addEventListener("click", reset);
+  document.addEventListener("keydown", (e) => {
+    if (e.target && e.target.id === "lang") return;
+    if (e.repeat) return;
+    const go = e.code === "Space" || e.code === "Enter";
+    if (go && $("result").classList.contains("show")) { e.preventDefault(); reset(); return; }
+    if (go && state === "ready") { e.preventDefault(); startGame(); return; }
+    if (typeof gameKey === "function") gameKey(e);
+  });
+  $("lang").addEventListener("change", (e) => {
+    lang = e.target.value;
+    store.set(KEY + "-lang", lang);
+    applyLang();
+    e.target.blur();
+  });
+  document.addEventListener("contextmenu", (e) => e.preventDefault());
+  reset();
+  applyLang();
+}
+</script>
+<script data-goatcounter="https://fusan365.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

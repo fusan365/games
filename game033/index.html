@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>魔晶石工房</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0d16; --panel: #1c1828; --panel2: #2d2740;
+    --text: #f0ecf8; --sub: #a49cb8; --accent: #b98cff; --accent2: #6ee7ff;
+    --ok: #7fd6a0; --bad: #ff6f7d; --btn: #2f3570; --btn2: #222656; --btnShadow: #14173a;
+    --bg:#0c0a18; --panel:#181430; --panel2:#2a2450; --accent:#c79bff; --accent2:#7ee8ff; --btn:#3a2f78; --btn2:#272056; --btnShadow:#120e2c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+    display: flex; justify-content: center; overflow: hidden;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .game { width: 100%; max-width: 480px; height: 100%; height: 100dvh; max-height: 840px;
+    display: flex; flex-direction: column; padding: 14px 16px 18px; gap: 10px; }
+  header { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; }
+  h1 { font-size: 22px; letter-spacing: 0.04em; }
+  h1 span { color: var(--accent); }
+  h1.en { font-family: "Cinzel", Georgia, serif; }
+  .best { color: var(--sub); font-size: 13px; margin-top: 2px; }
+  .lang { background: var(--panel); color: var(--text); border: 1px solid var(--panel2); border-radius: 10px;
+    font-size: 16px; font-family: inherit; padding: 8px 10px; min-height: 40px; cursor: pointer; }
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .stat { background: var(--panel); border-radius: 12px; padding: 8px 6px; text-align: center; }
+  .stat .label { color: var(--sub); font-size: 13px; }
+  .stat .value { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.3; }
+  .arena { flex: 1; min-height: 0; position: relative; border-radius: 24px; overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; padding: 12px; gap: 8px; }
+  .overlay { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center;
+    background: rgba(8, 7, 14, 0.84); text-align: center; padding: 18px; cursor: pointer; z-index: 20;
+    border: none; color: var(--text); font-family: inherit; }
+  .overlay.hide { display: none; }
+  .overlay .big { font-family: "Cinzel", Georgia, serif; font-size: 42px; font-weight: 900; color: var(--accent); text-shadow: 0 0 16px rgba(0,0,0,0.6); }
+  .overlay .small { font-size: 15px; margin-top: 10px; line-height: 1.7; white-space: pre-line; }
+  .hint { color: var(--sub); font-size: 13px; text-align: center; }
+  :focus-visible { outline: 3px solid var(--accent2); outline-offset: 2px; }
+  .btn { border: none; border-radius: 14px; cursor: pointer; font-family: inherit; font-weight: 800; color: var(--text);
+    background: linear-gradient(180deg, var(--btn), var(--btn2)); box-shadow: inset 0 1px 0 rgba(255,255,255,0.15), 0 4px 0 var(--btnShadow);
+    touch-action: manipulation; transition: transform 0.05s; }
+  .btn:active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.15), 0 1px 0 var(--btnShadow); }
+  .btn:disabled { opacity: 0.35; }
+  .shake { animation: shake 0.3s; }
+  @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .result { position: fixed; inset: 0; background: rgba(6, 5, 10, 0.86);
+    display: none; justify-content: center; align-items: center; padding: 20px; z-index: 50; }
+  .result.show { display: flex; }
+  .rcard { background: var(--panel); border-radius: 20px; padding: 24px 22px; width: 100%; max-width: 360px; text-align: center; }
+  .rcard .head { font-size: 22px; font-weight: 800; color: var(--accent2); }
+  .rcard .score { font-size: 54px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .rcard .unit { font-size: 18px; margin-left: 4px; color: var(--sub); }
+  .rcard .rank { font-size: 21px; font-weight: 700; margin: 4px 0; color: var(--accent); }
+  .rcard .detail { color: var(--sub); font-size: 15px; line-height: 1.7; }
+  .rcard .newbest { color: var(--ok); font-weight: 700; margin-top: 8px; display: none; }
+  .rcard button { margin-top: 18px; width: 100%; padding: 16px; font-size: 20px; font-weight: 700; font-family: inherit;
+    border: none; border-radius: 14px; background: var(--accent); color: #140a24; cursor: pointer; }
+  .arena { background: radial-gradient(ellipse at 50% 25%, #2e2266 0%, #0a0816 72%); padding: 10px; gap: 8px; }
+  .goal { position: relative; width: 100%; height: 22px; border-radius: 11px; background: #120e28; overflow: hidden; flex: none; box-shadow: inset 0 0 0 1px #3a3070; }
+  .gbar { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, #6a4ad0, #7ee8ff); }
+  .gtxt { position: relative; display: block; text-align: center; font-size: 13px; line-height: 22px; font-weight: 700; text-shadow: 0 1px 0 #000; }
+  .crystal { flex: 1; min-height: 70px; max-height: 190px; aspect-ratio: 1; border: none; border-radius: 50%; cursor: pointer; position: relative; touch-action: manipulation;
+    background: radial-gradient(circle, rgba(140,110,255,0.55) 0%, rgba(80,50,200,0.15) 55%, transparent 70%); display: flex; align-items: center; justify-content: center; }
+  .gem { font-size: min(96px, 13vh); filter: drop-shadow(0 0 18px rgba(130,220,255,0.9)); transition: transform 0.06s; }
+  .crystal:active .gem { transform: scale(0.9); }
+  .plus { position: absolute; font-weight: 900; color: #c8f4ff; font-size: 18px; pointer-events: none; text-shadow: 0 2px 0 #000; animation: rise 0.8s forwards; }
+  @keyframes rise { to { transform: translateY(-50px); opacity: 0; } }
+  .shop { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex: none; }
+  .item { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 6px; align-items: center; text-align: left;
+    padding: 6px 8px; border-radius: 12px; font-size: 13px; min-height: 52px; }
+  .item .ic { grid-row: 1 / 3; font-size: 24px; }
+  .item .nm { font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item .nm b { color: var(--accent2); margin-left: 4px; }
+  .item .cs { color: #ffd76a; font-weight: 700; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item.cant { filter: saturate(0.3) brightness(0.65); }
+  @media (max-height: 700px) {
+    .hint { display: none; }
+    .game { gap: 7px; padding: 10px 14px 12px; }
+    .stat { padding: 5px 6px; }
+    .stat .value { font-size: 20px; }
+    h1 { font-size: 19px; }
+    .arena { padding: 8px; gap: 6px; }
+    .item { min-height: 44px; padding: 4px 6px; } .item .ic { font-size: 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+</style>
+</head>
+<body>
+<main class="game">
+  <header>
+    <div>
+      <h1 id="gTitle"></h1>
+      <p class="best"><span data-i18n="best"></span>：<span id="best">--</span></p>
+    </div>
+    <select class="lang" id="lang" aria-label="Language">
+      <option value="ja">Japanese</option>
+      <option value="en">English</option>
+    </select>
+  </header>
+  <section class="stats"><div class="stat"><div class="label" data-i18n="mana">魔力</div><div class="value" id="mn">0</div></div><div class="stat"><div class="label" data-i18n="rate">毎秒</div><div class="value" id="rt">0</div></div><div class="stat"><div class="label" data-i18n="time">タイム</div><div class="value" id="tm">0</div></div></section>
+
+  <div class="arena" id="arena">
+    <div class="goal"><div class="gbar" id="gbar"></div><span class="gtxt" id="gtxt"></span></div>
+    <button class="crystal" id="crystal" type="button" aria-label="crystal"><span class="gem">💎</span></button>
+    <div class="shop" id="shop"></div>
+    <button class="overlay" id="overlay" type="button"><span class="big" id="ovBig"></span><span class="small" id="ovSmall"></span></button>
+  </div>
+  <p class="hint" id="hint" data-i18n="hint"></p>
+</main>
+
+<div class="result" id="result">
+  <div class="rcard">
+    <div class="head" id="rHead"></div>
+    <div class="score"><span id="final"></span><span class="unit" id="rUnit"></span></div>
+    <div class="rank" id="rank"></div>
+    <div class="detail" id="detail"></div>
+    <div class="newbest" id="newbest" data-i18n="newBest"></div>
+    <button type="button" id="again" data-i18n="again"></button>
+  </div>
+</div>
+
+<script>
+{
+  /* ===== 共通の仕組み（全ゲーム共通） ===== */
+  const $ = (id) => document.getElementById(id);
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+  const rnd = (n) => Math.floor(Math.random() * n);
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const COMMON = {
+    ja: { newBest: "ベスト更新！", again: "もう一度", rankPrefix: "称号：", start: "START" },
+    en: { newBest: "New best!", again: "Play again", rankPrefix: "Rank: ", start: "START" }
+  };
+  let state = "ready";
+  let lang = "ja";
+  let isNewBest = false;
+  const t = () => Object.assign({}, COMMON[lang], T[lang]);
+  function show(big, small) {
+    if (big == null) { $("overlay").classList.add("hide"); return; }
+    $("overlay").classList.remove("hide");
+    $("ovBig").textContent = big;
+    $("ovSmall").textContent = small || "";
+  }
+  function bump(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+  function countdown(cb) {
+    state = "count";
+    let n = 3;
+    show(String(n), "");
+    const id = setInterval(() => {
+      n--;
+      if (n > 0) show(String(n), "");
+      else { clearInterval(id); show(null); cb(); }
+    }, 650);
+  }
+  function fillResult() {
+    const r = resultInfo();
+    $("rHead").textContent = r.head;
+    $("rHead").style.color = r.bad ? "var(--bad)" : "";
+    $("final").textContent = r.score;
+    $("rUnit").textContent = r.unit || "";
+    $("rank").textContent = t().rankPrefix + r.rank;
+    $("detail").innerHTML = r.detail || "";
+    $("newbest").style.display = isNewBest ? "block" : "none";
+  }
+  function openResult(newBest, delay) {
+    state = "done";
+    isNewBest = !!newBest;
+    drawBest();
+    fillResult();
+    setTimeout(() => $("result").classList.add("show"), delay == null ? 500 : delay);
+  }
+  function applyLang() {
+    document.documentElement.lang = lang;
+    $("gTitle").innerHTML = TITLE[lang];
+    $("gTitle").classList.toggle("en", lang === "en");
+    document.title = $("gTitle").textContent;
+    $("lang").value = lang;
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const v = t()[el.dataset.i18n];
+      if (typeof v === "string") el.textContent = v;
+    });
+    if (state === "ready") show(t().start, t().startSub);
+    gameLang();
+    drawBest();
+    if ($("result").classList.contains("show")) fillResult();
+  }
+  function reset() {
+    $("result").classList.remove("show");
+    state = "ready";
+    gameReset();
+    show(t().start, t().startSub);
+    drawBest();
+  }
+
+  /* ===== ゲーム本体 ===== */
+  const KEY = "mana";
+  const TITLE = { ja: "魔晶石<span>工房</span>", en: "Mana Crystal <span>Workshop</span>" };
+  const GOAL = 100000;
+  const ITEMS = [
+    { ic: "🧚", c: 15, r: 1, ja: "妖精", en: "Fairy" },
+    { ic: "⚗️", c: 100, r: 8, ja: "錬金釜", en: "Cauldron" },
+    { ic: "🔮", c: 1000, r: 70, ja: "水晶玉", en: "Orb" },
+    { ic: "🗿", c: 8000, r: 500, ja: "ゴーレム", en: "Golem" },
+    { ic: "🐲", c: 40000, r: 4000, ja: "星竜", en: "Star Dragon" }
+  ];
+  const T = {
+    ja: { best: "最速達成", mana: "魔力", rate: "毎秒", time: "タイム",
+      hint: "魔晶石をタップして魔力を集め、仲間や設備を買って自動で増やそう",
+      startSub: "魔晶石をタップすると魔力がたまる。\n魔力で妖精や錬金釜を買えば自動で増えていく。\n魔力 10万 をためるまでのタイムを競おう！",
+      wand: "魔法の杖", wandEff: (x) => "タップ×2（今 " + x + "）", per: "/秒", goal: (a) => "目標 " + a + " / 100,000",
+      head: "魔力 10万 達成！", unit: "秒",
+      detail: (tp, n) => "タップ " + tp + " 回 ／ 仲間と設備 " + n + " 個",
+      ranks: ["見習い錬金術師", "工房の職人", "魔晶石の匠", "大錬金術師", "賢者の石の主"] },
+    en: { best: "Fastest", mana: "Mana", rate: "Per sec", time: "Time",
+      hint: "Tap the crystal to gather mana, then buy helpers that make mana for you",
+      startSub: "Tap the crystal to gather mana.\nSpend it on fairies, cauldrons and more\nto make mana automatically.\nReach 100,000 mana as fast as you can!",
+      wand: "Magic Wand", wandEff: (x) => "Tap ×2 (now " + x + ")", per: "/s", goal: (a) => "Goal " + a + " / 100,000",
+      head: "100,000 mana!", unit: "s",
+      detail: (tp, n) => "Taps " + tp + " / Helpers " + n,
+      ranks: ["Apprentice Alchemist", "Workshop Artisan", "Crystal Master", "Grand Alchemist", "Keeper of the Stone"] }
+  };
+  const bestRaw = Number(store.get(KEY + "-best"));
+  let best = bestRaw > 0 ? bestRaw : null;
+  let mana = 0, own = [], tap = 1, wandC = 60, tapN = 0, t0 = 0, endT = 0, raf = 0, lastT = 0;
+  const fmt = (v) => Math.floor(v).toLocaleString("en-US");
+  const cost = (i) => Math.ceil(ITEMS[i].c * Math.pow(1.15, own[i]));
+  const rate = () => ITEMS.reduce((s, it, i) => s + it.r * own[i], 0);
+  function drawBest() { $("best").textContent = best == null ? "--" : best.toFixed(1); }
+  function elapsed() { return state === "play" ? (performance.now() - t0) / 1000 : state === "done" ? endT : 0; }
+  function drawStats() {
+    $("mn").textContent = mana >= 1e5 ? (mana / 1000).toFixed(0) + "k" : fmt(mana);
+    $("rt").textContent = fmt(rate()); $("tm").textContent = elapsed().toFixed(0);
+    $("gbar").style.width = Math.min(100, mana / GOAL * 100) + "%"; $("gtxt").textContent = t().goal(fmt(mana));
+  }
+  function buildShop() {
+    const s = $("shop"); s.innerHTML = "";
+    const mk = (ic, i) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "btn item"; b.dataset.i = i;
+      b.innerHTML = '<span class="ic">' + ic + '</span><span class="nm"></span><span class="cs"></span>';
+      b.addEventListener("click", () => buy(i)); s.appendChild(b);
+    };
+    mk("🪄", -1); ITEMS.forEach((it, i) => mk(it.ic, i));
+  }
+  function drawShop() {
+    $("shop").querySelectorAll(".item").forEach((b) => {
+      const i = Number(b.dataset.i);
+      if (i < 0) { b.children[1].innerHTML = esc(t().wand) + "<b>" + tap + "</b>"; b.children[2].textContent = "💠" + fmt(wandC) + " " + t().wandEff(tap); b.classList.toggle("cant", mana < wandC); }
+      else { const it = ITEMS[i]; b.children[1].innerHTML = esc(it[lang]) + "<b>" + own[i] + "</b>"; b.children[2].textContent = "💠" + fmt(cost(i)) + " +" + it.r + t().per; b.classList.toggle("cant", mana < cost(i)); }
+    });
+  }
+  function buy(i) {
+    if (state !== "play") return;
+    if (i < 0) { if (mana < wandC) return; mana -= wandC; tap *= 2; wandC *= 6; }
+    else { const c = cost(i); if (mana < c) return; mana -= c; own[i]++; }
+    drawShop(); drawStats();
+  }
+  function gain(v) { mana += v; if (mana >= GOAL && state === "play") finish(); }
+  $("crystal").addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    if (state === "ready") { startGame(); return; }
+    if (state !== "play") return;
+    tapN++; gain(tap);
+    const b = $("crystal").getBoundingClientRect(), p = document.createElement("span");
+    p.className = "plus"; p.textContent = "+" + tap; p.style.left = (e.clientX - b.left - 10) + "px"; p.style.top = (e.clientY - b.top - 20) + "px";
+    $("crystal").appendChild(p); setTimeout(() => p.remove(), 820);
+    drawStats(); drawShop();
+  });
+  function gameKey(e) { if (e.code === "Space" || e.code === "Enter") { e.preventDefault(); if (state === "play") { tapN++; gain(tap); drawStats(); drawShop(); } } }
+  let acc = 0;
+  function loop(now) {
+    raf = requestAnimationFrame(loop);
+    const dt = Math.min(0.25, (now - lastT) / 1000); lastT = now;
+    if (state !== "play") return;
+    gain(rate() * dt);
+    acc += dt; if (acc > 0.1) { acc = 0; drawStats(); drawShop(); }
+  }
+  function rankOf(s) { const st = [600, 420, 300, 220]; let i = 0; while (i < st.length && s <= st[i]) i++; return t().ranks[i]; }
+  function resultInfo() { return { head: t().head, score: endT.toFixed(1), unit: t().unit, rank: rankOf(endT), detail: t().detail(tapN, own.reduce((a, b) => a + b, 0)) }; }
+  function finish() {
+    endT = (performance.now() - t0) / 1000;
+    const nb = best == null || endT < best;
+    if (nb) { best = Math.round(endT * 10) / 10; store.set(KEY + "-best", String(best)); }
+    openResult(nb, 300); drawStats();
+  }
+  function init() { mana = 0; own = ITEMS.map(() => 0); tap = 1; wandC = 60; tapN = 0; endT = 0; }
+  function startGame() { countdown(() => { init(); state = "play"; t0 = performance.now(); lastT = t0; drawStats(); drawShop(); }); }
+  function gameReset() { init(); buildShop(); drawShop(); drawStats(); cancelAnimationFrame(raf); lastT = performance.now(); raf = requestAnimationFrame(loop); }
+  function gameLang() { drawShop(); drawStats(); }
+
+  /* ===== 起動と操作 ===== */
+  lang = store.get(KEY + "-lang") || ((navigator.language || "ja").startsWith("ja") ? "ja" : "en");
+  $("overlay").addEventListener("pointerdown", (e) => { e.preventDefault(); if (state === "ready") startGame(); });
+  $("again").addEventListener("click", reset);
+  document.addEventListener("keydown", (e) => {
+    if (e.target && e.target.id === "lang") return;
+    if (e.repeat) return;
+    const go = e.code === "Space" || e.code === "Enter";
+    if (go && $("result").classList.contains("show")) { e.preventDefault(); reset(); return; }
+    if (go && state === "ready") { e.preventDefault(); startGame(); return; }
+    if (typeof gameKey === "function") gameKey(e);
+  });
+  $("lang").addEventListener("change", (e) => {
+    lang = e.target.value;
+    store.set(KEY + "-lang", lang);
+    applyLang();
+    e.target.blur();
+  });
+  document.addEventListener("contextmenu", (e) => e.preventDefault());
+  reset();
+  applyLang();
+}
+</script>
+<script data-goatcounter="https://fusan365.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
