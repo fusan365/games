@@ -37,7 +37,7 @@
  ],
  "entries": {
   "game007": "    {\n      id: \"game007\",\n      date: \"2026-12-06\",\n      level: 2,\n      icon: \"🧙\",\n      ja: { title: \"魔法暗算バトル\", text: \"計算の答えを4択で選んで闇の魔女に魔法を放て！ミスや時間切れで反撃される、ライフ3つの勝負。\" },\n      en: { title: \"Arcane Math\", text: \"Pick the right answer to blast the dark witch with magic! Mistakes and timeouts let her strike back. 3 lives.\" }\n    },\n",
-  "game008": "    {\n      id: \"game008\",\n      date: \"2026-12-07\",\n      level: 1,\n      icon: \"🧰\",\n      ja: { title: \"ミミックの宝探し\", text: \"16個の宝箱から同じお宝をそろえる神経衰弱。ミミックを開けると+5秒、100秒を過ぎると食べられる！\" },\n      en: { title: \"Mimic Memory\", text: \"Match the treasures in 16 chests. A mimic bite costs +5 seconds — take 100 seconds and you get eaten!\" }\n    },\n",
+  "game008": "    {\n      id: \"game008\",\n      date: \"2000-01-01\",\n      level: 2,\n      icon: \"🐲\",\n      ja: { title: \"魔物スタンベーダー\", text: \"スタンピード発生！押し寄せる魔物の大群に、大魔導士がただ一人魔法で挑む。魔石を拾えば特大魔法。ステージ10のボス、レインボードラゴンを倒せるか？\" },\n      en: { title: \"Monster Stampvaders\", text: \"A monster stampede! The archmage faces the horde alone. Grab mana stones for super spells and defeat the Rainbow Dragon on stage 10!\" }\n    },\n",
   "game009": "    {\n      id: \"game009\",\n      date: \"2026-12-08\",\n      level: 1,\n      icon: \"🔮\",\n      ja: { title: \"運命のハイ＆ロー\", text: \"占い師のカードで運命を読め！次のカードが大きいか小さいかを当てる。3回外すと終わり、52枚めくりきればボーナス。\" },\n      en: { title: \"Fate Cards\", text: \"Read your fate with the fortune teller's cards! Guess higher or lower. Miss 3 times and it's over; clear all 52 for a bonus.\" }\n    },\n",
   "game010": "    {\n      id: \"game010\",\n      date: \"2026-12-09\",\n      level: 1,\n      icon: \"🔥\",\n      ja: { title: \"属性じゃんけん\", text: \"炎・森・水の三すくみ！精霊の属性に「勝て」「負けろ」「あいこ」の指示どおり素早く応える30秒勝負。\" },\n      en: { title: \"Element Clash\", text: \"Fire, Nature, Water! Answer the spirit's element as ordered — WIN, LOSE or DRAW — as fast as you can in 30 seconds.\" }\n    },\n",
   "game011": "    {\n      id: \"game011\",\n      date: \"2026-12-10\",\n      level: 1,\n      icon: \"🔮\",\n      ja: { title: \"神託の数当て\", text: \"水晶玉が告げる1〜100の数を当てよう！外すと「大きい」「小さい」の神託が下る。少ない回数ほど高得点。\" },\n      en: { title: \"Oracle's Number\", text: \"Guess the number (1–100) in the crystal ball! The oracle tells you HIGHER or LOWER. Fewer tries, more points.\" }\n    },\n",
@@ -69,13 +69,13 @@
   "game037": "    {\n      id: \"game037\",\n      date: \"2027-01-05\",\n      level: 2,\n      icon: \"🧱\",\n      ja: { title: \"ルーン崩し\", text: \"魔法の杖で光の球を打ち返し、ルーン石のブロックを壊していくブロック崩し。ときどき落ちてくるアイテムで球が増えたり杖が伸びたり、ガードが出たりする。\" },\n      en: { title: \"Rune Breaker\", text: \"Bounce a glowing orb with your staff and smash rune-stone blocks. Catch falling items for extra orbs, a longer staff or a guard!\" }\n    },\n",
   "game038": "    {\n      id: \"game038\",\n      date: \"2027-01-06\",\n      level: 2,\n      icon: \"🐍\",\n      ja: { title: \"ドラゴンスネーク\", text: \"子ドラゴンを導いて宝石を食べさせるヘビゲーム。食べるほど長く速くなる。スワイプ・ボタン・矢印キーで操作。\" },\n      en: { title: \"Dragon Snake\", text: \"Guide a baby dragon to eat gems. It grows longer and faster with every bite. Swipe, buttons or arrow keys!\" }\n    },\n",
   "game039": "    {\n      id: \"game039\",\n      date: \"2027-01-07\",\n      level: 2,\n      icon: \"🏓\",\n      ja: { title: \"魔法球ピンポン\", text: \"下の杖を左右に動かして魔法球を打ち返し、相手の魔導士と勝負。杖の端で打つと鋭い角度がつく。先に7点取れば勝ち。\" },\n      en: { title: \"Orb Pong\", text: \"Move your staff to return the magic orb and duel a wizard. Hit with the tip for sharp angles. First to 7 wins!\" }\n    },\n",
-  "game040": "    {\n      id: \"game040\",\n      date: \"2027-01-08\",\n      level: 2,\n      icon: \"👾\",\n      ja: { title: \"妖魔インベーダー\", text: \"スタンピード発生！押し寄せる魔物の大群に、大魔導士がただ一人魔法で挑む。魔石を拾えば特大魔法。ステージ10のボス、レインボードラゴンを倒せるか？\" },\n      en: { title: \"Spook Invaders\", text: \"A monster stampede! The archmage faces the horde alone. Grab mana stones for super spells and defeat the Rainbow Dragon on stage 10!\" }\n    },\n"
+  "game040": "    {\n      id: \"game040\",\n      date: \"2027-01-08\",\n      level: 1,\n      icon: \"🧰\",\n      ja: { title: \"ミミックの宝探し\", text: \"16個の宝箱から同じお宝をそろえる神経衰弱。ミミックを開けると+5秒、100秒を過ぎると食べられる！\" },\n      en: { title: \"Mimic Memory\", text: \"Match the treasures in 16 chests. A mimic bite costs +5 seconds — take 100 seconds and you get eaten!\" }\n    },\n"
  },
  "next_after": {
   "game007": {
-   "icon": "🧰",
-   "ja": "ミミックの宝探し",
-   "en": "Mimic Memory"
+   "icon": "🐲",
+   "ja": "魔物スタンベーダー",
+   "en": "Monster Stampvaders"
   },
   "game008": {
    "icon": "🔮",
@@ -233,9 +233,9 @@
    "en": "Orb Pong"
   },
   "game039": {
-   "icon": "👾",
-   "ja": "妖魔インベーダー",
-   "en": "Spook Invaders"
+   "icon": "🧰",
+   "ja": "ミミックの宝探し",
+   "en": "Mimic Memory"
   },
   "game040": {
    "icon": "☄️",
@@ -245,7 +245,7 @@
  },
  "blog": {
   "game007": "  {\n    id: \"game007\", no: 7, date: \"2000-01-01\", icon: \"🧙\",\n    ja: { title: \"魔法暗算バトル\", body: \"完全無料！計算の答えを4択で選んで闇の魔女に魔法を放て！ミスや時間切れで反撃される、ライフ3つの勝負。\" },\n    en: { title: \"Arcane Math\", body: \"100% free! Pick the right answer to blast the dark witch with magic! Mistakes and timeouts let her strike back. 3 lives.\" }\n  },\n",
-  "game008": "  {\n    id: \"game008\", no: 8, date: \"2000-01-01\", icon: \"🧰\",\n    ja: { title: \"ミミックの宝探し\", body: \"完全無料！16個の宝箱から同じお宝をそろえる神経衰弱。ミミックを開けると+5秒、100秒を過ぎると食べられる！\" },\n    en: { title: \"Mimic Memory\", body: \"100% free! Match the treasures in 16 chests. A mimic bite costs +5 seconds — take 100 seconds and you get eaten!\" }\n  },\n",
+  "game008": "  {\n    id: \"game008\", no: 8, date: \"2000-01-01\", icon: \"🐲\",\n    ja: { title: \"魔物スタンベーダー\", body: \"完全無料！スタンピード発生！押し寄せる魔物の大群に、大魔導士がただ一人魔法で挑む。魔石を拾えば特大魔法。ステージ10のボス、レインボードラゴンを倒せるか？\" },\n    en: { title: \"Monster Stampvaders\", body: \"100% free! A monster stampede! The archmage faces the horde alone. Grab mana stones for super spells and defeat the Rainbow Dragon on stage 10!\" }\n  },\n",
   "game009": "  {\n    id: \"game009\", no: 9, date: \"2000-01-01\", icon: \"🔮\",\n    ja: { title: \"運命のハイ＆ロー\", body: \"完全無料！占い師のカードで運命を読め！次のカードが大きいか小さいかを当てる。3回外すと終わり、52枚めくりきればボーナス。\" },\n    en: { title: \"Fate Cards\", body: \"100% free! Read your fate with the fortune teller's cards! Guess higher or lower. Miss 3 times and it's over; clear all 52 for a bonus.\" }\n  },\n",
   "game010": "  {\n    id: \"game010\", no: 10, date: \"2000-01-01\", icon: \"🔥\",\n    ja: { title: \"属性じゃんけん\", body: \"完全無料！炎・森・水の三すくみ！精霊の属性に「勝て」「負けろ」「あいこ」の指示どおり素早く応える30秒勝負。\" },\n    en: { title: \"Element Clash\", body: \"100% free! Fire, Nature, Water! Answer the spirit's element as ordered — WIN, LOSE or DRAW — as fast as you can in 30 seconds.\" }\n  },\n",
   "game011": "  {\n    id: \"game011\", no: 11, date: \"2000-01-01\", icon: \"🔮\",\n    ja: { title: \"神託の数当て\", body: \"完全無料！水晶玉が告げる1〜100の数を当てよう！外すと「大きい」「小さい」の神託が下る。少ない回数ほど高得点。\" },\n    en: { title: \"Oracle's Number\", body: \"100% free! Guess the number (1–100) in the crystal ball! The oracle tells you HIGHER or LOWER. Fewer tries, more points.\" }\n  },\n",
@@ -277,6 +277,6 @@
   "game037": "  {\n    id: \"game037\", no: 37, date: \"2000-01-01\", icon: \"🧱\",\n    ja: { title: \"ルーン崩し\", body: \"完全無料！魔法の杖で光の球を打ち返し、ルーン石のブロックを壊していくブロック崩し。ときどき落ちてくるアイテムで球が増えたり杖が伸びたり、ガードが出たりする。\" },\n    en: { title: \"Rune Breaker\", body: \"100% free! Bounce a glowing orb with your staff and smash rune-stone blocks. Catch falling items for extra orbs, a longer staff or a guard!\" }\n  },\n",
   "game038": "  {\n    id: \"game038\", no: 38, date: \"2000-01-01\", icon: \"🐍\",\n    ja: { title: \"ドラゴンスネーク\", body: \"完全無料！子ドラゴンを導いて宝石を食べさせるヘビゲーム。食べるほど長く速くなる。スワイプ・ボタン・矢印キーで操作。\" },\n    en: { title: \"Dragon Snake\", body: \"100% free! Guide a baby dragon to eat gems. It grows longer and faster with every bite. Swipe, buttons or arrow keys!\" }\n  },\n",
   "game039": "  {\n    id: \"game039\", no: 39, date: \"2000-01-01\", icon: \"🏓\",\n    ja: { title: \"魔法球ピンポン\", body: \"完全無料！下の杖を左右に動かして魔法球を打ち返し、相手の魔導士と勝負。杖の端で打つと鋭い角度がつく。先に7点取れば勝ち。\" },\n    en: { title: \"Orb Pong\", body: \"100% free! Move your staff to return the magic orb and duel a wizard. Hit with the tip for sharp angles. First to 7 wins!\" }\n  },\n",
-  "game040": "  {\n    id: \"game040\", no: 40, date: \"2000-01-01\", icon: \"👾\",\n    ja: { title: \"妖魔インベーダー\", body: \"完全無料！スタンピード発生！押し寄せる魔物の大群に、大魔導士がただ一人魔法で挑む。魔石を拾えば特大魔法。ステージ10のボス、レインボードラゴンを倒せるか？\" },\n    en: { title: \"Spook Invaders\", body: \"100% free! A monster stampede! The archmage faces the horde alone. Grab mana stones for super spells and defeat the Rainbow Dragon on stage 10!\" }\n  },\n"
+  "game040": "  {\n    id: \"game040\", no: 40, date: \"2000-01-01\", icon: \"🧰\",\n    ja: { title: \"ミミックの宝探し\", body: \"完全無料！16個の宝箱から同じお宝をそろえる神経衰弱。ミミックを開けると+5秒、100秒を過ぎると食べられる！\" },\n    en: { title: \"Mimic Memory\", body: \"100% free! Match the treasures in 16 chests. A mimic bite costs +5 seconds — take 100 seconds and you get eaten!\" }\n  },\n"
  }
 }
