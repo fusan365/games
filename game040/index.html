@@ -275,8 +275,8 @@
     else if (k === "wind") supers.push({ k, x: tipX(), y: tipY() - 10, vy: -150, hb: false, a: 0 });
     else {
       const sx = tipX(), sy = tipY(), a = alive().sort((p, q) => Math.hypot(fx(p) - sx, fy(p) - sy) - Math.hypot(fx(q) - sx, fy(q) - sy)).slice(0, 9);
-      const tg = a.length ? a.sort(() => Math.random() - 0.5).slice(0, 7).map((f) => ({ f, x: fx(f) + sprW(f.k) / 2, y: fy(f) + 8 })) : [];
-      if (boss && boss.hp > 0) tg.push({ x: boss.x + BW / 2, y: boss.y + BH / 2, b: true });
+      const tg = boss && boss.hp > 0 ? [{ x: boss.x + BW / 2, y: boss.y + BH / 2, b: true }] : [];
+      a.sort(() => Math.random() - 0.5).slice(0, 5 - tg.length).forEach((f) => tg.push({ f, x: fx(f) + sprW(f.k) / 2, y: fy(f) + 8 }));
       const mx = sx + (Math.random() - 0.5) * 30, my = sy - 70;
       bolts.push({ t: 0.45, paths: [jag(sx, sy, mx, my)].concat(tg.map((g) => jag(mx, my, g.x, g.y))) });
       tg.forEach((g) => { if (g.b) hurtBoss(14, g.x, g.y); else kill(g.f, "#ffe03a"); }); drawStats();
@@ -299,7 +299,7 @@
     } else {
       boss.x += boss.vx * dt; if (boss.x < 4 || boss.x > W - BW - 4) { boss.vx = -boss.vx; boss.x = Math.max(4, Math.min(W - BW - 4, boss.x)); }
       boss.y = 34 + Math.sin(performance.now() / 700) * 8; frame = Math.floor(performance.now() / 200) & 1; if (boss.hit > 0) boss.hit -= dt;
-      boss.fT -= dt; if (boss.fT <= 0) { const mx = boss.x + (boss.vx > 0 ? BW - 14 : 14), my = boss.y + BH - 18; for (const d of [-60, 0, 60]) bombs.push({ x: mx, y: my, vx: d, w: 0, f: 1 }); boss.fT = 1.3 + Math.random() * 0.6; }
+      boss.fT -= dt; if (boss.fT <= 0) { const mx = boss.x + (boss.vx > 0 ? BW - 14 : 14), my = boss.y + BH - 18; for (const d of (boss.hp <= boss.max / 2 ? [-90, -45, 0, 45, 90] : [-60, 0, 60])) bombs.push({ x: mx, y: my, vx: d, w: 0, f: 1 }); boss.fT = 1.3 + Math.random() * 0.6; }
       boss.sT -= dt; if (boss.sT <= 0 && stones.length < 2) { stones.push({ x: 30 + Math.random() * (W - 60), y: boss.y + BH, k: SK[rnd(4)] }); boss.sT = 5 + Math.random() * 2; }
     }
     fireT -= dt; if (fireT <= 0 && shots.length < 2) { shots.push({ x: tipX(), y: tipY() }); fireT = 0.36; }
@@ -335,8 +335,13 @@
         if (!sp.hb && inBoss(sp.x, sp.y, 5)) { sp.hb = true; hurtBoss(14, sp.x, sp.y); } drawStats();
       } else if (sp.k === "wind") {
         sp.a += dt * 14;
-        foes.forEach((f) => { if (f.alive && Math.abs(fx(f) + sprW(f.k) / 2 - sp.x) < 36 && Math.abs(fy(f) + 8 - sp.y) < 22) kill(f, "#8af0a0"); });
-        if (!sp.hb && inBoss(sp.x, sp.y, 30)) { sp.hb = true; hurtBoss(14, sp.x, sp.y); } drawStats();
+        const touch = foes.some((f) => f.alive && Math.abs(fx(f) + sprW(f.k) / 2 - sp.x) < 36 && Math.abs(fy(f) + 8 - sp.y) < 14);
+        if (touch || inBoss(sp.x, sp.y, 30)) {
+          foes.forEach((f) => { if (f.alive && Math.abs(fx(f) + sprW(f.k) / 2 - sp.x) < 36 && Math.abs(fy(f) + 8 - sp.y) < 24) kill(f, "#8af0a0"); });
+          if (inBoss(sp.x, sp.y, 30)) hurtBoss(14, sp.x, sp.y);
+          for (let i = 0; i < 5; i++) booms.push({ x: sp.x - 30 + i * 15, y: sp.y, t: 0.45, c: "#8af0a0" });
+          sp.y = -999; drawStats();
+        }
       }
     }
     supers = supers.filter((sp) => sp.y > -40);
@@ -394,7 +399,7 @@
       ctx.restore();
     }
     bombs.forEach((b) => { if (b.f) { ctx.fillStyle = "#ff8a3a"; ctx.beginPath(); ctx.arc(b.x, b.y, 4, 0, 7); ctx.fill(); ctx.fillStyle = "#ffe08a"; ctx.beginPath(); ctx.arc(b.x, b.y, 2, 0, 7); ctx.fill(); } else { ctx.fillStyle = "#ff6a6a"; const o = Math.sin(b.w) * 2; ctx.fillRect(b.x - 1 + o, b.y, 2, 3); ctx.fillRect(b.x - 1 - o, b.y + 3, 2, 3); ctx.fillRect(b.x - 1 + o, b.y + 6, 2, 3); } });
-    bolts.forEach((bl) => { ctx.save(); ctx.globalAlpha = Math.min(1, bl.t * 3); ctx.shadowColor = "#ffe03a"; ctx.shadowBlur = 12; [["#fff6a0", 3], ["#ffffff", 1.2]].forEach(([c, w]) => { ctx.strokeStyle = c; ctx.lineWidth = w; bl.paths.forEach((p) => { ctx.beginPath(); ctx.moveTo(p[0][0], p[0][1]); p.slice(1).forEach((q) => ctx.lineTo(q[0], q[1])); ctx.stroke(); }); }); ctx.restore(); });
+    bolts.forEach((bl) => { ctx.save(); ctx.globalAlpha = Math.min(1, bl.t * 3); ctx.lineJoin = "round"; [["rgba(255,224,58,0.35)", 7], ["#fff6a0", 3], ["#ffffff", 1.2]].forEach(([c, w]) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); bl.paths.forEach((p) => { ctx.moveTo(p[0][0], p[0][1]); for (let i = 1; i < p.length; i++) ctx.lineTo(p[i][0], p[i][1]); }); ctx.stroke(); }); ctx.restore(); });
     booms.forEach((b) => { if (b.t > 0.6 && !b.big) return; ctx.strokeStyle = b.c; ctx.globalAlpha = Math.max(0, Math.min(1, b.t * 2.5)); ctx.lineWidth = b.big ? 4 : 2; ctx.beginPath(); ctx.arc(b.x, b.y, b.big ? b.big * (1 - b.t / 0.6) + 6 : Math.max(1, 14 - b.t * 20), 0, 7); ctx.stroke(); if (b.big) { ctx.fillStyle = "rgba(255,140,60," + (b.t * 0.6) + ")"; ctx.fill(); } }); ctx.globalAlpha = 1;
     if (banner > 0 && state === "play") { ctx.fillStyle = wave >= LAST ? "#ffd84a" : "#c8a8ff"; ctx.font = "900 " + (wave >= LAST ? 22 : 26) + "px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(t().waveMsg(wave), W / 2, 240); }
     if (won) { ctx.fillStyle = "hsl(" + (performance.now() / 4 % 360) + ",95%,70%)"; ctx.font = "900 30px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(t().win, W / 2, 200); }
