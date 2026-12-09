@@ -139,6 +139,8 @@
   <select class="lang" id="lang" aria-label="Language">
     <option value="ja">Japanese</option>
     <option value="en">English</option>
+    <option value="blog-ja">📝 開発ブログ</option>
+    <option value="blog-en">📝 Dev Blog</option>
   </select>
 </header>
 
@@ -349,5 +351,27 @@
 }
 </script>
 <script data-goatcounter="https://fusan365.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script>
+/* 言語メニューの開発ブログリンク */
+(function () {
+  var BLOG = { ja: "https://fusan365games.wordpress.com/category/ja/", en: "https://fusan365games.wordpress.com/category/en/" };
+  document.addEventListener("change", function (e) {
+    var s = e.target;
+    if (!s || s.id !== "lang") return;
+    var v = s.value;
+    if (v !== "blog-ja" && v !== "blog-en") return;
+    e.stopImmediatePropagation();
+    s.value = document.documentElement.lang === "en" ? "en" : "ja";
+    var a = document.createElement("a");
+    a.href = BLOG[v.slice(5)];
+    a.target = "_blank";
+    a.rel = "noopener";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    s.blur();
+  }, true);
+})();
+</script>
 </body>
 </html>
