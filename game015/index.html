@@ -100,10 +100,9 @@
     <select class="lang" id="lang" aria-label="Language">
       <option value="ja">Japanese</option>
       <option value="en">English</option>
-      <optgroup label="Blog">
-        <option value="blog-ja">📖 操作説明</option>
-        <option value="blog-en">📖 How to</option>
-      </optgroup>
+      <option value="blog-ja">📖 操作説明</option>
+      <option value="blog-en">📖 How to</option>
+      <option value="top">🏠 Top</option>
     </select>
   </header>
   <section class="stats"><div class="stat"><div class="label" data-i18n="stars">星の数</div><div class="value" id="n">0</div></div><div class="stat"><div class="label" data-i18n="life">ライフ</div><div class="value" id="life">0</div></div><div class="stat"><div class="label" data-i18n="score">スコア</div><div class="value" id="score">0</div></div></section>
@@ -314,9 +313,10 @@
     var s = e.target;
     if (!s || s.id !== "lang") return;
     var v = s.value;
-    if (v !== "blog-ja" && v !== "blog-en") return;
+    if (v !== "blog-ja" && v !== "blog-en" && v !== "top") return;
     e.stopImmediatePropagation();
     s.value = document.documentElement.lang === "en" ? "en" : "ja";
+    if (v === "top") { location.href = "https://fusan365.github.io/games/"; return; }
     var a = document.createElement("a");
     a.href = BLOG[v.slice(5)];
     a.target = "_blank";
