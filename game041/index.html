@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>隕石よけ</title>
+<title>魔王戦</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
@@ -12,7 +12,7 @@
     --bg: #0f0d16; --panel: #1c1828; --panel2: #2d2740;
     --text: #f0ecf8; --sub: #a49cb8; --accent: #b98cff; --accent2: #6ee7ff;
     --ok: #7fd6a0; --bad: #ff6f7d; --btn: #2f3570; --btn2: #222656; --btnShadow: #14173a;
-    --bg:#0b0a1a; --panel:#17152c; --panel2:#2a2648; --accent:#ffb347; --accent2:#7fd8ff; --btn:#3a3170; --btn2:#262055; --btnShadow:#120f2c;
+    --bg:#0d0814; --panel:#1b1226; --panel2:#2e1f40; --accent:#ff6a5a; --accent2:#ffd36a; --btn:#3a3170; --btn2:#262055; --btnShadow:#120f2c;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
   html, body { height: 100%; }
@@ -97,7 +97,7 @@
       <option value="top">🏠 Top</option>
     </select>
   </header>
-  <section class="stats"><div class="stat"><div class="label" data-i18n="score">スコア</div><div class="value" id="sc">0</div></div><div class="stat"><div class="label" data-i18n="life">ライフ</div><div class="value" id="lf">♥♥♥</div></div><div class="stat"><div class="label" data-i18n="time">時間</div><div class="value" id="tm">0</div></div></section>
+  <section class="stats"><div class="stat"><div class="label" data-i18n="score">スコア</div><div class="value" id="sc">0</div></div><div class="stat"><div class="label" data-i18n="stage">ステージ</div><div class="value" id="st">1</div></div><div class="stat"><div class="label" data-i18n="life">ライフ</div><div class="value" id="lf">♥♥♥</div></div></section>
 
   <div class="arena" id="arena">
     <div class="stage" id="stg"><canvas id="cv" tabindex="-1"></canvas></div>
@@ -209,136 +209,247 @@
   function grabKeys() { try { window.focus(); const c = document.getElementById("cv"); if (c) c.focus({ preventScroll: true }); } catch (err) {} }
   window.addEventListener("pointerdown", grabKeys, true);
   window.addEventListener("blur", () => { for (const k in held) held[k] = false; btnDir = 0; });
-  const KEY = "meteor";
-  const TITLE = { ja: "隕石<span>よけ</span>", en: "Meteor <span>Dodge</span>" };
-  const W = 300, H = 420, GROUND = H - 34, PR = 11, LIVES = 3;
+  const KEY = "maou";
+  const TITLE = { ja: "魔王<span>戦</span>", en: "Demon Lord <span>Battle</span>" };
+  const W = 300, H = 420, GROUND = H - 30, PY = GROUND - 14, PR = 9, LIVES = 3, STAGE_T = 20, BOSS = 6, BOSS_HP = 120;
+  const SKIND = ["meteor", "fire", "ice", "storm", "thunder"];
+  const TINT = ["#5a2a1a", "#6a1a10", "#123a5a", "#1e4a34", "#4a3a0a", "#3a0a1a"];
+  const STONE = { fire: "#ff4a3a", ice: "#3a9aff", wind: "#3fd06a", thunder: "#ffe03a" }, SK = ["fire", "ice", "wind", "thunder"];
+  const MAGEPX = ["....h........", "...hhh.....o.", "..hhhhh...ooo", ".hhhhhhh...o.", "hhhhhhhhh..s.", "...fff....ss.", "...fef....s..", "..rrrrr..rs..", ".rrgrrrrrrs..", "rrrgrrr...s..", ".rrgrrr...s..", ".rrgrrr...s..", "rrrgrrrr..s..", "rrrrrrrr..s..", ".r.r.r.r....."];
+  const MAGE = { h: "#5a3ab8", f: "#f2c9a0", e: "#201010", r: "#3c2a9a", g: "#e8c050", s: "#9a6a3a", o: "#e8a8ff" };
   const T = {
-    ja: { best: "ハイスコア", score: "スコア", life: "ライフ", time: "時間",
-      hint: "ドラッグ・◀▶ボタン・←→キーで左右に動く。星を拾うとボーナス",
-      startSub: "夜空から隕石が降ってくる！\n左右に動いてよけ続けよう。\n生き残った時間と、拾った星がスコアになる。\nライフは3つ。時間がたつほど隕石が増える。",
-      head: "隕石に当たった！", unit: "点",
-      detail: (s, st) => "生き残った時間 " + s + " 秒<br>拾った星 " + st + " 個",
-      ranks: ["見習い魔法使い", "星読みの弟子", "流星の旅人", "隕石の舞い手", "星降る夜の覇者"] },
-    en: { best: "High score", score: "Score", life: "Life", time: "Time",
-      hint: "Drag, ◀ ▶ buttons or ← → keys to move. Grab stars for bonus points",
-      startSub: "Meteors are falling from the night sky!\nMove left and right to dodge them.\nYour score is time survived plus stars collected.\n3 lives. More meteors fall as time goes on.",
-      head: "Hit by a meteor!", unit: "pts",
-      detail: (s, st) => "Survived " + s + " s<br>Stars " + st,
-      ranks: ["Apprentice Mage", "Stargazer", "Comet Wanderer", "Meteor Dancer", "Lord of the Starfall"] }
+    ja: { best: "ハイスコア", score: "スコア", stage: "ステージ", life: "ライフ",
+      hint: "ドラッグ・◀▶ボタン・←→キーで左右に動く。ステージ1〜5は魔法をよけ、ステージ6で魔王と対決！",
+      startSub: "魔王が攻めてきた！\nステージ1〜5：メテオ・ファイヤーボール・アイスアロー・ストーム・サンダーを20秒よけきれ。\nステージ6：魔王と直接対決。魔法弾は自動で発射。\n魔王が落とす魔石を拾うと、火・氷・風・雷の特大魔法！\nライフは3つ。魔王を倒せば完全勝利。",
+      stName: ["メテオ", "ファイヤーボール", "アイスアロー", "ストーム", "サンダー", "魔王"],
+      stSub: ["隕石をよけろ！", "火の玉をよけろ！", "氷の矢をよけろ！", "竜巻をよけろ！", "稲妻をよけろ！", "魔王を倒せ！"],
+      stageMsg: (n) => n >= BOSS ? "最終ステージ　魔王" : "ステージ" + n,
+      sp: { fire: "ファイア！", ice: "アイスアロー！", wind: "トルネード！", thunder: "サンダー！" },
+      head: "大魔導士は倒れた…", win: "完全勝利！", unit: "点",
+      detail: (s) => "ステージ " + s + " で力尽きた",
+      winDetail: (l) => "魔王を討伐！ 残りライフ " + l,
+      ranks: ["見習い魔導士", "炎をくぐる者", "嵐を越える者", "魔王に挑む者", "伝説の大魔導士"] },
+    en: { best: "High score", score: "Score", stage: "Stage", life: "Life",
+      hint: "Drag, ◀ ▶ buttons or ← → keys to move. Dodge the magic in stages 1–5, then face the Demon Lord in stage 6!",
+      startSub: "The Demon Lord attacks!\nStages 1–5: dodge Meteor, Fireball, Ice Arrow, Storm and Thunder for 20 seconds each.\nStage 6: face the Demon Lord. Your magic bullets fire automatically.\nGrab the mana stones he drops for fire, ice, wind or thunder super spells!\n3 lives. Defeat the Demon Lord for total victory.",
+      stName: ["Meteor", "Fireball", "Ice Arrow", "Storm", "Thunder", "Demon Lord"],
+      stSub: ["Dodge the meteors!", "Dodge the fireballs!", "Dodge the ice arrows!", "Dodge the tornadoes!", "Dodge the lightning!", "Defeat the Demon Lord!"],
+      stageMsg: (n) => n >= BOSS ? "Final stage: Demon Lord" : "Stage " + n,
+      sp: { fire: "Fire!", ice: "Ice Arrow!", wind: "Tornado!", thunder: "Thunder!" },
+      head: "The archmage has fallen…", win: "Total victory!", unit: "pts",
+      detail: (s) => "Fell in stage " + s,
+      winDetail: (l) => "Demon Lord defeated! Lives left " + l,
+      ranks: ["Apprentice Mage", "Flame Walker", "Storm Crosser", "Demon Challenger", "Legendary Archmage"] }
   };
   let best = Number(store.get(KEY + "-best")) || 0;
   const cv = $("cv"); let ctx = fitCanvas(cv, W, H);
-  const SKY = Array.from({ length: 60 }, () => ({ x: Math.random() * W, y: Math.random() * (GROUND - 10), r: Math.random() * 1.3 + 0.3, p: Math.random() * 6 }));
-  let px = W / 2, vx = 0, target = null, btnDir = 0, rocks = [], stars = [], sparks = [];
-  let lives = LIVES, elapsed = 0, starCount = 0, inv = 0, spawnAcc = 0, starAcc = 0, raf = 0, lastT = 0, dead = false;
-  const score = () => Math.floor(elapsed) * 10 + starCount * 50;
+  const SKY = Array.from({ length: 55 }, () => ({ x: Math.random() * W, y: Math.random() * (GROUND - 40), r: Math.random() * 1.3 + 0.3, p: Math.random() * 6 }));
+  let px = W / 2, btnDir = 0, stage = 1, stT = 0, spawnT = 0, banner = 0, lives = LIVES, inv = 0, score = 0, won = false, dead = false, raf = 0, lastT = 0;
+  let foes = [], sparks = [], texts = [], shots = [], stones = [], casts = [], supers = [], bolts = [], boss = null, fireT = 0, survAcc = 0;
   function drawBest() { $("best").textContent = best || "--"; }
-  function drawStats() { $("sc").textContent = score(); $("lf").textContent = "♥".repeat(lives) + "♡".repeat(LIVES - lives); $("tm").textContent = Math.floor(elapsed); }
-  function init() { px = W / 2; vx = 0; target = null; rocks = []; stars = []; sparks = []; lives = LIVES; elapsed = 0; starCount = 0; inv = 0; spawnAcc = 0; starAcc = 0; dead = false; }
-  const level = () => Math.min(1, elapsed / 70);
-  function spawnRock() {
-    const big = Math.random() < 0.18 + level() * 0.15, r = big ? 15 + Math.random() * 6 : 7 + Math.random() * 6;
-    const sp = 110 + level() * 230 + Math.random() * 60;
-    const aimed = Math.random() < 0.12 + level() * 0.38;
-    const x = aimed ? Math.max(r, Math.min(W - r, px + (Math.random() - 0.5) * 60)) : r + Math.random() * (W - 2 * r);
-    rocks.push({ x, y: -r - 10, r, vy: sp, vx: (Math.random() - 0.5) * 40 * level(), rot: Math.random() * 6, vr: (Math.random() - 0.5) * 4 });
+  function drawStats() { $("sc").textContent = score; $("st").textContent = stage; $("lf").textContent = "♥".repeat(Math.max(0, lives)) + "♡".repeat(Math.max(0, LIVES - lives)); }
+  function init() { px = W / 2; stage = 1; lives = LIVES; inv = 0; score = 0; won = false; dead = false; foes = []; sparks = []; texts = []; shots = []; stones = []; casts = []; supers = []; bolts = []; boss = null; startStage(); }
+  function startStage() {
+    stT = 0; spawnT = 1.2; banner = 2; foes = []; shots = []; supers = []; stones = []; casts = [];
+    if (stage >= BOSS) boss = { x: W / 2, y: 70, vx: 50, hp: BOSS_HP, hit: 0, aT: 2.5, sT: 4, n: 0 };
   }
-  function burst(x, y, col, n) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, s = 40 + Math.random() * 120; sparks.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 40, life: 0.5 + Math.random() * 0.4, col }); } }
-  function hit() {
-    lives--; inv = 1.6; burst(px, GROUND - 14, "#ff9a5a", 22); bump($("arena"), "shake"); drawStats();
+  const rand = (a, b) => a + Math.random() * (b - a);
+  function burst(x, y, col, n) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, s = 40 + Math.random() * 120; sparks.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 40, life: 0.4 + Math.random() * 0.4, col }); } }
+  /* 攻撃をひとつ出す（k=種類、bx/by=出どころ、p=強さ0〜1） */
+  function attack(k, bx, by, p) {
+    if (k === "meteor") { const big = Math.random() < 0.2 + p * 0.2, r = big ? rand(14, 19) : rand(7, 12); const aim = Math.random() < 0.15 + p * 0.3;
+      const x = bx != null ? bx + rand(-60, 60) : (aim ? px + rand(-40, 40) : rand(r, W - r)); foes.push({ k, x: Math.max(r, Math.min(W - r, x)), y: by != null ? by : -r, r, vx: rand(-20, 20) * p, vy: rand(130, 190) + p * 90, rot: Math.random() * 6, vr: rand(-3, 3) }); }
+    else if (k === "fire") { const x = bx != null ? bx : rand(10, W - 10), y = by != null ? by : -10, tx = px + rand(-50, 50), ang = Math.atan2(PY - y, tx - x), sp = 180 + p * 90; foes.push({ k, x, y, r: 8, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp }); }
+    else if (k === "ice") { const x = Math.max(10, Math.min(W - 10, (Math.random() < 0.5 + p * 0.3 ? px : rand(10, W - 10)) + rand(-30, 30))); foes.push({ k, x, y: by != null ? by : -30, r: 5, warn: 0.75 - p * 0.2, vy: 560 }); }
+    else if (k === "storm") { const x = bx != null ? bx : rand(40, W - 40); foes.push({ k, x0: x, x, y: by != null ? by : -30, r: 20, vy: 80 + p * 40, amp: rand(30, 70), ph: Math.random() * 6, f: rand(1.2, 2), a: 0 }); }
+    else if (k === "thunder") { const x = Math.max(12, Math.min(W - 12, px + rand(-90, 90))); foes.push({ k, x, warn: 0.85 - p * 0.2, strike: 0.25, top: by != null ? by : 0, path: null }); }
+  }
+  function hitPlayer() {
+    lives--; inv = 1.6; burst(px, PY, "#e8a8ff", 22); bump($("arena"), "shake"); drawStats();
     if (lives <= 0) { dead = true; finish(); }
   }
-  function update(dt) {
-    elapsed += dt;
-    const keyDir = (held.ArrowLeft || held.KeyA ? -1 : 0) + (held.ArrowRight || held.KeyD ? 1 : 0);
-    const dir = keyDir || btnDir;
-    if (dir) { target = null; vx += dir * 1400 * dt; vx = Math.max(-240, Math.min(240, vx)); }
-    else if (target != null) { const d = target - px; vx = Math.max(-320, Math.min(320, d * 12)); }
-    else vx *= Math.pow(0.0008, dt);
-    px = Math.max(PR + 2, Math.min(W - PR - 2, px + vx * dt));
-    spawnAcc += dt * 1000;
-    const every = 620 - level() * 440;
-    while (spawnAcc >= every) { spawnAcc -= every; spawnRock(); }
-    starAcc += dt;
-    if (starAcc > 3.2) { starAcc = 0; stars.push({ x: 20 + Math.random() * (W - 40), y: -12, vy: 95 + level() * 60, a: 0 }); }
-    if (inv > 0) inv -= dt;
-    const py = GROUND - 14;
-    rocks.forEach((m) => { m.y += m.vy * dt; m.x += m.vx * dt; m.rot += m.vr * dt;
-      if (m.x < m.r || m.x > W - m.r) m.vx = -m.vx;
-      if (!m.gone && inv <= 0 && !dead && Math.hypot(m.x - px, m.y - py) < m.r + PR - 2) { m.gone = true; hit(); }
-      if (!m.gone && m.y + m.r >= GROUND) { m.gone = true; burst(m.x, GROUND, "#ffb347", 8); }
-    });
-    rocks = rocks.filter((m) => !m.gone);
-    stars.forEach((s) => { s.y += s.vy * dt; s.a += dt * 3;
-      if (!s.gone && Math.hypot(s.x - px, s.y - py) < 14 + PR) { s.gone = true; starCount++; burst(s.x, s.y, "#ffe27a", 14); }
-      if (s.y > GROUND) s.gone = true; });
-    stars = stars.filter((s) => !s.gone);
+  /* 魔王まわり */
+  const BW = 92, BH = 70;
+  const inBoss = (x, y, m) => boss && boss.hp > 0 && Math.abs(x - boss.x) < BW / 2 - 6 + (m || 0) && y > boss.y - BH / 2 + 4 - (m || 0) && y < boss.y + BH / 2;
+  function hurtBoss(d, x, y) {
+    if (!boss || boss.hp <= 0) return; boss.hp -= d; boss.hit = 0.15; score += d * 10; burst(x, y, "#fff", 4);
+    if (boss.hp <= 0) { won = true; score += 3000 + lives * 1000; for (let i = 0; i < 6; i++) setTimeout(() => burst(boss.x + rand(-40, 40), boss.y + rand(-30, 30), "hsl(" + i * 60 + ",95%,65%)", 18), i * 140); foes = []; drawStats(); setTimeout(() => { if (state === "play") finish(); }, 1600); }
     drawStats();
   }
-  function drawStar(x, y, r, a) {
-    ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.beginPath();
-    for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * 0.45 : r, an = i * Math.PI / 5 - Math.PI / 2; ctx.lineTo(Math.cos(an) * rr, Math.sin(an) * rr); }
-    ctx.closePath(); ctx.fill(); ctx.restore();
+  function jag(x1, y1, x2, y2) { const p = [[x1, y1]], n = 7; for (let i = 1; i < n; i++) { const r = i / n; p.push([x1 + (x2 - x1) * r + rand(-9, 9), y1 + (y2 - y1) * r + rand(-5, 5)]); } p.push([x2, y2]); return p; }
+  const tipX = () => px + 13, tipY = () => GROUND - 30;
+  function cast(k) {
+    texts.push({ x: px, y: PY - 44, t: 1, s: t().sp[k], c: STONE[k] });
+    if (k === "fire") supers.push({ k, x: tipX(), y: tipY(), vy: -260 });
+    else if (k === "ice") supers.push({ k, x: tipX(), y: tipY(), vy: -480, hb: false });
+    else if (k === "wind") supers.push({ k, x: tipX(), y: tipY() - 10, vy: -170, hb: false, a: 0 });
+    else if (boss && boss.hp > 0) { bolts.push({ t: 0.45, p: jag(tipX(), tipY(), boss.x, boss.y) }); hurtBoss(16, boss.x, boss.y); foes = foes.filter((f) => f.k !== "fire" && f.k !== "meteor"); }
+  }
+  function update(dt) {
+    const keyDir = (held.ArrowLeft || held.KeyA ? -1 : 0) + (held.ArrowRight || held.KeyD ? 1 : 0), dir = keyDir || btnDir;
+    if (dir) px += dir * 210 * dt;
+    px = Math.max(14, Math.min(W - 16, px));
+    if (inv > 0) inv -= dt;
+    if (banner > 0) { banner -= dt; }
+    if (won) return;
+    const p = Math.min(1, stT / STAGE_T);
+    if (stage < BOSS) {
+      stT += dt;
+      survAcc += dt; while (survAcc >= 1) { survAcc -= 1; score += 10; }
+      if (banner <= 0) {
+        spawnT -= dt;
+        const every = [0.5, 0.5, 0.55, 1.25, 0.8][stage - 1] * (1 - p * 0.35);
+        if (spawnT <= 0) { spawnT = every; attack(SKIND[stage - 1], null, null, p); if (stage === 3 && p > 0.5 && Math.random() < 0.4) attack("ice", null, null, p); }
+      }
+      if (stT >= STAGE_T + 2) { score += 300; texts.push({ x: W / 2, y: 200, t: 1.4, s: "CLEAR +300", c: "#ffd36a" }); stage++; startStage(); drawStats(); return; }
+    } else if (boss) {
+      boss.x += boss.vx * dt; if (boss.x < BW / 2 + 4 || boss.x > W - BW / 2 - 4) { boss.vx = -boss.vx; boss.x = Math.max(BW / 2 + 4, Math.min(W - BW / 2 - 4, boss.x)); }
+      boss.y = 70 + Math.sin(performance.now() / 700) * 8; if (boss.hit > 0) boss.hit -= dt;
+      if (banner <= 0) {
+        const rage = boss.hp <= BOSS_HP / 2;
+        boss.aT -= dt;
+        if (boss.aT <= 0) {
+          const k = SKIND[boss.n++ % 5], q = rage ? 0.8 : 0.4, by = boss.y + 24;
+          texts.push({ x: boss.x, y: boss.y - 44, t: 0.9, s: t().stName[SKIND.indexOf(k)], c: "#ff9aa0" });
+          if (k === "meteor") for (let i = 0; i < (rage ? 4 : 3); i++) attack("meteor", null, -20 - i * 30, q);
+          else if (k === "fire") for (let i = 0; i < (rage ? 5 : 3); i++) setTimeout(() => { if (boss && boss.hp > 0 && state === "play") attack("fire", boss.x, by, q); }, i * 160);
+          else if (k === "ice") for (let i = 0; i < (rage ? 3 : 2); i++) attack("ice", null, null, q);
+          else if (k === "storm") attack("storm", boss.x, by, q);
+          else for (let i = 0; i < (rage ? 3 : 2); i++) attack("thunder", null, by, q);
+          boss.aT = rage ? 1.2 : 1.7;
+        }
+        boss.sT -= dt; if (boss.sT <= 0 && stones.length < 2) { stones.push({ x: boss.x, y: boss.y + 30, k: SK[rnd(4)] }); boss.sT = 5 + Math.random() * 2; }
+        fireT -= dt; if (fireT <= 0) { shots.push({ x: tipX(), y: tipY() }); fireT = 0.3; }
+      }
+    }
+    /* 攻撃の動き */
+    for (const f of foes) {
+      if (f.k === "meteor") { f.x += f.vx * dt; f.y += f.vy * dt; f.rot += f.vr * dt; if (f.y + f.r >= GROUND) { f.gone = true; burst(f.x, GROUND, "#ffb347", 6); } else if (Math.hypot(f.x - px, f.y - PY) < f.r + PR - 2) { f.gone = true; if (inv <= 0) hitPlayer(); } }
+      else if (f.k === "fire") { f.x += f.vx * dt; f.y += f.vy * dt; if (f.y >= GROUND || f.x < -20 || f.x > W + 20) { f.gone = true; burst(f.x, Math.min(f.y, GROUND), "#ff7a3a", 6); } else if (Math.hypot(f.x - px, f.y - PY) < f.r + PR - 2) { f.gone = true; burst(f.x, f.y, "#ff7a3a", 10); if (inv <= 0) hitPlayer(); } }
+      else if (f.k === "ice") { if (f.warn > 0) f.warn -= dt; else { f.y += f.vy * dt; if (f.y >= GROUND) { f.gone = true; burst(f.x, GROUND, "#9ae0ff", 6); } else if (Math.abs(f.x - px) < PR + 3 && f.y > PY - 16 && f.y - 26 < PY + 12) { f.gone = true; if (inv <= 0) hitPlayer(); } } }
+      else if (f.k === "storm") { f.y += f.vy * dt; f.a += dt * 12; f.x = f.x0 + Math.sin(f.ph + f.y / 60 * f.f) * f.amp; f.x = Math.max(16, Math.min(W - 16, f.x)); if (f.y - 30 > GROUND) f.gone = true; else if (Math.abs(f.x - px) < f.r + PR - 6 && Math.abs(f.y - PY) < 30 && inv <= 0) hitPlayer(); }
+      else if (f.k === "thunder") { if (f.warn > 0) { f.warn -= dt; if (f.warn <= 0) { f.path = jag(f.x + rand(-20, 20), f.top, f.x, GROUND); if (Math.abs(f.x - px) < PR + 7 && inv <= 0) hitPlayer(); } } else { f.strike -= dt; if (f.strike <= 0) f.gone = true; } }
+    }
+    foes = foes.filter((f) => !f.gone);
+    /* 自分の魔法 */
+    shots.forEach((s) => { s.y -= 400 * dt; if (inBoss(s.x, s.y)) { s.y = -99; hurtBoss(1, s.x, s.y + 99); } }); shots = shots.filter((s) => s.y > 0);
+    stones.forEach((st) => st.y += 70 * dt);
+    stones = stones.filter((st) => { if (st.y > PY - 20 && st.y < PY + 16 && Math.abs(st.x - px) < 20) { casts.push({ k: st.k, t: 1 }); texts.push({ x: px, y: PY - 24, t: 0.8, s: "◆", c: STONE[st.k] }); return false; } return st.y < GROUND + 10; });
+    casts.forEach((c) => { c.t -= dt; if (c.t <= 0) cast(c.k); }); casts = casts.filter((c) => c.t > 0);
+    for (const sp of supers) {
+      sp.y += sp.vy * dt;
+      if (sp.k === "fire") { if (inBoss(sp.x, sp.y, 18)) { hurtBoss(16, sp.x, sp.y); burst(sp.x, sp.y, "#ff7a3a", 26); sp.y = -999; } foes.forEach((f) => { if ((f.k === "fire" || f.k === "meteor") && Math.hypot(f.x - sp.x, f.y - sp.y) < 40) { f.gone = true; burst(f.x, f.y, "#ffb347", 5); } }); }
+      else if (sp.k === "ice") { if (!sp.hb && inBoss(sp.x, sp.y, 5)) { sp.hb = true; hurtBoss(14, sp.x, sp.y); burst(sp.x, sp.y, "#9ae0ff", 14); } }
+      else if (sp.k === "wind") { sp.a += dt * 14; foes.forEach((f) => { if (f.k !== "thunder" && f.k !== "ice" && Math.abs(f.x - sp.x) < 34 && Math.abs(f.y - sp.y) < 30) { f.gone = true; burst(f.x, f.y, "#8af0a0", 5); } }); if (inBoss(sp.x, sp.y, 24)) { hurtBoss(14, sp.x, sp.y); burst(sp.x, sp.y, "#8af0a0", 18); sp.y = -999; } }
+    }
+    foes = foes.filter((f) => !f.gone);
+    supers = supers.filter((sp) => sp.y > -40);
+  }
+  /* 描画 */
+  function drawStar(x, y, r) { ctx.beginPath(); for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * 0.45 : r, an = i * Math.PI / 5 - Math.PI / 2; ctx.lineTo(x + Math.cos(an) * rr, y + Math.sin(an) * rr); } ctx.closePath(); ctx.fill(); }
+  function drawMage(now) {
+    const s = 2, x0 = px - 10, y0 = GROUND - 30;
+    for (let r = 0; r < MAGEPX.length; r++) for (let c = 0; c < MAGEPX[r].length; c++) { const ch = MAGEPX[r][c]; if (ch === ".") continue; ctx.fillStyle = MAGE[ch]; ctx.fillRect(x0 + c * s, y0 + r * s, s, s); }
+    ctx.save(); ctx.shadowColor = casts.length ? STONE[casts[0].k] : "#e8a8ff"; ctx.shadowBlur = 10 + Math.sin(now / 150) * 4; ctx.fillStyle = casts.length ? STONE[casts[0].k] : "#e8a8ff";
+    ctx.beginPath(); ctx.arc(tipX(), tipY() + 2, casts.length ? 4 + (1 - casts[0].t) * 6 : 2.5, 0, 7); ctx.fill(); ctx.restore();
+  }
+  function drawBoss(now) {
+    const b = boss, x = b.x, y = b.y, hit = b.hit > 0;
+    ctx.save();
+    ctx.shadowColor = hit ? "#fff" : "#c02040"; ctx.shadowBlur = hit ? 26 : 16;
+    ctx.fillStyle = hit ? "#ffffff" : "#2a0a22";
+    ctx.beginPath(); ctx.moveTo(x - 46, y + 34); ctx.quadraticCurveTo(x - 40, y - 6, x - 14, y - 12); ctx.lineTo(x + 14, y - 12); ctx.quadraticCurveTo(x + 40, y - 6, x + 46, y + 34);
+    for (let i = 0; i <= 6; i++) ctx.lineTo(x + 46 - i * 92 / 6, y + 34 + (i % 2 ? 0 : 8) + Math.sin(now / 200 + i) * 2); ctx.closePath(); ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = hit ? "#fff" : "#5a1a40"; ctx.beginPath(); ctx.moveTo(x - 20, y - 8); ctx.lineTo(x + 20, y - 8); ctx.lineTo(x + 14, y + 30); ctx.lineTo(x - 14, y + 30); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = hit ? "#fff" : "#d8b04a"; ctx.fillRect(x - 15, y + 8, 30, 3);
+    ctx.fillStyle = hit ? "#fff" : "#4a2a5a"; ctx.beginPath(); ctx.arc(x, y - 20, 13, 0, 7); ctx.fill();
+    ctx.fillStyle = hit ? "#fff" : "#e8dcc8";
+    [-1, 1].forEach((d) => { ctx.beginPath(); ctx.moveTo(x + d * 8, y - 28); ctx.quadraticCurveTo(x + d * 26, y - 36, x + d * 24, y - 52); ctx.quadraticCurveTo(x + d * 18, y - 38, x + d * 4, y - 31); ctx.closePath(); ctx.fill(); });
+    ctx.fillStyle = "#ff2a3a"; ctx.shadowColor = "#ff2a3a"; ctx.shadowBlur = 8; [-5, 5].forEach((d) => { ctx.beginPath(); ctx.ellipse(x + d, y - 21, 3, 2, d * 0.06, 0, 7); ctx.fill(); });
+    ctx.shadowBlur = 12; ctx.fillStyle = "hsl(" + (now / 4 % 360) + ",90%,62%)"; ctx.beginPath(); ctx.arc(x + 32, y + 6, 6, 0, 7); ctx.fill();
+    ctx.strokeStyle = "#8a6a3a"; ctx.lineWidth = 3; ctx.shadowBlur = 0; ctx.beginPath(); ctx.moveTo(x + 32, y + 12); ctx.lineTo(x + 36, y + 40); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = "rgba(0,0,0,0.6)"; ctx.fillRect(40, 10, W - 80, 8);
+    const g = ctx.createLinearGradient(40, 0, W - 40, 0); g.addColorStop(0, "#ff3a5a"); g.addColorStop(1, "#a03aff"); ctx.fillStyle = g; ctx.fillRect(41, 11, (W - 82) * Math.max(0, b.hp) / BOSS_HP, 6);
+  }
+  function drawFoe(f, now) {
+    if (f.k === "meteor") {
+      const tl = ctx.createLinearGradient(f.x, f.y, f.x - f.vx * 0.12, f.y - f.vy * 0.22); tl.addColorStop(0, "rgba(255,170,80,0.85)"); tl.addColorStop(1, "rgba(255,90,40,0)");
+      ctx.fillStyle = tl; ctx.beginPath(); ctx.moveTo(f.x - f.r * 0.9, f.y); ctx.lineTo(f.x - f.vx * 0.12, f.y - f.vy * 0.22); ctx.lineTo(f.x + f.r * 0.9, f.y); ctx.closePath(); ctx.fill();
+      ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.rot); const rg = ctx.createRadialGradient(-f.r * 0.3, -f.r * 0.3, 1, 0, 0, f.r); rg.addColorStop(0, "#c88a5a"); rg.addColorStop(0.6, "#7a4a32"); rg.addColorStop(1, "#3a2218");
+      ctx.fillStyle = rg; ctx.beginPath(); for (let i = 0; i < 8; i++) { const an = i / 8 * 6.283, k = f.r * (0.82 + ((i * 37) % 7) / 30); ctx.lineTo(Math.cos(an) * k, Math.sin(an) * k); } ctx.closePath(); ctx.fill(); ctx.restore();
+    } else if (f.k === "fire") {
+      const sp = Math.hypot(f.vx, f.vy), ux = f.vx / sp, uy = f.vy / sp;
+      ctx.save(); ctx.shadowColor = "#ff5a1a"; ctx.shadowBlur = 14;
+      const tl = ctx.createLinearGradient(f.x, f.y, f.x - ux * 30, f.y - uy * 30); tl.addColorStop(0, "rgba(255,120,40,0.9)"); tl.addColorStop(1, "rgba(255,60,20,0)");
+      ctx.fillStyle = tl; ctx.beginPath(); ctx.moveTo(f.x - uy * 7, f.y + ux * 7); ctx.lineTo(f.x - ux * 30, f.y - uy * 30); ctx.lineTo(f.x + uy * 7, f.y - ux * 7); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#ff9a3a"; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill(); ctx.fillStyle = "#fff2b0"; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * 0.45, 0, 7); ctx.fill(); ctx.restore();
+    } else if (f.k === "ice") {
+      if (f.warn > 0) { ctx.strokeStyle = "rgba(140,220,255," + (0.25 + 0.35 * Math.abs(Math.sin(now / 70))) + ")"; ctx.setLineDash([6, 6]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(f.x, 0); ctx.lineTo(f.x, GROUND); ctx.stroke(); ctx.setLineDash([]); }
+      else { ctx.save(); ctx.shadowColor = "#6ad0ff"; ctx.shadowBlur = 12; ctx.fillStyle = "#d8f6ff"; ctx.beginPath(); ctx.moveTo(f.x, f.y + 6); ctx.lineTo(f.x + 4, f.y - 8); ctx.lineTo(f.x + 1.5, f.y - 30); ctx.lineTo(f.x - 1.5, f.y - 30); ctx.lineTo(f.x - 4, f.y - 8); ctx.closePath(); ctx.fill(); ctx.restore(); }
+    } else if (f.k === "storm") {
+      ctx.save(); ctx.strokeStyle = "rgba(170,255,200,0.85)"; ctx.lineWidth = 2.5; ctx.shadowColor = "#3fd06a"; ctx.shadowBlur = 10;
+      for (let i = 0; i < 7; i++) { const ry = f.y - 30 + i * 9, rw = 22 - i * 2.6; ctx.beginPath(); ctx.ellipse(f.x + Math.sin(f.a + i) * 3, ry, rw, 3.5, 0, f.a + i, f.a + i + 5); ctx.stroke(); } ctx.restore();
+    } else if (f.k === "thunder") {
+      if (f.warn > 0) { const a = 0.3 + 0.6 * Math.abs(Math.sin(now / 60)); ctx.fillStyle = "rgba(255,230,80," + a * 0.25 + ")"; ctx.fillRect(f.x - 9, 0, 18, GROUND); ctx.strokeStyle = "rgba(255,230,80," + a + ")"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(f.x, GROUND - 2, 14, 4, 0, 0, 7); ctx.stroke(); }
+      else if (f.path) { ctx.save(); ctx.shadowColor = "#ffe03a"; ctx.shadowBlur = 18; ctx.strokeStyle = "#fffbe0"; ctx.lineWidth = 3; ctx.beginPath(); f.path.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.stroke(); ctx.restore(); }
+    }
   }
   function draw(now) {
-    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#0a0824"); g.addColorStop(0.7, "#241a4a"); g.addColorStop(1, "#3a2450");
+    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#07051a"); g.addColorStop(0.65, "#1e1440"); g.addColorStop(1, TINT[stage - 1]);
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    SKY.forEach((s) => { ctx.globalAlpha = 0.4 + 0.6 * Math.abs(Math.sin(now / 900 + s.p)); ctx.fillStyle = "#fff"; ctx.fillRect(s.x, s.y, s.r, s.r); });
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = "#16122a"; ctx.beginPath(); ctx.moveTo(0, GROUND);
-    for (let x = 0; x <= W; x += 30) ctx.lineTo(x, GROUND - 8 - Math.sin(x * 0.05) * 6);
-    ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = "#2b2244"; ctx.fillRect(0, GROUND, W, H - GROUND);
-    stars.forEach((s) => { ctx.shadowColor = "#ffe27a"; ctx.shadowBlur = 12; ctx.fillStyle = "#ffe27a"; drawStar(s.x, s.y, 10, s.a); ctx.shadowBlur = 0; });
-    rocks.forEach((m) => {
-      const tl = ctx.createLinearGradient(m.x, m.y, m.x - m.vx * 0.12, m.y - m.vy * 0.22);
-      tl.addColorStop(0, "rgba(255,170,80,0.85)"); tl.addColorStop(1, "rgba(255,90,40,0)");
-      ctx.fillStyle = tl; ctx.beginPath(); ctx.moveTo(m.x - m.r * 0.9, m.y); ctx.lineTo(m.x - m.vx * 0.12, m.y - m.vy * 0.22); ctx.lineTo(m.x + m.r * 0.9, m.y); ctx.closePath(); ctx.fill();
-      ctx.save(); ctx.translate(m.x, m.y); ctx.rotate(m.rot);
-      const rg = ctx.createRadialGradient(-m.r * 0.3, -m.r * 0.3, 1, 0, 0, m.r);
-      rg.addColorStop(0, "#c88a5a"); rg.addColorStop(0.6, "#7a4a32"); rg.addColorStop(1, "#3a2218");
-      ctx.fillStyle = rg; ctx.beginPath();
-      for (let i = 0; i < 8; i++) { const an = i / 8 * 6.283, k = m.r * (0.82 + ((i * 37) % 7) / 30); ctx.lineTo(Math.cos(an) * k, Math.sin(an) * k); }
-      ctx.closePath(); ctx.fill();
-      ctx.fillStyle = "rgba(40,20,10,0.5)"; ctx.beginPath(); ctx.arc(m.r * 0.25, m.r * 0.1, m.r * 0.22, 0, 7); ctx.fill();
+    SKY.forEach((s) => { ctx.globalAlpha = 0.35 + 0.6 * Math.abs(Math.sin(now / 900 + s.p)); ctx.fillStyle = "#fff"; ctx.fillRect(s.x, s.y, s.r, s.r); }); ctx.globalAlpha = 1;
+    ctx.fillStyle = "#140e24"; ctx.beginPath(); ctx.moveTo(0, GROUND); for (let x = 0; x <= W; x += 30) ctx.lineTo(x, GROUND - 8 - Math.sin(x * 0.05) * 6); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#261a3a"; ctx.fillRect(0, GROUND, W, H - GROUND);
+    if (boss && boss.hp > 0) drawBoss(now);
+    foes.forEach((f) => drawFoe(f, now));
+    stones.forEach((st) => { ctx.save(); ctx.shadowColor = STONE[st.k]; ctx.shadowBlur = 10; ctx.fillStyle = STONE[st.k]; ctx.beginPath(); ctx.moveTo(st.x, st.y - 8); ctx.lineTo(st.x + 7, st.y); ctx.lineTo(st.x, st.y + 8); ctx.lineTo(st.x - 7, st.y); ctx.closePath(); ctx.fill(); ctx.fillStyle = "rgba(255,255,255,0.7)"; ctx.fillRect(st.x - 2, st.y - 3, 2, 3); ctx.restore(); });
+    ctx.fillStyle = "#e8b8ff"; ctx.shadowColor = "#c080ff"; ctx.shadowBlur = 6; shots.forEach((s) => { ctx.beginPath(); ctx.arc(s.x, s.y, 2.6, 0, 7); ctx.fill(); }); ctx.shadowBlur = 0;
+    for (const sp of supers) {
+      ctx.save();
+      if (sp.k === "fire") { ctx.shadowColor = "#ff5a1a"; ctx.shadowBlur = 16; ctx.fillStyle = "#ffb03a"; ctx.beginPath(); ctx.arc(sp.x, sp.y, 9, 0, 7); ctx.fill(); ctx.fillStyle = "#fff6c0"; ctx.beginPath(); ctx.arc(sp.x, sp.y, 4, 0, 7); ctx.fill(); }
+      else if (sp.k === "ice") { ctx.shadowColor = "#6ad0ff"; ctx.shadowBlur = 14; ctx.fillStyle = "#c8f2ff"; ctx.beginPath(); ctx.moveTo(sp.x, sp.y - 16); ctx.lineTo(sp.x + 5, sp.y + 2); ctx.lineTo(sp.x + 2, sp.y + 26); ctx.lineTo(sp.x - 2, sp.y + 26); ctx.lineTo(sp.x - 5, sp.y + 2); ctx.closePath(); ctx.fill(); }
+      else { ctx.strokeStyle = "rgba(160,255,190,0.9)"; ctx.lineWidth = 2.5; ctx.shadowColor = "#3fd06a"; ctx.shadowBlur = 10; for (let i = 0; i < 6; i++) { const ry = sp.y - 22 + i * 9, rw = 10 + i * 5; ctx.beginPath(); ctx.ellipse(sp.x + Math.sin(sp.a + i) * 4, ry, rw, 3.5, 0, sp.a + i, sp.a + i + 5); ctx.stroke(); } }
       ctx.restore();
-    });
-    const py = GROUND - 14;
-    if (!(inv > 0 && Math.floor(inv * 10) % 2)) {
-      ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.beginPath(); ctx.ellipse(px, GROUND + 2, 12, 3, 0, 0, 7); ctx.fill();
-      ctx.fillStyle = "#5a3fb0"; ctx.beginPath(); ctx.moveTo(px - 11, GROUND); ctx.lineTo(px + 11, GROUND); ctx.lineTo(px + 6, py - 2); ctx.lineTo(px - 6, py - 2); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = "#f2d3b0"; ctx.beginPath(); ctx.arc(px, py - 5, 6, 0, 7); ctx.fill();
-      ctx.fillStyle = "#3a2a86"; ctx.beginPath(); ctx.moveTo(px - 11, py - 7); ctx.lineTo(px + 11, py - 7); ctx.lineTo(px + 3 + Math.sin(now / 200) * 2, py - 28); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = "#ffe27a"; drawStar(px - 1, py - 15, 3, 0);
-      ctx.strokeStyle = "#8a5a2a"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(px + 10, GROUND - 2); ctx.lineTo(px + 13, py - 16); ctx.stroke();
-      ctx.fillStyle = "#7fd8ff"; ctx.shadowColor = "#7fd8ff"; ctx.shadowBlur = 8; ctx.beginPath(); ctx.arc(px + 13, py - 18, 3, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
     }
-    sparks.forEach((p) => { ctx.globalAlpha = Math.max(0, p.life * 1.5); ctx.fillStyle = p.col; ctx.fillRect(p.x - 1.5, p.y - 1.5, 3, 3); });
-    ctx.globalAlpha = 1;
+    bolts.forEach((b) => { ctx.save(); ctx.globalAlpha = Math.min(1, b.t * 3); ctx.shadowColor = "#ffe03a"; ctx.shadowBlur = 18; ctx.strokeStyle = "#fffbe0"; ctx.lineWidth = 3; ctx.beginPath(); b.p.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.stroke(); ctx.restore(); });
+    if (!dead && !(inv > 0 && Math.floor(inv * 10) % 2)) drawMage(now);
+    sparks.forEach((q) => { ctx.globalAlpha = Math.max(0, q.life * 1.6); ctx.fillStyle = q.col; ctx.fillRect(q.x - 1.5, q.y - 1.5, 3, 3); }); ctx.globalAlpha = 1;
+    texts.forEach((x) => { ctx.globalAlpha = Math.min(1, x.t * 1.5); ctx.fillStyle = x.c; ctx.font = "900 15px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(x.s, x.x, x.y + (1.2 - x.t) * -16); }); ctx.globalAlpha = 1;
+    if (state === "play" && stage < BOSS && banner <= 0) { const p = Math.min(1, stT / STAGE_T); ctx.fillStyle = "rgba(0,0,0,0.5)"; ctx.fillRect(40, 10, W - 80, 6); ctx.fillStyle = "#ffd36a"; ctx.fillRect(41, 11, (W - 82) * p, 4); }
+    if (banner > 0 && state === "play") {
+      ctx.globalAlpha = Math.min(1, banner * 2); ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillStyle = stage >= BOSS ? "#ff6a5a" : "#ffd36a"; ctx.font = "900 24px sans-serif"; ctx.fillText(t().stageMsg(stage), W / 2, 180);
+      ctx.fillStyle = "#fff"; ctx.font = "900 20px sans-serif"; ctx.fillText(t().stName[stage - 1], W / 2, 212);
+      ctx.fillStyle = "#d8ccf0"; ctx.font = "700 14px sans-serif"; ctx.fillText(t().stSub[stage - 1], W / 2, 240); ctx.globalAlpha = 1;
+    }
+    if (won) { ctx.fillStyle = "hsl(" + (now / 4 % 360) + ",95%,70%)"; ctx.font = "900 30px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(t().win, W / 2, 200); }
   }
   function loop(now) {
     raf = requestAnimationFrame(loop);
-    const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+    const dt = Math.min(0.04, (now - lastT) / 1000); lastT = now;
     if (state === "play" && !dead) update(dt);
-    sparks.forEach((p) => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt; p.life -= dt; });
-    sparks = sparks.filter((p) => p.life > 0);
+    sparks.forEach((q) => { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 300 * dt; q.life -= dt; }); sparks = sparks.filter((q) => q.life > 0);
+    texts.forEach((x) => x.t -= dt); texts = texts.filter((x) => x.t > 0);
+    bolts.forEach((b) => b.t -= dt); bolts = bolts.filter((b) => b.t > 0);
     draw(now);
   }
-  let dragging = false;
-  $("stg").addEventListener("pointerdown", (e) => { e.preventDefault(); if (state === "ready") { startGame(); return; } dragging = true; target = toLogical(cv, e, W, H).x; });
-  $("stg").addEventListener("pointermove", (e) => { if (dragging) target = Math.max(0, Math.min(W, toLogical(cv, e, W, H).x)); });
-  const endDrag = () => { dragging = false; target = null; };
+  let dragging = false, dx0 = 0, px0 = 0;
+  $("stg").addEventListener("pointerdown", (e) => { e.preventDefault(); if (state === "ready") { startGame(); return; } dragging = true; dx0 = toLogical(cv, e, W, H).x; px0 = px; });
+  $("stg").addEventListener("pointermove", (e) => { if (!dragging || state !== "play") return; px = Math.max(14, Math.min(W - 16, px0 + (toLogical(cv, e, W, H).x - dx0) * 1.3)); });
+  const endDrag = () => { dragging = false; };
   $("stg").addEventListener("pointerup", endDrag); $("stg").addEventListener("pointercancel", endDrag);
   document.querySelectorAll(".pads .mv").forEach((b) => {
     b.addEventListener("pointerdown", (e) => { e.preventDefault(); if (state === "ready") { startGame(); return; } btnDir = Number(b.dataset.m); });
     ["pointerup", "pointercancel", "pointerleave"].forEach((ev) => b.addEventListener(ev, () => { if (btnDir === Number(b.dataset.m)) btnDir = 0; }));
   });
   function gameKey(e) { if (["ArrowLeft", "ArrowRight", "KeyA", "KeyD"].includes(e.code)) e.preventDefault(); }
-  function rankOf(s) { const st = [200, 500, 900, 1500]; let i = 0; while (i < st.length && s >= st[i]) i++; return t().ranks[i]; }
-  function resultInfo() { return { head: t().head, score: score(), unit: t().unit, rank: rankOf(score()), detail: t().detail(Math.floor(elapsed), starCount), bad: true }; }
-  function finish() { const s = score(), nb = s > best; if (nb) { best = s; store.set(KEY + "-best", String(best)); } openResult(nb, 900); }
-  function startGame() { countdown(() => { init(); state = "play"; drawStats(); }); }
-  function gameReset() { init(); drawStats(); cancelAnimationFrame(raf); lastT = performance.now(); raf = requestAnimationFrame(loop); }
+  function rankOf() { if (won) return t().ranks[4]; return t().ranks[stage <= 2 ? 0 : stage <= 4 ? 1 : stage === 5 ? 2 : 3]; }
+  function resultInfo() { return won ? { head: t().win, score, unit: t().unit, rank: rankOf(), detail: t().winDetail(lives) } : { head: t().head, score, unit: t().unit, rank: rankOf(), detail: t().detail(stage), bad: true }; }
+  function finish() { const nb = score > best; if (nb) { best = score; store.set(KEY + "-best", String(best)); } openResult(nb, 900); }
+  function startGame() { countdown(() => { init(); state = "play"; fireT = 0.5; survAcc = 0; drawStats(); }); }
+  function gameReset() { init(); banner = 0; drawStats(); cancelAnimationFrame(raf); lastT = performance.now(); raf = requestAnimationFrame(loop); }
   function gameLang() {}
   new ResizeObserver(() => { ctx = fitCanvas(cv, W, H); }).observe(cv.parentElement);
 

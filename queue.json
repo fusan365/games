@@ -71,7 +71,7 @@
   "game038": "    {\n      id: \"game038\",\n      date: \"2027-01-06\",\n      level: 2,\n      icon: \"🐍\",\n      ja: { title: \"ドラゴンスネーク\", text: \"子ドラゴンを導いて宝石を食べさせるヘビゲーム。食べるほど長く速くなる。スワイプ・ボタン・矢印キーで操作。\" },\n      en: { title: \"Dragon Snake\", text: \"Guide a baby dragon to eat gems. It grows longer and faster with every bite. Swipe, buttons or arrow keys!\" }\n    },\n",
   "game039": "    {\n      id: \"game039\",\n      date: \"2027-01-07\",\n      level: 2,\n      icon: \"🏓\",\n      ja: { title: \"魔法球ピンポン\", text: \"下の杖を左右に動かして魔法球を打ち返し、相手の魔導士と勝負。杖の端で打つと鋭い角度がつく。先に7点取れば勝ち。\" },\n      en: { title: \"Orb Pong\", text: \"Move your staff to return the magic orb and duel a wizard. Hit with the tip for sharp angles. First to 7 wins!\" }\n    },\n",
   "game040": "    {\n      id: \"game040\",\n      date: \"2027-01-08\",\n      level: 1,\n      icon: \"🧰\",\n      ja: { title: \"ミミックの宝探し\", text: \"16個の宝箱から同じお宝をそろえる神経衰弱。ミミックを開けると+5秒、100秒を過ぎると食べられる！\" },\n      en: { title: \"Mimic Memory\", text: \"Match the treasures in 16 chests. A mimic bite costs +5 seconds — take 100 seconds and you get eaten!\" }\n    },\n",
-  "game041": "    {\n      id: \"game041\",\n      date: \"2027-01-09\",\n      level: 2,\n      icon: \"☄️\",\n      ja: { title: \"隕石よけ\", text: \"夜空から降る隕石を左右に動いてよけ続けろ！星を拾うとボーナス。時間がたつほど隕石が増える。\" },\n      en: { title: \"Meteor Dodge\", text: \"Dodge the meteors falling from the night sky! Grab stars for bonus points. More meteors fall as time goes on.\" }\n    },\n"
+  "game041": "    {\n      id: \"game041\",\n      date: \"2027-01-09\",\n      level: 2,\n      icon: \"👿\",\n      ja: { title: \"魔王戦\", text: \"魔王が攻めてきた！メテオ・ファイヤーボール・アイスアロー・ストーム・サンダーの5ステージをよけきり、最終ステージで魔王と対決。魔石を拾って火・氷・風・雷の特大魔法を放て！\" },\n      en: { title: \"Demon Lord Battle\", text: \"The Demon Lord attacks! Survive 5 stages of Meteor, Fireball, Ice Arrow, Storm and Thunder, then face the Demon Lord. Grab mana stones to unleash fire, ice, wind and thunder spells!\" }\n    },\n"
  },
  "next_after": {
   "game007": {
@@ -240,9 +240,9 @@
    "en": "Mimic Memory"
   },
   "game040": {
-   "icon": "☄️",
-   "ja": "隕石よけ",
-   "en": "Meteor Dodge"
+   "icon": "👿",
+   "ja": "魔王戦",
+   "en": "Demon Lord Battle"
   },
   "game041": {
    "icon": "🍎",
@@ -285,6 +285,6 @@
   "game038": "  {\n    id: \"game038\", no: 38, date: \"2000-01-01\", icon: \"🐍\",\n    ja: { title: \"ドラゴンスネーク\", body: \"完全無料！子ドラゴンを導いて宝石を食べさせるヘビゲーム。食べるほど長く速くなる。スワイプ・ボタン・矢印キーで操作。\" },\n    en: { title: \"Dragon Snake\", body: \"100% free! Guide a baby dragon to eat gems. It grows longer and faster with every bite. Swipe, buttons or arrow keys!\" }\n  },\n",
   "game039": "  {\n    id: \"game039\", no: 39, date: \"2000-01-01\", icon: \"🏓\",\n    ja: { title: \"魔法球ピンポン\", body: \"完全無料！下の杖を左右に動かして魔法球を打ち返し、相手の魔導士と勝負。杖の端で打つと鋭い角度がつく。先に7点取れば勝ち。\" },\n    en: { title: \"Orb Pong\", body: \"100% free! Move your staff to return the magic orb and duel a wizard. Hit with the tip for sharp angles. First to 7 wins!\" }\n  },\n",
   "game040": "  {\n    id: \"game040\", no: 40, date: \"2000-01-01\", icon: \"🧰\",\n    ja: { title: \"ミミックの宝探し\", body: \"完全無料！16個の宝箱から同じお宝をそろえる神経衰弱。ミミックを開けると+5秒、100秒を過ぎると食べられる！\" },\n    en: { title: \"Mimic Memory\", body: \"100% free! Match the treasures in 16 chests. A mimic bite costs +5 seconds — take 100 seconds and you get eaten!\" }\n  },\n",
-  "game041": "  {\n    id: \"game041\", no: 41, date: \"2000-01-01\", icon: \"☄️\",\n    ja: { title: \"隕石よけ\", body: \"完全無料！夜空から降る隕石を左右に動いてよけ続けろ！星を拾うとボーナス。時間がたつほど隕石が増える。\" },\n    en: { title: \"Meteor Dodge\", body: \"100% free! Dodge the meteors falling from the night sky! Grab stars for bonus points. More meteors fall as time goes on.\" }\n  },\n"
+  "game041": "  {\n    id: \"game041\", no: 41, date: \"2000-01-01\", icon: \"👿\",\n    ja: { title: \"魔王戦\", body: \"完全無料！魔王が攻めてきた！メテオ・ファイヤーボール・アイスアロー・ストーム・サンダーの5ステージをよけきり、最終ステージで魔王と対決。魔石を拾って火・氷・風・雷の特大魔法を放て！\" },\n    en: { title: \"Demon Lord Battle\", body: \"100% free! The Demon Lord attacks! Survive 5 stages of Meteor, Fireball, Ice Arrow, Storm and Thunder, then face the Demon Lord. Grab mana stones to unleash fire, ice, wind and thunder spells!\" }\n  },\n"
  }
 }
