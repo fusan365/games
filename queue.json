@@ -33,7 +33,8 @@
   "game037",
   "game038",
   "game039",
-  "game040"
+  "game040",
+  "game041"
  ],
  "entries": {
   "game007": "    {\n      id: \"game007\",\n      date: \"2026-12-06\",\n      level: 2,\n      icon: \"🧙\",\n      ja: { title: \"魔法暗算バトル\", text: \"計算の答えを4択で選んで闇の魔女に魔法を放て！ミスや時間切れで反撃される、ライフ3つの勝負。\" },\n      en: { title: \"Arcane Math\", text: \"Pick the right answer to blast the dark witch with magic! Mistakes and timeouts let her strike back. 3 lives.\" }\n    },\n",
@@ -69,7 +70,8 @@
   "game037": "    {\n      id: \"game037\",\n      date: \"2027-01-05\",\n      level: 2,\n      icon: \"🧱\",\n      ja: { title: \"ルーン崩し\", text: \"魔法の杖で光の球を打ち返し、ルーン石のブロックを壊していくブロック崩し。ときどき落ちてくるアイテムで球が増えたり杖が伸びたり、ガードが出たりする。\" },\n      en: { title: \"Rune Breaker\", text: \"Bounce a glowing orb with your staff and smash rune-stone blocks. Catch falling items for extra orbs, a longer staff or a guard!\" }\n    },\n",
   "game038": "    {\n      id: \"game038\",\n      date: \"2027-01-06\",\n      level: 2,\n      icon: \"🐍\",\n      ja: { title: \"ドラゴンスネーク\", text: \"子ドラゴンを導いて宝石を食べさせるヘビゲーム。食べるほど長く速くなる。スワイプ・ボタン・矢印キーで操作。\" },\n      en: { title: \"Dragon Snake\", text: \"Guide a baby dragon to eat gems. It grows longer and faster with every bite. Swipe, buttons or arrow keys!\" }\n    },\n",
   "game039": "    {\n      id: \"game039\",\n      date: \"2027-01-07\",\n      level: 2,\n      icon: \"🏓\",\n      ja: { title: \"魔法球ピンポン\", text: \"下の杖を左右に動かして魔法球を打ち返し、相手の魔導士と勝負。杖の端で打つと鋭い角度がつく。先に7点取れば勝ち。\" },\n      en: { title: \"Orb Pong\", text: \"Move your staff to return the magic orb and duel a wizard. Hit with the tip for sharp angles. First to 7 wins!\" }\n    },\n",
-  "game040": "    {\n      id: \"game040\",\n      date: \"2027-01-08\",\n      level: 1,\n      icon: \"🧰\",\n      ja: { title: \"ミミックの宝探し\", text: \"16個の宝箱から同じお宝をそろえる神経衰弱。ミミックを開けると+5秒、100秒を過ぎると食べられる！\" },\n      en: { title: \"Mimic Memory\", text: \"Match the treasures in 16 chests. A mimic bite costs +5 seconds — take 100 seconds and you get eaten!\" }\n    },\n"
+  "game040": "    {\n      id: \"game040\",\n      date: \"2027-01-08\",\n      level: 1,\n      icon: \"🧰\",\n      ja: { title: \"ミミックの宝探し\", text: \"16個の宝箱から同じお宝をそろえる神経衰弱。ミミックを開けると+5秒、100秒を過ぎると食べられる！\" },\n      en: { title: \"Mimic Memory\", text: \"Match the treasures in 16 chests. A mimic bite costs +5 seconds — take 100 seconds and you get eaten!\" }\n    },\n",
+  "game041": "    {\n      id: \"game041\",\n      date: \"2027-01-09\",\n      level: 2,\n      icon: \"☄️\",\n      ja: { title: \"隕石よけ\", text: \"夜空から降る隕石を左右に動いてよけ続けろ！星を拾うとボーナス。時間がたつほど隕石が増える。\" },\n      en: { title: \"Meteor Dodge\", text: \"Dodge the meteors falling from the night sky! Grab stars for bonus points. More meteors fall as time goes on.\" }\n    },\n"
  },
  "next_after": {
   "game007": {
@@ -241,6 +243,11 @@
    "icon": "☄️",
    "ja": "隕石よけ",
    "en": "Meteor Dodge"
+  },
+  "game041": {
+   "icon": "🍎",
+   "ja": "フルーツキャッチ",
+   "en": "Fruit Catch"
   }
  },
  "blog": {
@@ -277,6 +284,7 @@
   "game037": "  {\n    id: \"game037\", no: 37, date: \"2000-01-01\", icon: \"🧱\",\n    ja: { title: \"ルーン崩し\", body: \"完全無料！魔法の杖で光の球を打ち返し、ルーン石のブロックを壊していくブロック崩し。ときどき落ちてくるアイテムで球が増えたり杖が伸びたり、ガードが出たりする。\" },\n    en: { title: \"Rune Breaker\", body: \"100% free! Bounce a glowing orb with your staff and smash rune-stone blocks. Catch falling items for extra orbs, a longer staff or a guard!\" }\n  },\n",
   "game038": "  {\n    id: \"game038\", no: 38, date: \"2000-01-01\", icon: \"🐍\",\n    ja: { title: \"ドラゴンスネーク\", body: \"完全無料！子ドラゴンを導いて宝石を食べさせるヘビゲーム。食べるほど長く速くなる。スワイプ・ボタン・矢印キーで操作。\" },\n    en: { title: \"Dragon Snake\", body: \"100% free! Guide a baby dragon to eat gems. It grows longer and faster with every bite. Swipe, buttons or arrow keys!\" }\n  },\n",
   "game039": "  {\n    id: \"game039\", no: 39, date: \"2000-01-01\", icon: \"🏓\",\n    ja: { title: \"魔法球ピンポン\", body: \"完全無料！下の杖を左右に動かして魔法球を打ち返し、相手の魔導士と勝負。杖の端で打つと鋭い角度がつく。先に7点取れば勝ち。\" },\n    en: { title: \"Orb Pong\", body: \"100% free! Move your staff to return the magic orb and duel a wizard. Hit with the tip for sharp angles. First to 7 wins!\" }\n  },\n",
-  "game040": "  {\n    id: \"game040\", no: 40, date: \"2000-01-01\", icon: \"🧰\",\n    ja: { title: \"ミミックの宝探し\", body: \"完全無料！16個の宝箱から同じお宝をそろえる神経衰弱。ミミックを開けると+5秒、100秒を過ぎると食べられる！\" },\n    en: { title: \"Mimic Memory\", body: \"100% free! Match the treasures in 16 chests. A mimic bite costs +5 seconds — take 100 seconds and you get eaten!\" }\n  },\n"
+  "game040": "  {\n    id: \"game040\", no: 40, date: \"2000-01-01\", icon: \"🧰\",\n    ja: { title: \"ミミックの宝探し\", body: \"完全無料！16個の宝箱から同じお宝をそろえる神経衰弱。ミミックを開けると+5秒、100秒を過ぎると食べられる！\" },\n    en: { title: \"Mimic Memory\", body: \"100% free! Match the treasures in 16 chests. A mimic bite costs +5 seconds — take 100 seconds and you get eaten!\" }\n  },\n",
+  "game041": "  {\n    id: \"game041\", no: 41, date: \"2000-01-01\", icon: \"☄️\",\n    ja: { title: \"隕石よけ\", body: \"完全無料！夜空から降る隕石を左右に動いてよけ続けろ！星を拾うとボーナス。時間がたつほど隕石が増える。\" },\n    en: { title: \"Meteor Dodge\", body: \"100% free! Dodge the meteors falling from the night sky! Grab stars for bonus points. More meteors fall as time goes on.\" }\n  },\n"
  }
 }
