@@ -211,7 +211,7 @@
   window.addEventListener("blur", () => { for (const k in held) held[k] = false; btnDir = 0; });
   const KEY = "maou";
   const TITLE = { ja: "魔王<span>戦</span>", en: "Demon Lord <span>Battle</span>" };
-  const W = 300, H = 420, GROUND = H - 30, PY = GROUND - 14, PR = 9, LIVES = 3, STAGE_T = 20, BOSS = 6, BOSS_HP = 120;
+  const W = 300, H = 420, GROUND = H - 30, PY = GROUND - 14, PR = 9, LIVES = 3, STAGE_T = 25, BOSS = 6, BOSS_HP = 160;
   const SKIND = ["meteor", "fire", "ice", "storm", "thunder"];
   const TINT = ["#5a2a1a", "#6a1a10", "#123a5a", "#1e4a34", "#4a3a0a", "#3a0a1a"];
   const STONE = { fire: "#ff4a3a", ice: "#3a9aff", wind: "#3fd06a", thunder: "#ffe03a" }, SK = ["fire", "ice", "wind", "thunder"];
@@ -220,7 +220,7 @@
   const T = {
     ja: { best: "ハイスコア", score: "スコア", stage: "ステージ", life: "ライフ",
       hint: "ドラッグ・◀▶ボタン・←→キーで左右に動く。ステージ1〜5は魔法をよけ、ステージ6で魔王と対決！",
-      startSub: "魔王が攻めてきた！\nステージ1〜5：メテオ・ファイヤーボール・アイスアロー・ストーム・サンダーを20秒よけきれ。\nステージ6：魔王と直接対決。魔法弾は自動で発射。\n魔王が落とす魔石を拾うと、火・氷・風・雷の特大魔法！\nライフは3つ。魔王を倒せば完全勝利。",
+      startSub: "魔王が攻めてきた！\nステージ1〜5：メテオ・ファイヤーボール・アイスアロー・ストーム・サンダーを25秒よけきれ。\nステージ6：魔王と直接対決。魔法弾は自動で発射。\n魔王が落とす魔石を拾うと、火・氷・風・雷の特大魔法！\nライフは3つ。魔王を倒せば完全勝利。",
       stName: ["メテオ", "ファイヤーボール", "アイスアロー", "ストーム", "サンダー", "魔王"],
       stSub: ["隕石をよけろ！", "火の玉をよけろ！", "氷の矢をよけろ！", "竜巻をよけろ！", "稲妻をよけろ！", "魔王を倒せ！"],
       stageMsg: (n) => n >= BOSS ? "最終ステージ　魔王" : "ステージ" + n,
@@ -231,7 +231,7 @@
       ranks: ["見習い魔導士", "炎をくぐる者", "嵐を越える者", "魔王に挑む者", "伝説の大魔導士"] },
     en: { best: "High score", score: "Score", stage: "Stage", life: "Life",
       hint: "Drag, ◀ ▶ buttons or ← → keys to move. Dodge the magic in stages 1–5, then face the Demon Lord in stage 6!",
-      startSub: "The Demon Lord attacks!\nStages 1–5: dodge Meteor, Fireball, Ice Arrow, Storm and Thunder for 20 seconds each.\nStage 6: face the Demon Lord. Your magic bullets fire automatically.\nGrab the mana stones he drops for fire, ice, wind or thunder super spells!\n3 lives. Defeat the Demon Lord for total victory.",
+      startSub: "The Demon Lord attacks!\nStages 1–5: dodge Meteor, Fireball, Ice Arrow, Storm and Thunder for 25 seconds each.\nStage 6: face the Demon Lord. Your magic bullets fire automatically.\nGrab the mana stones he drops for fire, ice, wind or thunder super spells!\n3 lives. Defeat the Demon Lord for total victory.",
       stName: ["Meteor", "Fireball", "Ice Arrow", "Storm", "Thunder", "Demon Lord"],
       stSub: ["Dodge the meteors!", "Dodge the fireballs!", "Dodge the ice arrows!", "Dodge the tornadoes!", "Dodge the lightning!", "Defeat the Demon Lord!"],
       stageMsg: (n) => n >= BOSS ? "Final stage: Demon Lord" : "Stage " + n,
@@ -296,12 +296,12 @@
     if (stage < BOSS) {
       stT += dt;
       survAcc += dt; while (survAcc >= 1) { survAcc -= 1; score += 10; }
-      if (banner <= 0) {
+      if (banner <= 0 && stT < STAGE_T + 2) {
         spawnT -= dt;
         const every = [0.5, 0.5, 0.55, 1.25, 0.8][stage - 1] * (1 - p * 0.35);
         if (spawnT <= 0) { spawnT = every; attack(SKIND[stage - 1], null, null, p); if (stage === 3 && p > 0.5 && Math.random() < 0.4) attack("ice", null, null, p); }
       }
-      if (stT >= STAGE_T + 2) { score += 300; texts.push({ x: W / 2, y: 200, t: 1.4, s: "CLEAR +300", c: "#ffd36a" }); stage++; startStage(); drawStats(); return; }
+      if (stT >= STAGE_T + 2.5 && foes.length === 0) { score += 300; texts.push({ x: W / 2, y: 200, t: 1.4, s: "CLEAR +300", c: "#ffd36a" }); stage++; startStage(); drawStats(); return; }
     } else if (boss) {
       boss.x += boss.vx * dt; if (boss.x < BW / 2 + 4 || boss.x > W - BW / 2 - 4) { boss.vx = -boss.vx; boss.x = Math.max(BW / 2 + 4, Math.min(W - BW / 2 - 4, boss.x)); }
       boss.y = 70 + Math.sin(performance.now() / 700) * 8; if (boss.hit > 0) boss.hit -= dt;
@@ -309,16 +309,16 @@
         const rage = boss.hp <= BOSS_HP / 2;
         boss.aT -= dt;
         if (boss.aT <= 0) {
-          const k = SKIND[boss.n++ % 5], q = rage ? 0.8 : 0.4, by = boss.y + 24;
+          const k = SKIND[boss.n++ % 5], q = rage ? 1 : 0.6, by = boss.y + 24;
           texts.push({ x: boss.x, y: boss.y - 44, t: 0.9, s: t().stName[SKIND.indexOf(k)], c: "#ff9aa0" });
-          if (k === "meteor") for (let i = 0; i < (rage ? 4 : 3); i++) attack("meteor", null, -20 - i * 30, q);
-          else if (k === "fire") for (let i = 0; i < (rage ? 5 : 3); i++) setTimeout(() => { if (boss && boss.hp > 0 && state === "play") attack("fire", boss.x, by, q); }, i * 160);
-          else if (k === "ice") for (let i = 0; i < (rage ? 3 : 2); i++) attack("ice", null, null, q);
-          else if (k === "storm") attack("storm", boss.x, by, q);
+          if (k === "meteor") for (let i = 0; i < (rage ? 5 : 4); i++) attack("meteor", null, -20 - i * 30, q);
+          else if (k === "fire") for (let i = 0; i < (rage ? 6 : 4); i++) setTimeout(() => { if (boss && boss.hp > 0 && state === "play") attack("fire", boss.x, by, q); }, i * 160);
+          else if (k === "ice") for (let i = 0; i < (rage ? 4 : 3); i++) attack("ice", null, null, q);
+          else if (k === "storm") { attack("storm", boss.x, by, q); if (rage) attack("storm", rand(40, W - 40), by, q); }
           else for (let i = 0; i < (rage ? 3 : 2); i++) attack("thunder", null, by, q);
-          boss.aT = rage ? 1.2 : 1.7;
+          boss.aT = rage ? 0.95 : 1.35;
         }
-        boss.sT -= dt; if (boss.sT <= 0 && stones.length < 2) { stones.push({ x: boss.x, y: boss.y + 30, k: SK[rnd(4)] }); boss.sT = 5 + Math.random() * 2; }
+        boss.sT -= dt; if (boss.sT <= 0 && stones.length < 2) { stones.push({ x: boss.x, y: boss.y + 30, k: SK[rnd(4)] }); boss.sT = 6 + Math.random() * 2; }
         fireT -= dt; if (fireT <= 0) { shots.push({ x: tipX(), y: tipY() }); fireT = 0.3; }
       }
     }
@@ -417,7 +417,7 @@
     if (!dead && !(inv > 0 && Math.floor(inv * 10) % 2)) drawMage(now);
     sparks.forEach((q) => { ctx.globalAlpha = Math.max(0, q.life * 1.6); ctx.fillStyle = q.col; ctx.fillRect(q.x - 1.5, q.y - 1.5, 3, 3); }); ctx.globalAlpha = 1;
     texts.forEach((x) => { ctx.globalAlpha = Math.min(1, x.t * 1.5); ctx.fillStyle = x.c; ctx.font = "900 15px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(x.s, x.x, x.y + (1.2 - x.t) * -16); }); ctx.globalAlpha = 1;
-    if (state === "play" && stage < BOSS && banner <= 0) { const p = Math.min(1, stT / STAGE_T); ctx.fillStyle = "rgba(0,0,0,0.5)"; ctx.fillRect(40, 10, W - 80, 6); ctx.fillStyle = "#ffd36a"; ctx.fillRect(41, 11, (W - 82) * p, 4); }
+    if (state === "play" && stage < BOSS && banner <= 0) { const p = Math.max(0, Math.min(1, (stT - 2) / STAGE_T)); ctx.fillStyle = "rgba(0,0,0,0.5)"; ctx.fillRect(40, 10, W - 80, 6); ctx.fillStyle = "#ffd36a"; ctx.fillRect(41, 11, (W - 82) * p, 4); }
     if (banner > 0 && state === "play") {
       ctx.globalAlpha = Math.min(1, banner * 2); ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillStyle = stage >= BOSS ? "#ff6a5a" : "#ffd36a"; ctx.font = "900 24px sans-serif"; ctx.fillText(t().stageMsg(stage), W / 2, 180);
