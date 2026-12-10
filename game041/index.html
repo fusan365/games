@@ -211,58 +211,64 @@
   window.addEventListener("blur", () => { for (const k in held) held[k] = false; btnDir = 0; });
   const KEY = "maou";
   const TITLE = { ja: "魔王<span>戦</span>", en: "Demon Lord <span>Battle</span>" };
-  const W = 300, H = 420, GROUND = H - 30, PY = GROUND - 14, PR = 9, LIVES = 3, STAGE_T = 25, BOSS = 6, BOSS_HP = 160;
+  const W = 300, H = 420, GROUND = H - 30, PY = GROUND - 14, PR = 9, LIVES = 3, STAGE_T = 25, BOSS = 6, BOSS_HP = 160, URA_HP = 240;
   const SKIND = ["meteor", "fire", "ice", "storm", "thunder"];
-  const TINT = ["#5a2a1a", "#6a1a10", "#123a5a", "#1e4a34", "#4a3a0a", "#3a0a1a"];
+  const TINT = ["#5a2a1a", "#6a1a10", "#123a5a", "#1e4a34", "#4a3a0a", "#3a0a1a"], URA_TINT = ["#8a2a10", "#a01a08", "#5a1a3a", "#6a2a1a", "#8a4a0a", "#7a0a10"];
   const STONE = { fire: "#ff4a3a", ice: "#3a9aff", wind: "#3fd06a", thunder: "#ffe03a" }, SK = ["fire", "ice", "wind", "thunder"];
-  const MAGEPX = ["....h........", "...hhh.....o.", "..hhhhh...ooo", ".hhhhhhh...o.", "hhhhhhhhh..s.", "...fff....ss.", "...fef....s..", "..rrrrr..rs..", ".rrgrrrrrrs..", "rrrgrrr...s..", ".rrgrrr...s..", ".rrgrrr...s..", "rrrgrrrr..s..", "rrrrrrrr..s..", ".r.r.r.r....."];
-  const MAGE = { h: "#5a3ab8", f: "#f2c9a0", e: "#201010", r: "#3c2a9a", g: "#e8c050", s: "#9a6a3a", o: "#e8a8ff" };
+  const MAGEPX = ["...h.h.h...w.", "..hhhhhhh..w.", "..hrrrrrh..w.", "..hfffffh..w.", "...fefef...w.", "...fffff..gwg", "..ccbbbcc..s.", ".cbbbybbbffs.", "ccbbbybbb....", "ccbbbybbb....", "cckkkkkkk....", "cc.bbbbb.....", "c..bbbbb.....", "...nn.nn.....", "..nnn.nnn...."];
+  const MAGE = { h: "#8a4a1c", r: "#e03a3a", f: "#f2c9a0", e: "#201010", b: "#2f6fd6", y: "#f0d050", c: "#c02a3a", k: "#6a3a1a", n: "#5a3414", w: "#e8f4ff", g: "#e8c050", s: "#9a6a3a", d: "#8a8a9a", D: "#3a5ab8" };
   const T = {
     ja: { best: "ハイスコア", score: "スコア", stage: "ステージ", life: "ライフ",
-      hint: "ドラッグ・◀▶ボタン・←→キーで左右に動く。ステージ1〜5は魔法をよけ、ステージ6で魔王と対決！",
-      startSub: "魔王が攻めてきた！\nステージ1〜5：メテオ・ファイヤーボール・アイスアロー・ストーム・サンダーを25秒よけきれ。\nステージ6：魔王と直接対決。魔法弾は自動で発射。\n魔王が落とす魔石を拾うと、火・氷・風・雷の特大魔法！\nライフは3つ。魔王を倒せば完全勝利。",
+      hint: "ドラッグ・◀▶ボタン・←→キーで左右に動く。魔法をよけて魔王と対決！倒すと裏ステージへ…",
+      startSub: "魔王が攻めてきた！\nステージ1〜5：メテオ・ファイヤーボール・アイスアロー・ストーム・サンダーを25秒よけきれ。\nステージ6：魔王と直接対決。勇者の魔法弾は自動で発射。\n魔王が落とす魔石を拾うと、火・氷・風・雷の特大魔法！\n魔王を倒すと…赤い夜空に裏魔王が現れる。裏魔王を倒せば完全勝利。ライフは3つ。",
       stName: ["メテオ", "ファイヤーボール", "アイスアロー", "ストーム", "サンダー", "魔王"],
       stSub: ["隕石をよけろ！", "火の玉をよけろ！", "氷の矢をよけろ！", "竜巻をよけろ！", "稲妻をよけろ！", "魔王を倒せ！"],
-      stageMsg: (n) => n >= BOSS ? "最終ステージ　魔王" : "ステージ" + n,
+      uraBoss: "裏魔王", uraSub: "裏魔王を倒せ！", uraCome: "夜空が赤く染まる…", kill1: "魔王撃破！ +2000",
+      stLabel: (n, u) => (u ? "裏" : "") + n,
+      stageMsg: (n, u) => n >= BOSS ? (u ? "最終ステージ　裏魔王" : "ステージ6　魔王") : (u ? "裏ステージ" : "ステージ") + n,
       sp: { fire: "ファイア！", ice: "アイスアロー！", wind: "トルネード！", thunder: "サンダー！" },
-      head: "大魔導士は倒れた…", win: "完全勝利！", unit: "点",
+      head: "勇者は倒れた…", win: "完全勝利！", unit: "点",
       detail: (s) => "ステージ " + s + " で力尽きた",
-      winDetail: (l) => "魔王を討伐！ 残りライフ " + l,
-      ranks: ["見習い魔導士", "炎をくぐる者", "嵐を越える者", "魔王に挑む者", "伝説の大魔導士"] },
+      winDetail: (l) => "裏魔王を討伐！ 残りライフ " + l,
+      ranks: ["見習い勇者", "炎をくぐる者", "嵐を越える者", "魔王に挑む者", "魔王を倒した者", "裏魔王に挑む者", "伝説の勇者"] },
     en: { best: "High score", score: "Score", stage: "Stage", life: "Life",
-      hint: "Drag, ◀ ▶ buttons or ← → keys to move. Dodge the magic in stages 1–5, then face the Demon Lord in stage 6!",
-      startSub: "The Demon Lord attacks!\nStages 1–5: dodge Meteor, Fireball, Ice Arrow, Storm and Thunder for 25 seconds each.\nStage 6: face the Demon Lord. Your magic bullets fire automatically.\nGrab the mana stones he drops for fire, ice, wind or thunder super spells!\n3 lives. Defeat the Demon Lord for total victory.",
+      hint: "Drag, ◀ ▶ buttons or ← → keys to move. Dodge the magic, face the Demon Lord… then the EX stages!",
+      startSub: "The Demon Lord attacks!\nStages 1–5: dodge Meteor, Fireball, Ice Arrow, Storm and Thunder for 25 seconds each.\nStage 6: face the Demon Lord. The hero's magic bullets fire automatically.\nGrab the mana stones he drops for fire, ice, wind or thunder super spells!\nBeat him and… the sky turns red and the Shadow Demon Lord appears. Defeat him for total victory. 3 lives.",
       stName: ["Meteor", "Fireball", "Ice Arrow", "Storm", "Thunder", "Demon Lord"],
       stSub: ["Dodge the meteors!", "Dodge the fireballs!", "Dodge the ice arrows!", "Dodge the tornadoes!", "Dodge the lightning!", "Defeat the Demon Lord!"],
-      stageMsg: (n) => n >= BOSS ? "Final stage: Demon Lord" : "Stage " + n,
+      uraBoss: "Shadow Demon Lord", uraSub: "Defeat the Shadow Demon Lord!", uraCome: "The night sky turns red…", kill1: "Demon Lord down! +2000",
+      stLabel: (n, u) => (u ? "EX" : "") + n,
+      stageMsg: (n, u) => n >= BOSS ? (u ? "Final stage: Shadow Lord" : "Stage 6: Demon Lord") : (u ? "EX Stage " : "Stage ") + n,
       sp: { fire: "Fire!", ice: "Ice Arrow!", wind: "Tornado!", thunder: "Thunder!" },
-      head: "The archmage has fallen…", win: "Total victory!", unit: "pts",
+      head: "The hero has fallen…", win: "Total victory!", unit: "pts",
       detail: (s) => "Fell in stage " + s,
-      winDetail: (l) => "Demon Lord defeated! Lives left " + l,
-      ranks: ["Apprentice Mage", "Flame Walker", "Storm Crosser", "Demon Challenger", "Legendary Archmage"] }
+      winDetail: (l) => "Shadow Demon Lord defeated! Lives left " + l,
+      ranks: ["Apprentice Hero", "Flame Walker", "Storm Crosser", "Demon Challenger", "Demon Slayer", "Shadow Challenger", "Legendary Hero"] }
   };
   let best = Number(store.get(KEY + "-best")) || 0;
   const cv = $("cv"); let ctx = fitCanvas(cv, W, H);
   const SKY = Array.from({ length: 55 }, () => ({ x: Math.random() * W, y: Math.random() * (GROUND - 40), r: Math.random() * 1.3 + 0.3, p: Math.random() * 6 }));
-  let px = W / 2, btnDir = 0, stage = 1, stT = 0, spawnT = 0, banner = 0, lives = LIVES, inv = 0, score = 0, won = false, dead = false, raf = 0, lastT = 0;
+  let px = W / 2, btnDir = 0, stage = 1, stT = 0, spawnT = 0, banner = 0, lives = LIVES, inv = 0, score = 0, won = false, dead = false, raf = 0, lastT = 0, ura = false, trans = 0;
   let foes = [], sparks = [], texts = [], shots = [], stones = [], casts = [], supers = [], bolts = [], boss = null, fireT = 0, survAcc = 0;
   function drawBest() { $("best").textContent = best || "--"; }
-  function drawStats() { $("sc").textContent = score; $("st").textContent = stage; $("lf").textContent = "♥".repeat(Math.max(0, lives)) + "♡".repeat(Math.max(0, LIVES - lives)); }
-  function init() { px = W / 2; stage = 1; lives = LIVES; inv = 0; score = 0; won = false; dead = false; foes = []; sparks = []; texts = []; shots = []; stones = []; casts = []; supers = []; bolts = []; boss = null; startStage(); }
+  function drawStats() { $("sc").textContent = score; $("st").textContent = t().stLabel(stage, ura); $("lf").textContent = "♥".repeat(Math.max(0, lives)) + "♡".repeat(Math.max(0, LIVES - lives)); }
+  function init() { px = W / 2; stage = 1; ura = false; trans = 0; lives = LIVES; inv = 0; score = 0; won = false; dead = false; foes = []; sparks = []; texts = []; shots = []; stones = []; casts = []; supers = []; bolts = []; boss = null; startStage(); }
   function startStage() {
     stT = 0; spawnT = 1.2; banner = 2; foes = []; shots = []; supers = []; stones = []; casts = [];
-    if (stage >= BOSS) boss = { x: W / 2, y: 70, vx: 50, hp: BOSS_HP, hit: 0, aT: 2.5, sT: 4, n: 0 };
+    boss = null; if (ura && stage === 1) banner = 3;
+    if (stage >= BOSS) { const mx = ura ? URA_HP : BOSS_HP; boss = { x: W / 2, y: 70, vx: ura ? 70 : 50, hp: mx, max: mx, hit: 0, aT: 2.5, sT: 4, n: 0 }; }
   }
   const rand = (a, b) => a + Math.random() * (b - a);
   function burst(x, y, col, n) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, s = 40 + Math.random() * 120; sparks.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 40, life: 0.4 + Math.random() * 0.4, col }); } }
   /* 攻撃をひとつ出す（k=種類、bx/by=出どころ、p=強さ0〜1） */
   function attack(k, bx, by, p) {
-    if (k === "meteor") { const big = Math.random() < 0.2 + p * 0.2, r = big ? rand(14, 19) : rand(7, 12); const aim = Math.random() < 0.15 + p * 0.3;
-      const x = bx != null ? bx + rand(-60, 60) : (aim ? px + rand(-40, 40) : rand(r, W - r)); foes.push({ k, x: Math.max(r, Math.min(W - r, x)), y: by != null ? by : -r, r, vx: rand(-20, 20) * p, vy: rand(130, 190) + p * 90, rot: Math.random() * 6, vr: rand(-3, 3) }); }
-    else if (k === "fire") { const x = bx != null ? bx : rand(10, W - 10), y = by != null ? by : -10, tx = px + rand(-50, 50), ang = Math.atan2(PY - y, tx - x), sp = 180 + p * 90; foes.push({ k, x, y, r: 8, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp }); }
-    else if (k === "ice") { const x = Math.max(10, Math.min(W - 10, (Math.random() < 0.5 + p * 0.3 ? px : rand(10, W - 10)) + rand(-30, 30))); foes.push({ k, x, y: by != null ? by : -30, r: 5, warn: 0.75 - p * 0.2, vy: 560 }); }
-    else if (k === "storm") { const x = bx != null ? bx : rand(40, W - 40); foes.push({ k, x0: x, x, y: by != null ? by : -30, r: 20, vy: 80 + p * 40, amp: rand(30, 70), ph: Math.random() * 6, f: rand(1.2, 2), a: 0 }); }
-    else if (k === "thunder") { const x = Math.max(12, Math.min(W - 12, px + rand(-90, 90))); foes.push({ k, x, warn: 0.85 - p * 0.2, strike: 0.25, top: by != null ? by : 0, path: null }); }
+    const z = ura ? 1.5 : 1, sp0 = ura ? 1.2 : 1;
+    if (k === "meteor") { const big = Math.random() < 0.2 + p * 0.2, r = (big ? rand(14, 19) : rand(7, 12)) * z; const aim = Math.random() < 0.15 + p * 0.3;
+      const x = bx != null ? bx + rand(-60, 60) : (aim ? px + rand(-40, 40) : rand(r, W - r)); foes.push({ k, x: Math.max(r, Math.min(W - r, x)), y: by != null ? by : -r, r, vx: rand(-20, 20) * p, vy: (rand(130, 190) + p * 90) * sp0, rot: Math.random() * 6, vr: rand(-3, 3) }); }
+    else if (k === "fire") { const x = bx != null ? bx : rand(10, W - 10), y = by != null ? by : -10, tx = px + rand(-50, 50), ang = Math.atan2(PY - y, tx - x), sp = (180 + p * 90) * sp0; foes.push({ k, x, y, r: 8 * z, z, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp }); }
+    else if (k === "ice") { const x = Math.max(10, Math.min(W - 10, (Math.random() < 0.5 + p * 0.3 ? px : rand(10, W - 10)) + rand(-30, 30))); foes.push({ k, x, y: by != null ? by : -30, r: 5, z, warn: (0.75 - p * 0.2) * (ura ? 0.85 : 1), vy: 560 * sp0 }); }
+    else if (k === "storm") { const x = bx != null ? bx : rand(40, W - 40); foes.push({ k, x0: x, x, y: by != null ? by : -30, r: 20 * z, z, vy: (80 + p * 40) * sp0, amp: rand(30, 70), ph: Math.random() * 6, f: rand(1.2, 2), a: 0 }); }
+    else if (k === "thunder") { const x = Math.max(12, Math.min(W - 12, px + rand(-90, 90))); foes.push({ k, x, z, warn: (0.85 - p * 0.2) * (ura ? 0.85 : 1), strike: 0.25, top: by != null ? by : 0, path: null }); }
   }
   function hitPlayer() {
     lives--; inv = 1.6; burst(px, PY, "#e8a8ff", 22); bump($("arena"), "shake"); drawStats();
@@ -273,7 +279,8 @@
   const inBoss = (x, y, m) => boss && boss.hp > 0 && Math.abs(x - boss.x) < BW / 2 - 6 + (m || 0) && y > boss.y - BH / 2 + 4 - (m || 0) && y < boss.y + BH / 2;
   function hurtBoss(d, x, y) {
     if (!boss || boss.hp <= 0) return; boss.hp -= d; boss.hit = 0.15; score += d * 10; burst(x, y, "#fff", 4);
-    if (boss.hp <= 0) { won = true; score += 3000 + lives * 1000; for (let i = 0; i < 6; i++) setTimeout(() => burst(boss.x + rand(-40, 40), boss.y + rand(-30, 30), "hsl(" + i * 60 + ",95%,65%)", 18), i * 140); foes = []; drawStats(); setTimeout(() => { if (state === "play") finish(); }, 1600); }
+    if (boss.hp <= 0 && !ura) { score += 2000; texts.push({ x: W / 2, y: 200, t: 2, s: t().kill1, c: "#ffd36a" }); for (let i = 0; i < 6; i++) setTimeout(() => burst(x + rand(-40, 40), y + rand(-30, 30), "hsl(" + i * 60 + ",95%,65%)", 18), i * 140); foes = []; stones = []; casts = []; supers = []; trans = 2.2; drawStats(); return; }
+    if (boss.hp <= 0) { won = true; score += 5000 + lives * 1000; for (let i = 0; i < 6; i++) setTimeout(() => burst(boss.x + rand(-40, 40), boss.y + rand(-30, 30), "hsl(" + i * 60 + ",95%,65%)", 18), i * 140); foes = []; drawStats(); setTimeout(() => { if (state === "play") finish(); }, 1600); }
     drawStats();
   }
   function jag(x1, y1, x2, y2) { const p = [[x1, y1]], n = 7; for (let i = 1; i < n; i++) { const r = i / n; p.push([x1 + (x2 - x1) * r + rand(-9, 9), y1 + (y2 - y1) * r + rand(-5, 5)]); } p.push([x2, y2]); return p; }
@@ -285,6 +292,15 @@
     else if (k === "wind") supers.push({ k, x: tipX(), y: tipY() - 10, vy: -170, hb: false, a: 0 });
     else if (boss && boss.hp > 0) { bolts.push({ t: 0.45, p: jag(tipX(), tipY(), boss.x, boss.y) }); hurtBoss(16, boss.x, boss.y); foes = foes.filter((f) => f.k !== "fire" && f.k !== "meteor"); }
   }
+  function bossCast(k, rage) {
+    const q = ura ? (rage ? 1 : 0.8) : (rage ? 1 : 0.6), by = boss.y + 24, m = ura ? 1 : 0;
+    texts.push({ x: boss.x, y: boss.y - 44, t: 0.9, s: t().stName[SKIND.indexOf(k)], c: ura ? "#ff5a4a" : "#ff9aa0" });
+    if (k === "meteor") for (let i = 0; i < (rage ? 5 : 4) + m; i++) attack("meteor", null, -20 - i * 30, q);
+    else if (k === "fire") for (let i = 0; i < (rage ? 6 : 4) + m * 2; i++) setTimeout(() => { if (boss && boss.hp > 0 && state === "play") attack("fire", boss.x, by, q); }, i * 160);
+    else if (k === "ice") for (let i = 0; i < (rage ? 4 : 3) + m; i++) attack("ice", null, null, q);
+    else if (k === "storm") { attack("storm", boss.x, by, q); if (rage || ura) attack("storm", rand(40, W - 40), by, q); }
+    else for (let i = 0; i < (rage ? 3 : 2) + m; i++) attack("thunder", null, by, q);
+  }
   function update(dt) {
     const keyDir = (held.ArrowLeft || held.KeyA ? -1 : 0) + (held.ArrowRight || held.KeyD ? 1 : 0), dir = keyDir || btnDir;
     if (dir) px += dir * 210 * dt;
@@ -292,31 +308,28 @@
     if (inv > 0) inv -= dt;
     if (banner > 0) { banner -= dt; }
     if (won) return;
-    const p = Math.min(1, stT / STAGE_T);
+    if (trans > 0) { trans -= dt; if (trans <= 0) { ura = true; stage = 1; lives = Math.min(LIVES, lives + 1); startStage(); drawStats(); } return; }
+    const p = Math.min(1, stT / STAGE_T + (ura ? 0.35 : 0));
     if (stage < BOSS) {
       stT += dt;
       survAcc += dt; while (survAcc >= 1) { survAcc -= 1; score += 10; }
       if (banner <= 0 && stT < STAGE_T + 2) {
         spawnT -= dt;
-        const every = [0.5, 0.5, 0.55, 1.25, 0.8][stage - 1] * (1 - p * 0.35);
+        const every = [0.5, 0.5, 0.55, 1.25, 0.8][stage - 1] * (1 - p * 0.35) * (ura ? 0.8 : 1);
         if (spawnT <= 0) { spawnT = every; attack(SKIND[stage - 1], null, null, p); if (stage === 3 && p > 0.5 && Math.random() < 0.4) attack("ice", null, null, p); }
       }
       if (stT >= STAGE_T + 2.5 && foes.length === 0) { score += 300; texts.push({ x: W / 2, y: 200, t: 1.4, s: "CLEAR +300", c: "#ffd36a" }); stage++; startStage(); drawStats(); return; }
-    } else if (boss) {
+    } else if (boss && boss.hp > 0) {
       boss.x += boss.vx * dt; if (boss.x < BW / 2 + 4 || boss.x > W - BW / 2 - 4) { boss.vx = -boss.vx; boss.x = Math.max(BW / 2 + 4, Math.min(W - BW / 2 - 4, boss.x)); }
       boss.y = 70 + Math.sin(performance.now() / 700) * 8; if (boss.hit > 0) boss.hit -= dt;
       if (banner <= 0) {
-        const rage = boss.hp <= BOSS_HP / 2;
+        const rage = boss.hp <= boss.max / 2;
         boss.aT -= dt;
         if (boss.aT <= 0) {
-          const k = SKIND[boss.n++ % 5], q = rage ? 1 : 0.6, by = boss.y + 24;
-          texts.push({ x: boss.x, y: boss.y - 44, t: 0.9, s: t().stName[SKIND.indexOf(k)], c: "#ff9aa0" });
-          if (k === "meteor") for (let i = 0; i < (rage ? 5 : 4); i++) attack("meteor", null, -20 - i * 30, q);
-          else if (k === "fire") for (let i = 0; i < (rage ? 6 : 4); i++) setTimeout(() => { if (boss && boss.hp > 0 && state === "play") attack("fire", boss.x, by, q); }, i * 160);
-          else if (k === "ice") for (let i = 0; i < (rage ? 4 : 3); i++) attack("ice", null, null, q);
-          else if (k === "storm") { attack("storm", boss.x, by, q); if (rage) attack("storm", rand(40, W - 40), by, q); }
-          else for (let i = 0; i < (rage ? 3 : 2); i++) attack("thunder", null, by, q);
-          boss.aT = rage ? 0.95 : 1.35;
+          const k = SKIND[boss.n++ % 5];
+          bossCast(k, rage);
+          if (ura && (rage || boss.n % 2 === 0)) bossCast(SKIND[(boss.n + 1) % 5], false);
+          boss.aT = ura ? (rage ? 0.85 : 1.1) : (rage ? 0.95 : 1.35);
         }
         boss.sT -= dt; if (boss.sT <= 0 && stones.length < 2) { stones.push({ x: boss.x, y: boss.y + 30, k: SK[rnd(4)] }); boss.sT = 6 + Math.random() * 2; }
         fireT -= dt; if (fireT <= 0) { shots.push({ x: tipX(), y: tipY() }); fireT = 0.3; }
@@ -326,9 +339,9 @@
     for (const f of foes) {
       if (f.k === "meteor") { f.x += f.vx * dt; f.y += f.vy * dt; f.rot += f.vr * dt; if (f.y + f.r >= GROUND) { f.gone = true; burst(f.x, GROUND, "#ffb347", 6); } else if (Math.hypot(f.x - px, f.y - PY) < f.r + PR - 2) { f.gone = true; if (inv <= 0) hitPlayer(); } }
       else if (f.k === "fire") { f.x += f.vx * dt; f.y += f.vy * dt; if (f.y >= GROUND || f.x < -20 || f.x > W + 20) { f.gone = true; burst(f.x, Math.min(f.y, GROUND), "#ff7a3a", 6); } else if (Math.hypot(f.x - px, f.y - PY) < f.r + PR - 2) { f.gone = true; burst(f.x, f.y, "#ff7a3a", 10); if (inv <= 0) hitPlayer(); } }
-      else if (f.k === "ice") { if (f.warn > 0) f.warn -= dt; else { f.y += f.vy * dt; if (f.y >= GROUND) { f.gone = true; burst(f.x, GROUND, "#9ae0ff", 6); } else if (Math.abs(f.x - px) < PR + 3 && f.y > PY - 16 && f.y - 26 < PY + 12) { f.gone = true; if (inv <= 0) hitPlayer(); } } }
-      else if (f.k === "storm") { f.y += f.vy * dt; f.a += dt * 12; f.x = f.x0 + Math.sin(f.ph + f.y / 60 * f.f) * f.amp; f.x = Math.max(16, Math.min(W - 16, f.x)); if (f.y - 30 > GROUND) f.gone = true; else if (Math.abs(f.x - px) < f.r + PR - 6 && Math.abs(f.y - PY) < 30 && inv <= 0) hitPlayer(); }
-      else if (f.k === "thunder") { if (f.warn > 0) { f.warn -= dt; if (f.warn <= 0) { f.path = jag(f.x + rand(-20, 20), f.top, f.x, GROUND); if (Math.abs(f.x - px) < PR + 7 && inv <= 0) hitPlayer(); } } else { f.strike -= dt; if (f.strike <= 0) f.gone = true; } }
+      else if (f.k === "ice") { if (f.warn > 0) f.warn -= dt; else { f.y += f.vy * dt; if (f.y >= GROUND) { f.gone = true; burst(f.x, GROUND, "#9ae0ff", 6); } else if (Math.abs(f.x - px) < PR + 3 * f.z && f.y > PY - 16 && f.y - 26 * f.z < PY + 12) { f.gone = true; if (inv <= 0) hitPlayer(); } } }
+      else if (f.k === "storm") { f.y += f.vy * dt; f.a += dt * 12; f.x = f.x0 + Math.sin(f.ph + f.y / 60 * f.f) * f.amp; f.x = Math.max(16, Math.min(W - 16, f.x)); if (f.y - 30 * f.z > GROUND) f.gone = true; else if (Math.abs(f.x - px) < f.r + PR - 6 && Math.abs(f.y - PY) < 30 * f.z && inv <= 0) hitPlayer(); }
+      else if (f.k === "thunder") { if (f.warn > 0) { f.warn -= dt; if (f.warn <= 0) { f.path = jag(f.x + rand(-20, 20), f.top, f.x, GROUND); if (Math.abs(f.x - px) < PR + 7 * f.z && inv <= 0) hitPlayer(); } } else { f.strike -= dt; if (f.strike <= 0) f.gone = true; } }
     }
     foes = foes.filter((f) => !f.gone);
     /* 自分の魔法 */
@@ -355,23 +368,29 @@
   }
   function drawBoss(now) {
     const b = boss, x = b.x, y = b.y, hit = b.hit > 0;
+    const C = ura ? { glow: "#ff2a10", cape: "#6a0808", robe: "#b01818", head: "#c02020", horn: "#2a1a1a" } : { glow: "#c02040", cape: "#2a0a22", robe: "#5a1a40", head: "#4a2a5a", horn: "#e8dcc8" };
     ctx.save();
-    ctx.shadowColor = hit ? "#fff" : "#c02040"; ctx.shadowBlur = hit ? 26 : 16;
-    ctx.fillStyle = hit ? "#ffffff" : "#2a0a22";
+    ctx.shadowColor = hit ? "#fff" : C.glow; ctx.shadowBlur = hit ? 26 : ura ? 24 : 16;
+    ctx.fillStyle = hit ? "#ffffff" : C.cape;
     ctx.beginPath(); ctx.moveTo(x - 46, y + 34); ctx.quadraticCurveTo(x - 40, y - 6, x - 14, y - 12); ctx.lineTo(x + 14, y - 12); ctx.quadraticCurveTo(x + 40, y - 6, x + 46, y + 34);
     for (let i = 0; i <= 6; i++) ctx.lineTo(x + 46 - i * 92 / 6, y + 34 + (i % 2 ? 0 : 8) + Math.sin(now / 200 + i) * 2); ctx.closePath(); ctx.fill();
     ctx.shadowBlur = 0;
-    ctx.fillStyle = hit ? "#fff" : "#5a1a40"; ctx.beginPath(); ctx.moveTo(x - 20, y - 8); ctx.lineTo(x + 20, y - 8); ctx.lineTo(x + 14, y + 30); ctx.lineTo(x - 14, y + 30); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = hit ? "#fff" : C.robe; ctx.beginPath(); ctx.moveTo(x - 20, y - 8); ctx.lineTo(x + 20, y - 8); ctx.lineTo(x + 14, y + 30); ctx.lineTo(x - 14, y + 30); ctx.closePath(); ctx.fill();
     ctx.fillStyle = hit ? "#fff" : "#d8b04a"; ctx.fillRect(x - 15, y + 8, 30, 3);
-    ctx.fillStyle = hit ? "#fff" : "#4a2a5a"; ctx.beginPath(); ctx.arc(x, y - 20, 13, 0, 7); ctx.fill();
-    ctx.fillStyle = hit ? "#fff" : "#e8dcc8";
+    ctx.fillStyle = hit ? "#fff" : C.head; ctx.beginPath(); ctx.arc(x, y - 20, 13, 0, 7); ctx.fill();
+    ctx.fillStyle = hit ? "#fff" : C.horn;
     [-1, 1].forEach((d) => { ctx.beginPath(); ctx.moveTo(x + d * 8, y - 28); ctx.quadraticCurveTo(x + d * 26, y - 36, x + d * 24, y - 52); ctx.quadraticCurveTo(x + d * 18, y - 38, x + d * 4, y - 31); ctx.closePath(); ctx.fill(); });
-    ctx.fillStyle = "#ff2a3a"; ctx.shadowColor = "#ff2a3a"; ctx.shadowBlur = 8; [-5, 5].forEach((d) => { ctx.beginPath(); ctx.ellipse(x + d, y - 21, 3, 2, d * 0.06, 0, 7); ctx.fill(); });
+    if (ura) {
+      ctx.shadowBlur = 0; ctx.fillStyle = "#1a0000"; [-1, 1].forEach((d) => { ctx.beginPath(); ctx.moveTo(x + d * 2, y - 24); ctx.lineTo(x + d * 11, y - 28); ctx.lineTo(x + d * 10, y - 25); ctx.lineTo(x + d * 2, y - 21); ctx.closePath(); ctx.fill(); });
+      ctx.fillStyle = "#ffe040"; ctx.shadowColor = "#ffe040"; ctx.shadowBlur = 10; [-1, 1].forEach((d) => { ctx.beginPath(); ctx.moveTo(x + d * 2, y - 21); ctx.lineTo(x + d * 9, y - 23); ctx.lineTo(x + d * 8, y - 19); ctx.closePath(); ctx.fill(); });
+      ctx.shadowBlur = 0; ctx.fillStyle = "#1a0000"; ctx.beginPath(); ctx.moveTo(x - 7, y - 13); ctx.lineTo(x + 7, y - 13); ctx.lineTo(x + 5, y - 10); ctx.lineTo(x - 5, y - 10); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#fff"; [-4, 3].forEach((d) => { ctx.beginPath(); ctx.moveTo(x + d, y - 13); ctx.lineTo(x + d + 2, y - 13); ctx.lineTo(x + d + 1, y - 10); ctx.closePath(); ctx.fill(); });
+    } else { ctx.fillStyle = "#ff2a3a"; ctx.shadowColor = "#ff2a3a"; ctx.shadowBlur = 8; [-5, 5].forEach((d) => { ctx.beginPath(); ctx.ellipse(x + d, y - 21, 3, 2, d * 0.06, 0, 7); ctx.fill(); }); }
     ctx.shadowBlur = 12; ctx.fillStyle = "hsl(" + (now / 4 % 360) + ",90%,62%)"; ctx.beginPath(); ctx.arc(x + 32, y + 6, 6, 0, 7); ctx.fill();
     ctx.strokeStyle = "#8a6a3a"; ctx.lineWidth = 3; ctx.shadowBlur = 0; ctx.beginPath(); ctx.moveTo(x + 32, y + 12); ctx.lineTo(x + 36, y + 40); ctx.stroke();
     ctx.restore();
     ctx.fillStyle = "rgba(0,0,0,0.6)"; ctx.fillRect(40, 10, W - 80, 8);
-    const g = ctx.createLinearGradient(40, 0, W - 40, 0); g.addColorStop(0, "#ff3a5a"); g.addColorStop(1, "#a03aff"); ctx.fillStyle = g; ctx.fillRect(41, 11, (W - 82) * Math.max(0, b.hp) / BOSS_HP, 6);
+    const g = ctx.createLinearGradient(40, 0, W - 40, 0); g.addColorStop(0, "#ff3a5a"); g.addColorStop(1, ura ? "#ffb020" : "#a03aff"); ctx.fillStyle = g; ctx.fillRect(41, 11, (W - 82) * Math.max(0, b.hp) / b.max, 6);
   }
   function drawFoe(f, now) {
     if (f.k === "meteor") {
@@ -382,26 +401,26 @@
     } else if (f.k === "fire") {
       const sp = Math.hypot(f.vx, f.vy), ux = f.vx / sp, uy = f.vy / sp;
       ctx.save(); ctx.shadowColor = "#ff5a1a"; ctx.shadowBlur = 14;
-      const tl = ctx.createLinearGradient(f.x, f.y, f.x - ux * 30, f.y - uy * 30); tl.addColorStop(0, "rgba(255,120,40,0.9)"); tl.addColorStop(1, "rgba(255,60,20,0)");
-      ctx.fillStyle = tl; ctx.beginPath(); ctx.moveTo(f.x - uy * 7, f.y + ux * 7); ctx.lineTo(f.x - ux * 30, f.y - uy * 30); ctx.lineTo(f.x + uy * 7, f.y - ux * 7); ctx.closePath(); ctx.fill();
+      const tl = ctx.createLinearGradient(f.x, f.y, f.x - ux * 30 * f.z, f.y - uy * 30 * f.z); tl.addColorStop(0, "rgba(255,120,40,0.9)"); tl.addColorStop(1, "rgba(255,60,20,0)");
+      ctx.fillStyle = tl; ctx.beginPath(); ctx.moveTo(f.x - uy * 7 * f.z, f.y + ux * 7 * f.z); ctx.lineTo(f.x - ux * 30 * f.z, f.y - uy * 30 * f.z); ctx.lineTo(f.x + uy * 7 * f.z, f.y - ux * 7 * f.z); ctx.closePath(); ctx.fill();
       ctx.fillStyle = "#ff9a3a"; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill(); ctx.fillStyle = "#fff2b0"; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * 0.45, 0, 7); ctx.fill(); ctx.restore();
     } else if (f.k === "ice") {
       if (f.warn > 0) { ctx.strokeStyle = "rgba(140,220,255," + (0.25 + 0.35 * Math.abs(Math.sin(now / 70))) + ")"; ctx.setLineDash([6, 6]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(f.x, 0); ctx.lineTo(f.x, GROUND); ctx.stroke(); ctx.setLineDash([]); }
-      else { ctx.save(); ctx.shadowColor = "#6ad0ff"; ctx.shadowBlur = 12; ctx.fillStyle = "#d8f6ff"; ctx.beginPath(); ctx.moveTo(f.x, f.y + 6); ctx.lineTo(f.x + 4, f.y - 8); ctx.lineTo(f.x + 1.5, f.y - 30); ctx.lineTo(f.x - 1.5, f.y - 30); ctx.lineTo(f.x - 4, f.y - 8); ctx.closePath(); ctx.fill(); ctx.restore(); }
+      else { ctx.save(); ctx.shadowColor = "#6ad0ff"; ctx.shadowBlur = 12; ctx.fillStyle = "#d8f6ff"; ctx.translate(f.x, f.y); ctx.scale(f.z, f.z); ctx.beginPath(); ctx.moveTo(0, 6); ctx.lineTo(4, -8); ctx.lineTo(1.5, -30); ctx.lineTo(-1.5, -30); ctx.lineTo(-4, -8); ctx.closePath(); ctx.fill(); ctx.restore(); }
     } else if (f.k === "storm") {
       ctx.save(); ctx.strokeStyle = "rgba(170,255,200,0.85)"; ctx.lineWidth = 2.5; ctx.shadowColor = "#3fd06a"; ctx.shadowBlur = 10;
-      for (let i = 0; i < 7; i++) { const ry = f.y - 30 + i * 9, rw = 22 - i * 2.6; ctx.beginPath(); ctx.ellipse(f.x + Math.sin(f.a + i) * 3, ry, rw, 3.5, 0, f.a + i, f.a + i + 5); ctx.stroke(); } ctx.restore();
+      for (let i = 0; i < 7; i++) { const ry = f.y + (-30 + i * 9) * f.z, rw = (22 - i * 2.6) * f.z; ctx.beginPath(); ctx.ellipse(f.x + Math.sin(f.a + i) * 3, ry, rw, 3.5, 0, f.a + i, f.a + i + 5); ctx.stroke(); } ctx.restore();
     } else if (f.k === "thunder") {
-      if (f.warn > 0) { const a = 0.3 + 0.6 * Math.abs(Math.sin(now / 60)); ctx.fillStyle = "rgba(255,230,80," + a * 0.25 + ")"; ctx.fillRect(f.x - 9, 0, 18, GROUND); ctx.strokeStyle = "rgba(255,230,80," + a + ")"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(f.x, GROUND - 2, 14, 4, 0, 0, 7); ctx.stroke(); }
-      else if (f.path) { ctx.save(); ctx.shadowColor = "#ffe03a"; ctx.shadowBlur = 18; ctx.strokeStyle = "#fffbe0"; ctx.lineWidth = 3; ctx.beginPath(); f.path.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.stroke(); ctx.restore(); }
+      if (f.warn > 0) { const a = 0.3 + 0.6 * Math.abs(Math.sin(now / 60)); ctx.fillStyle = "rgba(255,230,80," + a * 0.25 + ")"; ctx.fillRect(f.x - 9 * f.z, 0, 18 * f.z, GROUND); ctx.strokeStyle = "rgba(255,230,80," + a + ")"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(f.x, GROUND - 2, 14 * f.z, 4, 0, 0, 7); ctx.stroke(); }
+      else if (f.path) { ctx.save(); ctx.shadowColor = "#ffe03a"; ctx.shadowBlur = 18; ctx.strokeStyle = "#fffbe0"; ctx.lineWidth = 3 * f.z; ctx.beginPath(); f.path.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.stroke(); ctx.restore(); }
     }
   }
   function draw(now) {
-    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#07051a"); g.addColorStop(0.65, "#1e1440"); g.addColorStop(1, TINT[stage - 1]);
+    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, ura ? "#1a0206" : "#07051a"); g.addColorStop(0.65, ura ? "#4a0a12" : "#1e1440"); g.addColorStop(1, (ura ? URA_TINT : TINT)[stage - 1]);
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    SKY.forEach((s) => { ctx.globalAlpha = 0.35 + 0.6 * Math.abs(Math.sin(now / 900 + s.p)); ctx.fillStyle = "#fff"; ctx.fillRect(s.x, s.y, s.r, s.r); }); ctx.globalAlpha = 1;
-    ctx.fillStyle = "#140e24"; ctx.beginPath(); ctx.moveTo(0, GROUND); for (let x = 0; x <= W; x += 30) ctx.lineTo(x, GROUND - 8 - Math.sin(x * 0.05) * 6); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = "#261a3a"; ctx.fillRect(0, GROUND, W, H - GROUND);
+    SKY.forEach((s) => { ctx.globalAlpha = 0.35 + 0.6 * Math.abs(Math.sin(now / 900 + s.p)); ctx.fillStyle = ura ? "#ffb0a0" : "#fff"; ctx.fillRect(s.x, s.y, s.r, s.r); }); ctx.globalAlpha = 1;
+    ctx.fillStyle = ura ? "#24080c" : "#140e24"; ctx.beginPath(); ctx.moveTo(0, GROUND); for (let x = 0; x <= W; x += 30) ctx.lineTo(x, GROUND - 8 - Math.sin(x * 0.05) * 6); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = ura ? "#3a1016" : "#261a3a"; ctx.fillRect(0, GROUND, W, H - GROUND);
     if (boss && boss.hp > 0) drawBoss(now);
     foes.forEach((f) => drawFoe(f, now));
     stones.forEach((st) => { ctx.save(); ctx.shadowColor = STONE[st.k]; ctx.shadowBlur = 10; ctx.fillStyle = STONE[st.k]; ctx.beginPath(); ctx.moveTo(st.x, st.y - 8); ctx.lineTo(st.x + 7, st.y); ctx.lineTo(st.x, st.y + 8); ctx.lineTo(st.x - 7, st.y); ctx.closePath(); ctx.fill(); ctx.fillStyle = "rgba(255,255,255,0.7)"; ctx.fillRect(st.x - 2, st.y - 3, 2, 3); ctx.restore(); });
@@ -420,9 +439,10 @@
     if (state === "play" && stage < BOSS && banner <= 0) { const p = Math.max(0, Math.min(1, (stT - 2) / STAGE_T)); ctx.fillStyle = "rgba(0,0,0,0.5)"; ctx.fillRect(40, 10, W - 80, 6); ctx.fillStyle = "#ffd36a"; ctx.fillRect(41, 11, (W - 82) * p, 4); }
     if (banner > 0 && state === "play") {
       ctx.globalAlpha = Math.min(1, banner * 2); ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillStyle = stage >= BOSS ? "#ff6a5a" : "#ffd36a"; ctx.font = "900 24px sans-serif"; ctx.fillText(t().stageMsg(stage), W / 2, 180);
-      ctx.fillStyle = "#fff"; ctx.font = "900 20px sans-serif"; ctx.fillText(t().stName[stage - 1], W / 2, 212);
-      ctx.fillStyle = "#d8ccf0"; ctx.font = "700 14px sans-serif"; ctx.fillText(t().stSub[stage - 1], W / 2, 240); ctx.globalAlpha = 1;
+      if (ura && stage === 1 && banner > 1.8) { ctx.fillStyle = "#ff6a5a"; ctx.font = "900 20px sans-serif"; ctx.fillText(t().uraCome, W / 2, 140); }
+      ctx.fillStyle = stage >= BOSS || ura ? "#ff6a5a" : "#ffd36a"; ctx.font = "900 24px sans-serif"; ctx.fillText(t().stageMsg(stage, ura), W / 2, 180);
+      ctx.fillStyle = "#fff"; ctx.font = "900 20px sans-serif"; ctx.fillText(ura && stage >= BOSS ? t().uraBoss : t().stName[stage - 1], W / 2, 212);
+      ctx.fillStyle = "#d8ccf0"; ctx.font = "700 14px sans-serif"; ctx.fillText(ura && stage >= BOSS ? t().uraSub : t().stSub[stage - 1], W / 2, 240); ctx.globalAlpha = 1;
     }
     if (won) { ctx.fillStyle = "hsl(" + (now / 4 % 360) + ",95%,70%)"; ctx.font = "900 30px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(t().win, W / 2, 200); }
   }
@@ -445,8 +465,8 @@
     ["pointerup", "pointercancel", "pointerleave"].forEach((ev) => b.addEventListener(ev, () => { if (btnDir === Number(b.dataset.m)) btnDir = 0; }));
   });
   function gameKey(e) { if (["ArrowLeft", "ArrowRight", "KeyA", "KeyD"].includes(e.code)) e.preventDefault(); }
-  function rankOf() { if (won) return t().ranks[4]; return t().ranks[stage <= 2 ? 0 : stage <= 4 ? 1 : stage === 5 ? 2 : 3]; }
-  function resultInfo() { return won ? { head: t().win, score, unit: t().unit, rank: rankOf(), detail: t().winDetail(lives) } : { head: t().head, score, unit: t().unit, rank: rankOf(), detail: t().detail(stage), bad: true }; }
+  function rankOf() { if (won) return t().ranks[6]; if (ura) return t().ranks[stage >= BOSS ? 5 : 4]; return t().ranks[stage <= 2 ? 0 : stage <= 4 ? 1 : stage === 5 ? 2 : 3]; }
+  function resultInfo() { return won ? { head: t().win, score, unit: t().unit, rank: rankOf(), detail: t().winDetail(lives) } : { head: t().head, score, unit: t().unit, rank: rankOf(), detail: t().detail(t().stLabel(stage, ura)), bad: true }; }
   function finish() { const nb = score > best; if (nb) { best = score; store.set(KEY + "-best", String(best)); } openResult(nb, 900); }
   function startGame() { countdown(() => { init(); state = "play"; fireT = 0.5; survAcc = 0; drawStats(); }); }
   function gameReset() { init(); banner = 0; drawStats(); cancelAnimationFrame(raf); lastT = performance.now(); raf = requestAnimationFrame(loop); }
