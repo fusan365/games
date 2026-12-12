@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>魔弓の的あて</title>
+<title>ゴールデンバットの襲来</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
@@ -12,7 +12,7 @@
     --bg: #0f0d16; --panel: #1c1828; --panel2: #2d2740;
     --text: #f0ecf8; --sub: #a49cb8; --accent: #b98cff; --accent2: #6ee7ff;
     --ok: #7fd6a0; --bad: #ff6f7d; --btn: #2f3570; --btn2: #222656; --btnShadow: #14173a;
-    --bg:#0d120c; --panel:#18221a; --panel2:#2a3a2c; --accent:#ffcf4a; --accent2:#9be36b; --btn:#3a5a2c; --btn2:#26401c; --btnShadow:#101c0a;
+    --bg:#0e0a16; --panel:#1c1628; --panel2:#2e2442; --accent:#ffd23a; --accent2:#c9a0ff; --btn:#3a2a5a; --btn2:#261a40; --btnShadow:#120a20;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
   html, body { height: 100%; }
@@ -64,23 +64,14 @@
   .rcard .newbest { color: var(--ok); font-weight: 700; margin-top: 8px; display: none; }
   .rcard button { margin-top: 18px; width: 100%; padding: 16px; font-size: 20px; font-weight: 700; font-family: inherit;
     border: none; border-radius: 14px; background: var(--accent); color: #140a24; cursor: pointer; }
-  .arena { background: radial-gradient(ellipse at 50% 30%, #2c4a2a 0%, #0c160c 75%); padding: 8px; }
+  .arena { background: radial-gradient(ellipse at 50% 30%, #3a2a5a 0%, #0e0a16 75%); padding: 8px; }
   .field { position: relative; flex: 1; width: 100%; min-height: 0; border-radius: 18px; overflow: hidden; cursor: crosshair; touch-action: none;
-    background: radial-gradient(circle at 20% 15%, rgba(255,240,160,0.18), transparent 40%),
-      linear-gradient(180deg, #1d3324 0%, #142618 55%, #0e1a0e 100%); box-shadow: inset 0 0 0 2px #2f4a2a, inset 0 0 40px rgba(0,0,0,0.6); }
-  .field::before { content: ""; position: absolute; inset: 0; opacity: 0.35;
-    background: repeating-linear-gradient(90deg, transparent 0 46px, rgba(0,0,0,0.25) 46px 50px), repeating-linear-gradient(0deg, transparent 0 60px, rgba(255,255,255,0.03) 60px 62px); }
-  .tgt { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; display: none;
-    background: radial-gradient(circle, #fff6c8 0 6%, #ffcf4a 6% 18%, #7a1e1e 18% 21%, #f3e4c0 21% 47%, #7a1e1e 47% 51%, #2f6cb8 51% 96%, #1b3d6e 96% 100%);
-    box-shadow: 0 0 18px 4px rgba(255,210,90,0.45), 0 0 0 3px rgba(255,236,170,0.5); }
-  .tgt.show { display: block; }
-  .pop { position: absolute; transform: translate(-50%, -50%); font-weight: 900; font-size: 22px; pointer-events: none; white-space: nowrap;
-    text-shadow: 0 2px 0 #000, 0 0 10px rgba(0,0,0,0.8); animation: up 0.9s ease-out forwards; z-index: 5; }
-  .pop.g1 { color: #ffe27a; font-size: 26px; } .pop.g2 { color: #9be36b; } .pop.g3 { color: #8fd0ff; } .pop.g0 { color: #ff8a8a; }
-  @keyframes up { to { transform: translate(-50%, -140%); opacity: 0; } }
-  .hole { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #ffeaa0; box-shadow: 0 0 10px 3px rgba(255,220,120,0.8);
-    pointer-events: none; animation: fade 0.6s forwards; }
-  @keyframes fade { to { opacity: 0; transform: scale(2.2); } }
+    background: #120a24; box-shadow: inset 0 0 0 2px #3a2a5a; }
+  .field canvas { position: absolute; left: 0; top: 0; display: block; }
+  .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .stat .value { font-size: 20px; }
+  #lf { color: #ff6a7a; letter-spacing: -1px; }
+  #kl { font-size: 17px; }
   @media (max-height: 700px) {
     .hint { display: none; }
     .game { gap: 7px; padding: 10px 14px 12px; }
@@ -108,10 +99,10 @@
       <option value="top">🏠 Top</option>
     </select>
   </header>
-  <section class="stats"><div class="stat"><div class="label" data-i18n="round">的</div><div class="value" id="rd">0</div></div><div class="stat"><div class="label" data-i18n="score">得点</div><div class="value" id="sc">0</div></div><div class="stat"><div class="label" data-i18n="last">判定</div><div class="value" id="ls">0</div></div></section>
+  <section class="stats"><div class="stat"><div class="label" data-i18n="kills">討伐</div><div class="value" id="kl">0</div></div><div class="stat"><div class="label" data-i18n="score">得点</div><div class="value" id="sc">0</div></div><div class="stat"><div class="label" data-i18n="life">ライフ</div><div class="value" id="lf">♥♥♥</div></div><div class="stat"><div class="label" data-i18n="time">残り</div><div class="value" id="tm">30</div></div></section>
 
   <div class="arena" id="arena">
-    <div class="field" id="field"><div class="tgt" id="tgt"></div></div>
+    <div class="field" id="field"><canvas id="cv"></canvas></div>
     <button class="overlay" id="overlay" type="button"><span class="big" id="ovBig"></span><span class="small" id="ovSmall"></span></button>
   </div>
   <p class="hint" id="hint" data-i18n="hint"></p>
@@ -205,78 +196,179 @@
   }
 
   /* ===== ゲーム本体 ===== */
-  const KEY = "target";
-  const TITLE = { ja: "魔弓の<span>的あて</span>", en: "Magic <span>Archery</span>" };
-  const N = 15;
+  const KEY = "goldenbat";
+  const TITLE = { ja: "ゴールデンバットの<span>襲来</span>", en: "Golden Bat <span>Raid</span>" };
+  const GOAL = 100, LIVES = 3, SONIC_STEP = 0.2;
+  /* コウモリの色：得点・速さ・出やすさ・画面にいる時間 */
+  const KINDS = [
+    { id: "black", body: "#1c1822", wing: "#2c2634", eye: "#ff3a3a", pts: 10, sp: 1.0, w: 30, life: [4, 5.2] },
+    { id: "blue", body: "#2f5fd0", wing: "#1f3f98", eye: "#fff", pts: 20, sp: 1.3, w: 24, life: [3.4, 4.4] },
+    { id: "green", body: "#2fae4a", wing: "#1d7a32", eye: "#fff", pts: 30, sp: 1.6, w: 19, life: [2.8, 3.7] },
+    { id: "white", body: "#eeeef6", wing: "#b8b8cc", eye: "#d03a6a", pts: 50, sp: 2.0, w: 12, life: [2.3, 3.1] },
+    { id: "red", body: "#e0283a", wing: "#9a1424", eye: "#ffe040", pts: 80, sp: 2.4, w: 10, life: [1.9, 2.6] },
+    { id: "gold", body: "#ffd23a", wing: "#d89a10", eye: "#7a1a00", pts: 150, sp: 2.9, w: 5, life: [1.5, 2.1] }
+  ];
   const T = {
-    ja: { best: "ベスト", round: "的", score: "得点", last: "判定",
-      hint: "縮んでいく的の中心をタップ。小さくなるほど得点アップ。消える前に射抜こう",
-      startSub: "魔法の的が現れては縮んでいく。\n中心に近いほど高得点、\n小さくなってから当てるほど倍率アップ！\n全15本で合計点を競おう。",
-      g1: "ど真ん中！", g2: "いいね", g3: "かすった", g0: "はずれ", late: "時間切れ",
-      head: "15本を射ち終えた", unit: "点",
-      detail: (a, b, c) => "ど真ん中 " + a + " ／ いいね " + b + " ／ かすった " + c,
-      ranks: ["的を外す者", "見習い射手", "弓の名手", "魔弓の射手", "伝説の狩人"] },
-    en: { best: "Best", round: "Target", score: "Score", last: "Last",
-      hint: "Tap the center of the shrinking target. The smaller it is, the more you score",
-      startSub: "Magic targets appear and shrink.\nThe closer to the center, the more points,\nand the smaller the target, the bigger the bonus!\n15 shots. Go for a high score.",
-      g1: "Bullseye!", g2: "Good", g3: "Graze", g0: "Miss", late: "Too late",
-      head: "All 15 shots fired", unit: "pts",
-      detail: (a, b, c) => "Bullseye " + a + " / Good " + b + " / Graze " + c,
-      ranks: ["Target Misser", "Apprentice Archer", "Skilled Bowman", "Magic Archer", "Legendary Hunter"] }
+    ja: { best: "ハイスコア", kills: "討伐", score: "得点", life: "ライフ", time: "時間",
+      hint: "コウモリを100体倒せ！止まって超音波を出したら、1秒以内に倒そう",
+      startSub: "コウモリの群れが襲来！\nタップして討伐しよう。\n黒10・青20・緑30点\n白50・赤80・金150点\n高得点ほど速く、すぐ逃げる。\n止まって超音波を出したら要注意！\n1秒で5段階になりライフが減る。\nライフ3つで100体倒せばクリア！",
+      miss: "はずれ", head: "100体討伐！", lose: "超音波にやられた…", ouch: "ライフ -1", unit: "点",
+      names: { black: "黒", blue: "青", green: "緑", white: "白", red: "赤", gold: "金" },
+      detail: (n, g, s, l) => "討伐 " + n + " 体 ／ ゴールデンバット " + g + " 体<br>タイム " + s + " 秒" + (l >= 0 ? " ／ 残りライフ " + l + "（+" + l * 500 + "点）" : ""),
+      ranks: ["コウモリに追われる者", "見習いハンター", "夜の狩人", "コウモリ退治の名人", "伝説のバットハンター"] },
+    en: { best: "High score", kills: "Defeated", score: "Score", life: "Life", time: "Time",
+      hint: "Defeat 100 bats! When one stops to fire ultrasound, take it out within a second",
+      startSub: "A swarm of bat monsters attacks!\nTap the bats to defeat them.\nBlack 10 · Blue 20 · Green 30\nWhite 50 · Red 80 · Gold 150\nHigher-value bats are faster and escape sooner.\nWatch out when one stops to fire ultrasound!\nIt hits level 5 in 1 second and costs a life.\n3 lives. Defeat 100 bats to clear!",
+      miss: "Miss", head: "100 bats defeated!", lose: "Knocked out by ultrasound…", ouch: "Life -1", unit: "pts",
+      names: { black: "Black", blue: "Blue", green: "Green", white: "White", red: "Red", gold: "Gold" },
+      detail: (n, g, s, l) => "Defeated " + n + " / Golden Bats " + g + "<br>Time " + s + " s" + (l >= 0 ? " / Lives left " + l + " (+" + l * 500 + " pts)" : ""),
+      ranks: ["Bat Bait", "Apprentice Hunter", "Night Hunter", "Bat-Busting Master", "Legendary Bat Hunter"] }
   };
   let best = Number(store.get(KEY + "-best")) || 0;
-  let idx = 0, score = 0, last = "-", tgt = null, raf = 0, cnt = [0, 0, 0];
-  const F = $("field"), TG = $("tgt");
+  const F = $("field"), cv = $("cv"); let ctx = cv.getContext("2d"), FW = 300, FH = 400, U = 1;
+  function fit() {
+    FW = Math.max(1, F.clientWidth); FH = Math.max(1, F.clientHeight); U = Math.min(FW, FH) / 330;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2); cv.width = Math.round(FW * dpr); cv.height = Math.round(FH * dpr);
+    cv.style.width = FW + "px"; cv.style.height = FH + "px"; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  fit(); new ResizeObserver(fit).observe(F);
+  const STARS = Array.from({ length: 40 }, () => ({ x: Math.random(), y: Math.random() * 0.7, r: Math.random() * 1.3 + 0.4, p: Math.random() * 6 }));
+  let lives = LIVES, flash = 0, bats = [], falls = [], pops = [], kills = 0, golds = 0, score = 0, spawnT = 0, raf = 0, lastT = 0, elapsed = 0;
+  const rand = (a, b) => a + Math.random() * (b - a);
   function drawBest() { $("best").textContent = best || "--"; }
-  function drawStats() { $("rd").textContent = Math.min(idx, N) + " / " + N; $("sc").textContent = score; $("ls").textContent = last; }
-  function pop(x, y, text, cls) {
-    const p = document.createElement("div"); p.className = "pop " + cls; p.textContent = text;
-    p.style.left = x + "px"; p.style.top = y + "px"; F.appendChild(p); setTimeout(() => p.remove(), 950);
+  function drawStats() { $("lf").textContent = "♥".repeat(Math.max(0, lives)) + "♡".repeat(Math.max(0, LIVES - lives)); $("kl").textContent = kills + "/" + GOAL; $("sc").textContent = score; $("tm").textContent = Math.floor(elapsed); }
+  function pickKind() { const tot = KINDS.reduce((a, k) => a + k.w, 0); let r = Math.random() * tot; for (const k of KINDS) { r -= k.w; if (r < 0) return k; } return KINDS[0]; }
+  function spawn() {
+    const k = pickKind(), side = rnd(4), m = 30 * U;
+    let x, y; if (side === 0) { x = -m; y = rand(0.1, 0.7) * FH; } else if (side === 1) { x = FW + m; y = rand(0.1, 0.7) * FH; } else if (side === 2) { x = rand(0.1, 0.9) * FW; y = -m; } else { x = rand(0.1, 0.9) * FW; y = FH * 0.5 + rand(-0.2, 0.2) * FH; x = side === 3 ? (Math.random() < 0.5 ? -m : FW + m) : x; }
+    const tx = rand(0.2, 0.8) * FW, ty = rand(0.15, 0.75) * FH, a = Math.atan2(ty - y, tx - x);
+    bats.push({ k, x, y, a, sp: 105 * U * k.sp * rand(0.9, 1.1), sonic: 0, sT: 0, sonicCD: rand(1.2, 2.6), r: (k.id === "gold" ? 21 : 24) * U, life: rand(k.life[0], k.life[1]), age: 0, flap: Math.random() * 6, turn: rand(-2, 2), esc: false });
   }
-  function hole(x, y) { const h = document.createElement("div"); h.className = "hole"; h.style.left = x + "px"; h.style.top = y + "px"; F.appendChild(h); setTimeout(() => h.remove(), 650); }
-  function next() {
-    if (state !== "play") return;
-    if (idx >= N) { finish(); return; }
-    idx++; drawStats();
-    const w = F.clientWidth, h = F.clientHeight, r0 = Math.max(46, Math.min(w, h) * 0.22);
-    const m = r0 + 6;
-    tgt = { x: m + Math.random() * Math.max(1, w - 2 * m), y: m + Math.random() * Math.max(1, h - 2 * m), r0, t0: performance.now(), dur: Math.max(950, 2000 - (idx - 1) * 70) };
-    TG.style.left = tgt.x + "px"; TG.style.top = tgt.y + "px"; TG.classList.add("show"); size(r0);
-    cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
+  function hurt(b) {
+    lives--; flash = 0.4; bump($("arena"), "shake");
+    pops.push({ x: b.x, y: b.y + b.r * 2, s: t().ouch, c: "#ff6a6a", t: 0.9 });
+    drawStats();
   }
-  function size(r) { TG.style.width = TG.style.height = (2 * r) + "px"; }
-  function frac() { return Math.min(1, (performance.now() - tgt.t0) / tgt.dur); }
-  function tick() {
-    if (!tgt || state !== "play") return;
-    const f = frac(); size(tgt.r0 * (1 - f));
-    if (f >= 1) { const o = tgt; tgt = null; TG.classList.remove("show"); last = t().late; drawStats(); pop(o.x, o.y, last, "g0"); setTimeout(next, 450); return; }
-    raf = requestAnimationFrame(tick);
+  function update(dt) {
+    elapsed += dt;
+    const want = Math.min(7, 3 + Math.floor(kills / 15));
+    spawnT -= dt; if (state === "play" && spawnT <= 0 && bats.filter((b) => !b.esc).length < want) { spawn(); spawnT = rand(0.35, 0.7); }
+    const sonicNow = bats.filter((b) => b.sonic > 0).length;
+    for (const b of bats) {
+      b.flap += dt * (12 + b.k.sp * 6);
+      if (b.sonic > 0) {
+        b.sT += dt; b.y += Math.sin(b.flap * 0.5) * 8 * U * dt;
+        if (b.sT >= SONIC_STEP) { b.sT = 0; b.sonic++; if (b.sonic > 5) { b.sonic = 0; b.blast = 0.35; hurt(b); b.esc = true; const ex = b.x < FW / 2 ? -1 : 1; b.a = Math.atan2(rand(-0.6, -0.2), ex); b.sp *= 2.2; } }
+        continue;
+      }
+      b.age += dt;
+      if (!b.esc && b.age > 0.9 && sonicNow < (kills < 25 ? 1 : kills < 60 ? 2 : 3) && b.x > b.r * 2 && b.x < FW - b.r * 2 && b.y > b.r * 2 && b.y < FH * 0.8) { b.sonicCD -= dt; if (b.sonicCD <= 0) { b.sonicCD = rand(2.5, 4.5); if (Math.random() < 0.3 + kills / 300) { b.sonic = 1; b.sT = 0; continue; } } }
+      if (!b.esc && b.age > b.life) { b.esc = true; const ex = b.x < FW / 2 ? -1 : 1; b.a = Math.atan2(rand(-0.6, -0.2), ex); b.sp *= 2.2; }
+      if (!b.esc) {
+        if (Math.random() < dt * 1.2) b.turn = rand(-3, 3) * b.k.sp;
+        b.a += b.turn * dt;
+        const m = b.r + 4, inside = b.x > m && b.x < FW - m && b.y > m && b.y < FH * 0.85 - m;
+        if (b.age > 0.8 || inside) {
+          if (b.x < m) b.a = Math.atan2(Math.sin(b.a), Math.abs(Math.cos(b.a)));
+          if (b.x > FW - m) b.a = Math.atan2(Math.sin(b.a), -Math.abs(Math.cos(b.a)));
+          if (b.y < m) b.a = Math.atan2(Math.abs(Math.sin(b.a)), Math.cos(b.a));
+          if (b.y > FH * 0.85 - m) b.a = Math.atan2(-Math.abs(Math.sin(b.a)), Math.cos(b.a));
+        }
+      }
+      const bob = Math.sin(b.flap * 0.5) * 30 * U;
+      b.x += Math.cos(b.a) * b.sp * dt; b.y += (Math.sin(b.a) * b.sp + bob) * dt;
+      if (b.esc && (b.x < -60 || b.x > FW + 60 || b.y < -60 || b.y > FH + 60)) b.gone = true;
+    }
+    bats = bats.filter((b) => !b.gone);
+    falls.forEach((f) => { f.vy += 600 * dt; f.y += f.vy * dt; f.x += f.vx * dt; f.rot += f.vr * dt; f.t -= dt; }); falls = falls.filter((f) => f.t > 0);
+    pops.forEach((p) => p.t -= dt); pops = pops.filter((p) => p.t > 0);
+    bats.forEach((b) => { if (b.blast > 0) b.blast -= dt; }); if (flash > 0) flash -= dt;
+    if (lives <= 0) { drawStats(); finish(); return; }
+    drawStats();
+  }
+  function drawBat(b, x, y, flap, rot, alpha) {
+    const k = b.k, r = b.r, w = Math.sin(flap) * 0.6;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.globalAlpha = alpha;
+    if (k.id === "gold") { ctx.shadowColor = "#ffe27a"; ctx.shadowBlur = 16; }
+    else if (k.id === "black") { ctx.shadowColor = "rgba(200,170,255,0.7)"; ctx.shadowBlur = 8; }
+    ctx.fillStyle = k.wing;
+    [-1, 1].forEach((d) => {
+      ctx.beginPath(); ctx.moveTo(d * r * 0.3, -r * 0.15);
+      ctx.quadraticCurveTo(d * r * 1.1, -r * (0.9 + w), d * r * 1.9, -r * (0.35 + w));
+      ctx.quadraticCurveTo(d * r * 1.55, r * 0.05, d * r * 1.35, r * 0.25);
+      ctx.quadraticCurveTo(d * r * 1.1, r * 0.05, d * r * 0.95, r * 0.35);
+      ctx.quadraticCurveTo(d * r * 0.7, r * 0.15, d * r * 0.5, r * 0.4);
+      ctx.quadraticCurveTo(d * r * 0.35, r * 0.2, d * r * 0.25, r * 0.3); ctx.closePath(); ctx.fill();
+    });
+    ctx.shadowBlur = 0; ctx.fillStyle = k.body;
+    ctx.beginPath(); ctx.ellipse(0, r * 0.05, r * 0.45, r * 0.55, 0, 0, 7); ctx.fill();
+    [-1, 1].forEach((d) => { ctx.beginPath(); ctx.moveTo(d * r * 0.12, -r * 0.4); ctx.lineTo(d * r * 0.38, -r * 0.85); ctx.lineTo(d * r * 0.4, -r * 0.3); ctx.closePath(); ctx.fill(); });
+    ctx.fillStyle = k.eye; [-1, 1].forEach((d) => { ctx.beginPath(); ctx.ellipse(d * r * 0.17, -r * 0.08, r * 0.1, r * 0.08, d * 0.4, 0, 7); ctx.fill(); });
+    ctx.fillStyle = "#fff"; [-1, 1].forEach((d) => { ctx.beginPath(); ctx.moveTo(d * r * 0.1, r * 0.18); ctx.lineTo(d * r * 0.04, r * 0.18); ctx.lineTo(d * r * 0.07, r * 0.3); ctx.closePath(); ctx.fill(); });
+    ctx.restore();
+  }
+  function drawSonic(b, now) {
+    const lv = b.blast > 0 ? 6 : b.sonic, frac = b.blast > 0 ? 1 : b.sT / SONIC_STEP;
+    const cols = ["#ffe27a", "#ffc04a", "#ff8a3a", "#ff4a3a", "#ff1a4a", "#ff0040"];
+    ctx.save(); ctx.translate(b.x, b.y);
+    for (let i = 0; i < lv; i++) {
+      const rr = b.r * (0.9 + i * 0.55 + frac * 0.4), amp = 2 + i * 1.2 + (b.blast > 0 ? 3 : 0);
+      ctx.strokeStyle = cols[Math.min(5, lv - 1)]; ctx.globalAlpha = 0.95 - i * 0.12; ctx.lineWidth = 2 + (lv >= 5 ? 1.5 : 0);
+      ctx.shadowColor = cols[Math.min(5, lv - 1)]; ctx.shadowBlur = 6 + lv * 2;
+      ctx.beginPath();
+      for (let j = 0; j <= 72; j++) { const an = j / 72 * Math.PI * 2, w = Math.sin(j * 1.5 + now / 60 + i) * amp; ctx.lineTo(Math.cos(an) * (rr + w), Math.sin(an) * (rr + w)); }
+      ctx.closePath(); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function draw(now) {
+    const g = ctx.createLinearGradient(0, 0, 0, FH); g.addColorStop(0, "#120a24"); g.addColorStop(0.6, "#2a1a46"); g.addColorStop(1, "#3a2a2a");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, FW, FH);
+    STARS.forEach((s) => { ctx.globalAlpha = 0.3 + 0.6 * Math.abs(Math.sin(now / 900 + s.p)); ctx.fillStyle = "#fff"; ctx.fillRect(s.x * FW, s.y * FH, s.r, s.r); }); ctx.globalAlpha = 1;
+    ctx.save(); ctx.shadowColor = "#fff6c8"; ctx.shadowBlur = 30; ctx.fillStyle = "#fff4c0"; ctx.beginPath(); ctx.arc(FW * 0.78, FH * 0.16, 26 * U, 0, 7); ctx.fill(); ctx.restore();
+    ctx.fillStyle = "#1a1020"; ctx.beginPath(); ctx.moveTo(0, FH);
+    for (let i = 0; i <= 12; i++) { const x = i / 12 * FW; ctx.lineTo(x, FH * (0.86 + ((i * 37) % 5) / 60) - (i % 3 === 1 ? 40 * U : 0)); } ctx.lineTo(FW, FH); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#24162a"; ctx.fillRect(FW * 0.12, FH * 0.72, 14 * U, FH * 0.3); ctx.beginPath(); ctx.moveTo(FW * 0.12 - 8 * U, FH * 0.72); ctx.lineTo(FW * 0.12 + 7 * U, FH * 0.62); ctx.lineTo(FW * 0.12 + 22 * U, FH * 0.72); ctx.fill();
+    bats.forEach((b) => { if (b.sonic > 0 || b.blast > 0) drawSonic(b, now); });
+    bats.forEach((b) => drawBat(b, b.x, b.y, b.sonic > 0 ? b.flap * 1.6 : b.flap, b.sonic > 0 ? 0 : Math.max(-0.4, Math.min(0.4, Math.cos(b.a) * 0.15)), 1));
+    bats.forEach((b) => { if (b.sonic > 0) { const c = ["#ffe27a", "#ffc04a", "#ff8a3a", "#ff4a3a", "#ff1a4a"][b.sonic - 1]; ctx.fillStyle = c; ctx.font = "900 " + Math.round(14 * Math.max(0.9, U)) + "px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.strokeStyle = "rgba(0,0,0,0.75)"; ctx.lineWidth = 3; const s = "!".repeat(Math.min(3, Math.ceil(b.sonic / 2))) + " " + b.sonic + "/5"; ctx.strokeText(s, b.x, b.y - b.r * 1.35); ctx.fillText(s, b.x, b.y - b.r * 1.35); } });
+    if (flash > 0) { ctx.fillStyle = "rgba(255,40,60," + flash * 0.8 + ")"; ctx.fillRect(0, 0, FW, FH); }
+    falls.forEach((f) => drawBat(f.b, f.x, f.y, 0.5, f.rot, Math.min(1, f.t * 2)));
+    pops.forEach((p) => { ctx.globalAlpha = Math.min(1, p.t * 2); ctx.fillStyle = p.c; ctx.font = "900 " + Math.round(20 * Math.max(0.8, U)) + "px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.strokeStyle = "rgba(0,0,0,0.7)"; ctx.lineWidth = 4; ctx.strokeText(p.s, p.x, p.y - (0.9 - p.t) * 40); ctx.fillText(p.s, p.x, p.y - (0.9 - p.t) * 40); }); ctx.globalAlpha = 1;
+    if (state === "play") { ctx.fillStyle = "rgba(0,0,0,0.45)"; ctx.fillRect(10, 8, FW - 20, 6); ctx.fillStyle = "#ffd23a"; ctx.fillRect(11, 9, (FW - 22) * Math.min(1, kills / GOAL), 4); }
+  }
+  function loop(now) {
+    raf = requestAnimationFrame(loop);
+    const dt = Math.min(0.04, (now - lastT) / 1000); lastT = now;
+    if (state === "play" || state === "clear") update(dt);
+    draw(now);
   }
   function shoot(x, y) {
-    if (!tgt) return;
-    const f = frac(), r = tgt.r0 * (1 - f), d = Math.hypot(x - tgt.x, y - tgt.y), t0 = tgt;
-    tgt = null; cancelAnimationFrame(raf); TG.classList.remove("show"); hole(x, y);
-    let base = 0, g = 0;
-    if (d <= r) { const z = d / r; if (z < 0.2) { base = 100; g = 1; } else if (z < 0.5) { base = 60; g = 2; } else { base = 30; g = 3; } cnt[g - 1]++; }
-    const pts = Math.round(base * (1 + f));
-    score += pts; last = g ? String(pts) : "0"; drawStats();
-    pop(t0.x, t0.y - 10, g ? t()["g" + g] + " +" + pts : t().g0, "g" + g);
-    setTimeout(next, 450);
+    let hit = null, hd = 1e9;
+    for (const b of bats) { const d = Math.hypot(x - b.x, (y - b.y) * 1.3); if (d < b.r * 1.5 && d < hd) { hd = d; hit = b; } }
+    if (!hit) { pops.push({ x, y, s: t().miss, c: "#c8b8e8", t: 0.6 }); return; }
+    hit.gone = true; bats = bats.filter((b) => b !== hit);
+    kills++; score += hit.k.pts; if (hit.k.id === "gold") golds++;
+    falls.push({ b: hit, x: hit.x, y: hit.y, vx: rand(-40, 40), vy: -120, rot: 0, vr: rand(-8, 8), t: 0.9 });
+    pops.push({ x: hit.x, y: hit.y - hit.r, s: "+" + hit.k.pts, c: hit.k.id === "gold" ? "#ffe27a" : hit.k.id === "black" ? "#d8c8ff" : hit.k.body, t: 0.9 });
+    drawStats();
+    if (kills >= GOAL) { score += lives * 500; drawStats(); bats.forEach((b) => { b.esc = true; b.sonic = 0; }); setTimeout(finish, 700); state = "clear"; }
   }
   F.addEventListener("pointerdown", (e) => {
     e.preventDefault();
     if (state !== "play") return;
     const b = F.getBoundingClientRect(); shoot(e.clientX - b.left, e.clientY - b.top);
   });
-  function rankOf(s) { const st = [500, 1000, 1500, 2000]; let i = 0; while (i < st.length && s >= st[i]) i++; return t().ranks[i]; }
-  function resultInfo() { return { head: t().head, score, unit: t().unit, rank: rankOf(score), detail: t().detail(cnt[0], cnt[1], cnt[2]) }; }
+  function rankOf() { return t().ranks[kills >= GOAL ? 4 : Math.min(3, Math.floor(kills / 25))]; }
+  function resultInfo() { const ok = kills >= GOAL; return { head: ok ? t().head : t().lose, bad: !ok, score, unit: t().unit, rank: rankOf(), detail: t().detail(kills, golds, Math.floor(elapsed), ok ? lives : -1) }; }
   function finish() {
+    state = "done";
     const nb = score > best;
     if (nb) { best = score; store.set(KEY + "-best", String(best)); }
-    openResult(nb, 300);
+    openResult(nb, 500);
   }
-  function startGame() { countdown(() => { state = "play"; idx = 0; score = 0; cnt = [0, 0, 0]; last = "-"; drawStats(); next(); }); }
-  function gameReset() { cancelAnimationFrame(raf); tgt = null; TG.classList.remove("show"); idx = 0; score = 0; last = "-"; cnt = [0, 0, 0]; drawStats(); }
+  function startGame() { countdown(() => { bats = []; falls = []; pops = []; kills = 0; golds = 0; score = 0; elapsed = 0; lives = LIVES; flash = 0; spawnT = 0; for (let i = 0; i < 3; i++) spawn(); state = "play"; drawStats(); }); }
+  function gameReset() { lives = LIVES; flash = 0; bats = []; falls = []; pops = []; kills = 0; golds = 0; score = 0; elapsed = 0; drawStats(); cancelAnimationFrame(raf); lastT = performance.now(); raf = requestAnimationFrame(loop); }
   function gameLang() {}
 
   /* ===== 起動と操作 ===== */
