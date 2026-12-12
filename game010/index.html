@@ -436,6 +436,7 @@
   $("again").addEventListener("click", reset);
   document.addEventListener("keydown", (e) => {
     if (e.target && e.target.id === "lang") return;
+    if (e.code.startsWith("Arrow") && state === "ready") { e.preventDefault(); startGame(); return; }
     if (e.repeat) return;
     if (e.code === "Space" || e.code === "Enter") {
       e.preventDefault();
@@ -480,6 +481,21 @@
     a.remove();
     s.blur();
   }, true);
+})();
+</script>
+<script>
+/* キー入力の安定化：クリック・タップでこのページにキー入力を集める（埋め込み表示でも効くように） */
+(function () {
+  function grab(e) {
+    try {
+      if (e.target && e.target.closest && e.target.closest("select")) return;
+      var a = document.activeElement;
+      if (a && a !== document.body && a.blur) a.blur();
+      window.focus();
+    } catch (err) {}
+  }
+  window.addEventListener("pointerdown", grab, true);
+  window.addEventListener("load", function () { try { window.focus(); } catch (err) {} });
 })();
 </script>
 </body>

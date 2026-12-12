@@ -217,31 +217,67 @@
   /* ===== ゲーム本体 ===== */
   const KEY = "tug";
   const TITLE = { ja: "竜と<span>綱引き</span>", en: "Dragon <span>Tug-of-War</span>" };
+  const COLORS = ["red", "blue", "green", "orange", "purple", "black", "silver", "gold", "rainbow"], LAST = COLORS.length;
   const T = {
     ja: { best: "最高勝ち数", round: "ラウンド", wins: "勝ち", tps: "連打/秒", pull: "引け！",
       hint: "ボタンを連打（PCはスペースや矢印キーも可）。赤いひもを右の青いゾーンまで引けば勝ち",
-      startSub: "勇者とレッドドラゴンの綱引き勝負！\nボタンを連打して、赤いひもを\n右の青いゾーンまで引き寄せよう。\n勝つたびに竜は強くなる。何連勝できるかな？",
+      startSub: "勇者と竜たちの綱引き勝負！\nボタンを連打して、赤いひもを\n右の青いゾーンまで引き寄せよう。\n勝つたびに、もっと強い色の竜が現れる。\nレインボードラゴンに勝てば完全勝利！",
       win: "勝利！", lose: "引きずられた…", roar: "グオォッ！", head: "竜に引きずられた", unit: "勝",
+      perfect: "完全勝利！", perfectDetail: (n) => "9頭の竜すべてに勝利！ 総連打数 " + n + " 回",
+      dname: ["レッドドラゴン", "ブルードラゴン", "グリーンドラゴン", "オレンジドラゴン", "パープルドラゴン", "ブラックドラゴン", "シルバードラゴン", "ゴールドドラゴン", "レインボードラゴン"],
+      appear: (r, d) => r + "戦目　" + d + "！",
       detail: (n, m) => "総連打数 " + n + " 回 ／ 最高 " + m + " 連打/秒",
-      ranks: ["竜に引きずられし者", "見習い騎士", "力自慢", "竜と渡り合う者", "竜を従える者"] },
+      ranks: ["竜に引きずられし者", "見習い騎士", "力自慢", "竜と渡り合う者", "七色の竜を従える者"] },
     en: { best: "Most wins", round: "Round", wins: "Wins", tps: "Taps/s", pull: "PULL!",
       hint: "Mash the button (Space or arrow keys on PC). Drag the red marker into the blue zone on the right to win",
-      startSub: "A tug-of-war between the hero and a red dragon!\nMash the button to pull the red marker\ninto the blue zone on the right.\nThe dragon grows stronger each round. How many can you win?",
+      startSub: "A tug-of-war between the hero and the dragons!\nMash the button to pull the red marker\ninto the blue zone on the right.\nEach win brings a stronger dragon of a new colour.\nBeat the Rainbow Dragon for total victory!",
       win: "Victory!", lose: "Dragged away…", roar: "ROAR!", head: "The dragon dragged you off", unit: "wins",
+      perfect: "Total victory!", perfectDetail: (n) => "Beat all 9 dragons! Total taps " + n,
+      dname: ["Red Dragon", "Blue Dragon", "Green Dragon", "Orange Dragon", "Purple Dragon", "Black Dragon", "Silver Dragon", "Gold Dragon", "Rainbow Dragon"],
+      appear: (r, d) => "Round " + r + ": " + d + "!",
       detail: (n, m) => "Total taps " + n + " / Peak " + m + " taps/s",
-      ranks: ["Dragged by a Dragon", "Squire", "Strongarm", "Dragon's Rival", "Dragon Tamer"] }
+      ranks: ["Dragged by a Dragon", "Squire", "Strongarm", "Dragon's Rival", "Master of the Rainbow Dragons"] }
   };
   let best = Number(store.get(KEY + "-best")) || 0;
-  let p = 0, round = 1, wins = 0, taps = [], total = 0, peak = 0, raf = 0, lastT = 0, surge = 0, nextSurge = 0, busy = false, msgKey = "";
+  let perfect = false, p = 0, round = 1, wins = 0, taps = [], total = 0, peak = 0, raf = 0, lastT = 0, surge = 0, nextSurge = 0, busy = false, msgKey = "";
   function drawBest() { $("best").textContent = store.get(KEY + "-best") == null ? "--" : best; }
   function tps() { const now = performance.now(); taps = taps.filter((x) => now - x < 1000); return taps.length; }
-  function drawStats() { $("rd").textContent = round; $("wn").textContent = wins; $("tp").textContent = tps(); }
+  function drawStats() { $("rd").textContent = round + "/" + LAST; $("wn").textContent = wins; $("tp").textContent = tps(); }
   function draw() {
     const w = $("track").clientWidth;
     $("mover").style.transform = "translateX(calc(-57.4% + " + (p * 0.4 * w) + "px))";
     $("bar").style.left = (50 + p * 50) + "%";
   }
-  function setMsg(k) { msgKey = k; $("msg").textContent = k ? t()[k] : ""; }
+  function setMsg(k) { msgKey = k; $("msg").textContent = k === "appear" ? t().appear(round, t().dname[round - 1]) : k ? t()[k] : ""; }
+  /* 竜の色替え：元の絵の赤いうろこだけを、ラウンドの色に塗り替える */
+  const duo = document.querySelector(".duo"), DUO_SRC = duo.src, tint = {};
+  function rgb2hsv(r, g, b) { const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; let h = 0; if (d) { if (mx === r) h = ((g - b) / d) % 6; else if (mx === g) h = (b - r) / d + 2; else h = (r - g) / d + 4; h *= 60; if (h < 0) h += 360; } return [h, mx ? d / mx : 0, mx]; }
+  function hsv2rgb(h, s, v) { const c = v * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = v - c; let r = 0, g = 0, b = 0; if (h < 60) [r, g, b] = [c, x, 0]; else if (h < 120) [r, g, b] = [x, c, 0]; else if (h < 180) [r, g, b] = [0, c, x]; else if (h < 240) [r, g, b] = [0, x, c]; else if (h < 300) [r, g, b] = [x, 0, c]; else [r, g, b] = [c, 0, x]; return [(r + m) * 255, (g + m) * 255, (b + m) * 255]; }
+  const TINT = { blue: [222, 1, 1], green: [125, 1, 0.95], orange: [28, 1, 1.12], purple: [278, 0.95, 1] };
+  function makeTint(c, img) {
+    const cv = document.createElement("canvas"); cv.width = img.naturalWidth; cv.height = img.naturalHeight;
+    const cx = cv.getContext("2d"); cx.drawImage(img, 0, 0); const d = cx.getImageData(0, 0, cv.width, cv.height), a = d.data, W2 = cv.width, lim = W2 * 0.62;
+    for (let i = 0; i < a.length; i += 4) {
+      if (a[i + 3] < 10) continue; const x = (i / 4) % W2; if (x > lim) continue;
+      const [h, s, v] = rgb2hsv(a[i] / 255, a[i + 1] / 255, a[i + 2] / 255);
+      if (!((h >= 335 || h <= 22) && s > 0.35)) continue;
+      let o;
+      if (TINT[c]) { const q = TINT[c]; o = hsv2rgb(q[0], Math.min(1, s * q[1]), Math.min(1, v * q[2])); }
+      else if (c === "black") o = hsv2rgb(265, Math.min(1, s * 0.3), Math.min(1, 0.05 + v * 0.36));
+      else if (c === "silver") o = hsv2rgb(215, s * 0.12, Math.min(1, 0.28 + v * 0.62));
+      else if (c === "gold") o = hsv2rgb(44 + (1 - v) * 8, 0.88, Math.min(1, v * 1.1 + 0.12));
+      else { const y = Math.floor(i / 4 / W2); o = hsv2rgb((x * 1.1 + y * 0.7) % 360, Math.min(1, s * 1.05), Math.min(1, v * 1.08 + 0.05)); }
+      a[i] = o[0]; a[i + 1] = o[1]; a[i + 2] = o[2];
+    }
+    cx.putImageData(d, 0, 0); return cv.toDataURL("image/png");
+  }
+  const srcImg = new Image(); srcImg.src = DUO_SRC;
+  function setDragon() {
+    const c = COLORS[Math.min(LAST, round) - 1];
+    if (c === "red") { duo.src = DUO_SRC; return; }
+    const go = () => { if (!tint[c]) tint[c] = makeTint(c, srcImg); duo.src = tint[c]; };
+    if (srcImg.complete && srcImg.naturalWidth) go(); else srcImg.onload = go;
+  }
   function pull() {
     if (state !== "play" || busy) return;
     p += 0.04; taps.push(performance.now()); total++;
@@ -249,7 +285,12 @@
     draw(); drawStats(); check();
   }
   function check() {
-    if (p >= 1) { busy = true; wins++; setMsg("win"); drawStats(); setTimeout(() => { round++; p = 0; busy = false; setMsg(""); draw(); drawStats(); armSurge(performance.now()); }, 1200); }
+    if (p >= 1) {
+      busy = true; wins++;
+      if (round >= LAST) { perfect = true; setMsg("perfect"); drawStats(); finish(); return; }
+      setMsg("win"); drawStats();
+      setTimeout(() => { if (state !== "play") return; round++; p = 0; setDragon(); setMsg("appear"); draw(); drawStats(); setTimeout(() => { if (state !== "play") return; busy = false; armSurge(performance.now()); }, 900); }, 1200);
+    }
     else if (p <= -1) { busy = true; setMsg("lose"); finish(); }
   }
   function armSurge(now) { surge = 0; nextSurge = now + 2200 + Math.random() * 2200; $("drg").classList.remove("surge"); $("roar").textContent = ""; }
@@ -259,7 +300,8 @@
     if (state !== "play" || busy) return;
     if (!surge && now > nextSurge) { surge = now + 700; $("drg").classList.add("surge"); $("roar").textContent = t().roar; }
     if (surge && now > surge) armSurge(now);
-    let v = 0.11 + 0.028 * (round - 1);
+    /* 竜の強さ：ひもを引き戻す速さ。1連打で0.04進む。ステージ9は18連打/秒で勝てる強さ（引き分けは約16連打/秒） */
+    let v = 0.11 + 0.054 * (round - 1);
     v *= surge ? 2.0 : 1 + 0.15 * Math.sin(now / 300);
     p -= v * dt; draw();
     if ((now | 0) % 6 === 0) drawStats();
@@ -268,15 +310,15 @@
   $("pull").addEventListener("pointerdown", (e) => { e.preventDefault(); if (state === "ready") { startGame(); return; } pull(); });
   $("track").addEventListener("pointerdown", (e) => { e.preventDefault(); pull(); });
   function gameKey(e) { if (["Space", "Enter", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "KeyZ", "KeyX"].includes(e.code)) { e.preventDefault(); pull(); } }
-  function rankOf(s) { const st = [1, 3, 5, 7]; let i = 0; while (i < st.length && s >= st[i]) i++; return t().ranks[i]; }
-  function resultInfo() { return { head: t().head, score: wins, unit: t().unit, rank: rankOf(wins), detail: t().detail(total, peak), bad: true }; }
+  function rankOf(s) { if (perfect) return t().ranks[4]; const st = [1, 3, 6]; let i = 0; while (i < st.length && s >= st[i]) i++; return t().ranks[i]; }
+  function resultInfo() { return perfect ? { head: t().perfect, score: wins, unit: t().unit, rank: rankOf(wins), detail: t().perfectDetail(total) } : { head: t().head, score: wins, unit: t().unit, rank: rankOf(wins), detail: t().detail(total, peak), bad: true }; }
   function finish() {
     const nb = store.get(KEY + "-best") == null || wins > best;
     if (nb) { best = wins; store.set(KEY + "-best", String(best)); }
     openResult(nb, 900);
   }
-  function startGame() { countdown(() => { state = "play"; p = 0; round = 1; wins = 0; total = 0; peak = 0; taps = []; busy = false; setMsg(""); draw(); drawStats(); lastT = performance.now(); armSurge(lastT); }); }
-  function gameReset() { p = 0; round = 1; wins = 0; busy = false; setMsg(""); armSurge(0); draw(); drawStats(); cancelAnimationFrame(raf); lastT = performance.now(); raf = requestAnimationFrame(loop); }
+  function startGame() { countdown(() => { state = "play"; perfect = false; p = 0; round = 1; setDragon(); wins = 0; total = 0; peak = 0; taps = []; busy = false; setMsg(""); draw(); drawStats(); lastT = performance.now(); armSurge(lastT); }); }
+  function gameReset() { perfect = false; p = 0; round = 1; setDragon(); wins = 0; busy = false; setMsg(""); armSurge(0); draw(); drawStats(); cancelAnimationFrame(raf); lastT = performance.now(); raf = requestAnimationFrame(loop); }
   function gameLang() { setMsg(msgKey); if (surge) $("roar").textContent = t().roar; }
   window.addEventListener("resize", draw);
 
@@ -289,7 +331,7 @@
     if (e.repeat) return;
     const go = e.code === "Space" || e.code === "Enter";
     if (go && $("result").classList.contains("show")) { e.preventDefault(); reset(); return; }
-    if (go && state === "ready") { e.preventDefault(); startGame(); return; }
+    if ((go || e.code.startsWith("Arrow")) && state === "ready") { e.preventDefault(); startGame(); return; }
     if (typeof gameKey === "function") gameKey(e);
   });
   $("lang").addEventListener("change", (e) => {
@@ -325,6 +367,21 @@
     a.remove();
     s.blur();
   }, true);
+})();
+</script>
+<script>
+/* キー入力の安定化：クリック・タップでこのページにキー入力を集める（埋め込み表示でも効くように） */
+(function () {
+  function grab(e) {
+    try {
+      if (e.target && e.target.closest && e.target.closest("select")) return;
+      var a = document.activeElement;
+      if (a && a !== document.body && a.blur) a.blur();
+      window.focus();
+    } catch (err) {}
+  }
+  window.addEventListener("pointerdown", grab, true);
+  window.addEventListener("load", function () { try { window.focus(); } catch (err) {} });
 })();
 </script>
 </body>
