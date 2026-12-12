@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>ルーン崩し</title>
+<title>Jailbreak</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
@@ -207,32 +207,40 @@
   function grabKeys() { try { window.focus(); const c = document.getElementById("cv"); if (c) c.focus({ preventScroll: true }); } catch (err) {} }
   window.addEventListener("pointerdown", grabKeys, true);
   window.addEventListener("blur", () => { for (const k in held) held[k] = false; });
-  const KEY = "breakout";
-  const TITLE = { ja: "ルーン<span>崩し</span>", en: "Rune <span>Breaker</span>" };
+  const KEY = "jailbreak";
+  const TITLE = { ja: "Jail<span>break</span>", en: "Jail<span>break</span>" };
+  const STAGES = 9;
+  const BG = Array.from({ length: STAGES }, (_, i) => { const im = new Image(); im.src = "bg0" + (i + 1) + ".jpg"; return im; });
   const W = 300, H = 420, COLS = 8, BW = 33, BH = 14, BX = (W - COLS * BW - (COLS - 1) * 3) / 2, BY = 56;
-  const ROWC = ["#e0505a", "#f08a3a", "#f0c43a", "#6ad06a", "#4ab0e0", "#8a6ae0", "#d06ac0"];
+  const ROWC = ["#8a7c6c", "#7c7066", "#8f8270", "#746a60", "#857868", "#6e665e", "#807262"];
   const RUNES = "ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ";
   const T = {
-    ja: { best: "ハイスコア", score: "得点", level: "面", lives: "残り",
+    ja: { best: "ハイスコア", score: "得点", level: "ステージ", lives: "残り",
       hint: "画面をドラッグ（PCは←→キー）で杖を動かす。タップかスペースで魔法球を放つ",
-      startSub: "魔法の杖で光の球を打ち返し、\nルーン石のブロックをすべて壊そう。\n金色の石は2回当てると壊れる。\n落ちてくるアイテムを杖で取ろう！\n✦球が増える　⟷杖が長くなる　▬ガード\n球を3回落とすとゲームオーバー。",
+      startSub: "仲間たちが魔王の牢獄に捕らわれた！\n魔法球で牢の壁を打ち崩し、\n9つの牢から仲間を救出しよう。\n鉄の扉は2回当てると壊れる。\n✦球が増える ⟷杖が長く ▬ガード\n球を3回落とすとゲームオーバー。",
       multi: "✦ 魔法球が増えた！", wide: "⟷ 杖が長くなった！", guard: "▬ ガード出現！",
-      launch: "タップで発射", clear: "面クリア！", head: "ゲームオーバー", unit: "点",
-      detail: (lv, b) => lv + " 面まで到達 ／ 壊した石 " + b + " 個",
-      ranks: ["石につまずく者", "見習い魔術師", "ルーン使い", "石砕きの魔導士", "ルーンの覇者"] },
+      launch: "タップで発射", rescued: "救出成功！", allDone: "全員救出完了！", head: "ゲームオーバー", unit: "点",
+      names: ["盗賊 ミラ", "ドワーフの戦士 ボルグ", "エルフの射手 リーフィア", "僧侶 アルト", "魔女 ネル", "騎士 ガレス", "聖女 セレナ", "王女 エリス", "国王"],
+      cell: (n) => "牢 " + n + " ／ 9",
+      detail: (n) => "救出した仲間 " + n + " ／ 9 人",
+      winDetail: (l) => "9人全員を救出！ 残り " + l + "（+" + l * 1000 + "点）",
+      ranks: ["見張りに見つかった者", "牢の鍵開け見習い", "脱獄の名人", "牢獄の解放者", "伝説の救出者"] },
     en: { best: "High score", score: "Score", level: "Stage", lives: "Lives",
       hint: "Drag (or ← → keys) to move the staff. Tap or press Space to launch the orb",
-      startSub: "Bounce the glowing orb with your staff\nand break every rune stone.\nGold stones need two hits.\nCatch falling items with your staff!\n✦ More orbs  ⟷ Longer staff  ▬ Guard\nDrop the orb 3 times and it's game over.",
+      startSub: "Your friends are locked in the Demon Lord's dungeon!\nBreak down the prison walls with your orb\nand rescue them from all 9 cells.\nIron doors need two hits.\n✦ More orbs  ⟷ Longer staff  ▬ Guard\nDrop the orb 3 times and it's game over.",
       multi: "✦ More orbs!", wide: "⟷ Longer staff!", guard: "▬ Guard up!",
-      launch: "Tap to launch", clear: "Stage clear!", head: "Game over", unit: "pts",
-      detail: (lv, b) => "Reached stage " + lv + " / Stones broken " + b,
-      ranks: ["Stone Stumbler", "Apprentice Mage", "Rune Caster", "Stone Breaker", "Lord of Runes"] }
+      launch: "Tap to launch", rescued: "Rescued!", allDone: "Everyone rescued!", head: "Game over", unit: "pts",
+      names: ["Mira the Thief", "Borg the Dwarf Warrior", "Lyria the Elf Archer", "Alto the Monk", "Nell the Witch", "Sir Gareth the Knight", "Serena the Saint", "Princess Elise", "The King"],
+      cell: (n) => "Cell " + n + " / 9",
+      detail: (n) => "Friends rescued " + n + " / 9",
+      winDetail: (l) => "All 9 rescued! Lives left " + l + " (+" + l * 1000 + " pts)",
+      ranks: ["Caught by the Guards", "Apprentice Lockpick", "Escape Artist", "Dungeon Liberator", "Legendary Rescuer"] }
   };
   let best = Number(store.get(KEY + "-best")) || 0;
   const cv = $("cv"); let ctx = fitCanvas(cv, W, H);
-  let score = 0, level = 1, lives = 3, broken = 0, bricks = [], pad = { x: W / 2, w: 58 }, balls = [], stuck = true, items = [], wideT = 0, guard = 0, raf = 0, lastT = 0, banner = "", bannerT = 0, parts = [];
+  let won = false, rescueT = 0, score = 0, level = 1, lives = 3, broken = 0, bricks = [], pad = { x: W / 2, w: 58 }, balls = [], stuck = true, items = [], wideT = 0, guard = 0, raf = 0, lastT = 0, banner = "", bannerT = 0, parts = [];
   function drawBest() { $("best").textContent = best || "--"; }
-  function drawStats() { $("sc").textContent = score; $("lv").textContent = level; $("lf").textContent = "●".repeat(Math.max(0, lives)) || "0"; }
+  function drawStats() { $("sc").textContent = score; $("lv").textContent = level + "/" + STAGES; $("lf").textContent = "●".repeat(Math.max(0, lives)) || "0"; }
   function makeLevel() {
     bricks = []; const rows = Math.min(7, 4 + level);
     for (let r = 0; r < rows; r++) for (let c = 0; c < COLS; c++) {
@@ -242,7 +250,7 @@
     }
     resetBall();
   }
-  function speed() { return 210 + (level - 1) * 22; }
+  function speed() { return 210 + (level - 1) * 16; }
   function resetBall() { stuck = true; balls = [{ x: pad.x, y: 392, vx: 0, vy: 0, r: 5 }]; items = []; }
   const ITEM = { multi: { c: "#4ab0ff", g: "✦" }, wide: { c: "#5ad06a", g: "⟷" }, guard: { c: "#b07aff", g: "▬" } };
   function dropItem(x, y) { if (Math.random() > 0.16) return; const k = ["multi", "wide", "guard"][Math.floor(Math.random() * 3)]; items.push({ x, y, k }); }
@@ -289,19 +297,28 @@
     }
     balls = balls.filter((b) => !b.dead);
     if (!balls.length) { lives--; wideT = 0; drawStats(); if (lives <= 0) { finish(); return; } resetBall(); return; }
-    if (bricks.every((b) => b.hp <= 0)) { level++; score += 200; banner = "clear"; bannerT = 1.4; drawStats(); makeLevel(); }
+    if (bricks.every((b) => b.hp <= 0)) { score += 300; balls = []; items = []; rescueT = 2.8; state = "rescue"; drawStats(); }
   }
   function draw() {
     const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#1a1424"); g.addColorStop(1, "#0a0c14"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = "rgba(255,255,255,0.04)"; for (let y = 30; y < H; y += 24) for (let x = (y / 24 % 2) * 20; x < W; x += 40) ctx.strokeRect(x, y, 40, 24);
-    ctx.fillStyle = "#3a2c1a"; ctx.fillRect(0, 0, W, 22); ctx.fillStyle = "#c89a4a"; ctx.fillRect(0, 20, W, 2);
+    const im = BG[Math.min(STAGES, level) - 1];
+    if (im.complete && im.naturalWidth) { const sc = Math.max(W / im.naturalWidth, H / im.naturalHeight), iw = im.naturalWidth * sc, ih = im.naturalHeight * sc; ctx.drawImage(im, (W - iw) / 2, (H - ih) / 2, iw, ih); }
+    if (state === "rescue") { drawRescue(); return; }
+    ctx.fillStyle = "rgba(8,6,12,0.5)"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#2a2420"; ctx.fillRect(0, 0, W, 22); ctx.fillStyle = "#6a5a4a"; ctx.fillRect(0, 20, W, 2);
+    ctx.fillStyle = "#d8c8a8"; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(t().cell(Math.min(STAGES, level)), W / 2, 11);
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     for (const b of bricks) {
       if (b.hp <= 0) continue;
-      const col = b.gold ? (b.hp > 1 ? "#ffd84a" : "#b08a2a") : ROWC[b.r];
-      ctx.fillStyle = col; ctx.fillRect(b.x, b.y, BW, BH);
-      ctx.fillStyle = "rgba(255,255,255,0.3)"; ctx.fillRect(b.x, b.y, BW, 3); ctx.fillStyle = "rgba(0,0,0,0.3)"; ctx.fillRect(b.x, b.y + BH - 3, BW, 3);
-      ctx.fillStyle = "rgba(20,10,0,0.55)"; ctx.font = "bold 11px serif"; ctx.fillText(b.g, b.x + BW / 2, b.y + BH / 2 + 1);
+      if (b.gold) {
+        ctx.fillStyle = b.hp > 1 ? "#4a4f5c" : "#3a3236"; ctx.fillRect(b.x, b.y, BW, BH);
+        ctx.fillStyle = b.hp > 1 ? "#9aa2b4" : "#7a5a4a"; for (let k = 1; k < 5; k++) ctx.fillRect(b.x + k * BW / 5 - 1, b.y + 1, 2, BH - 2);
+        ctx.fillRect(b.x, b.y + BH / 2 - 1, BW, 2); ctx.strokeStyle = "#20222a"; ctx.lineWidth = 1; ctx.strokeRect(b.x + 0.5, b.y + 0.5, BW - 1, BH - 1);
+      } else {
+        ctx.globalAlpha = 0.93; ctx.fillStyle = ROWC[b.r]; ctx.fillRect(b.x, b.y, BW, BH); ctx.globalAlpha = 1;
+        ctx.fillStyle = "rgba(255,240,210,0.22)"; ctx.fillRect(b.x, b.y, BW, 2); ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.fillRect(b.x, b.y + BH - 2, BW, 2);
+        ctx.strokeStyle = "rgba(30,20,10,0.45)"; ctx.lineWidth = 1; ctx.beginPath(); const cx0 = b.x + 6 + (b.g.charCodeAt(0) % 18); ctx.moveTo(cx0, b.y + 2); ctx.lineTo(cx0 + 3, b.y + 7); ctx.lineTo(cx0 + 1, b.y + BH - 2); ctx.stroke();
+      }
     }
     const pg = ctx.createLinearGradient(0, 398, 0, 408); pg.addColorStop(0, "#ffe08a"); pg.addColorStop(1, "#8a5a1a");
     ctx.fillStyle = pg; ctx.beginPath(); ctx.roundRect(pad.x - pad.w / 2, 398, pad.w, 9, 4); ctx.fill();
@@ -314,10 +331,27 @@
     if (bannerT > 0) { ctx.fillStyle = "#ffd84a"; ctx.font = banner === "clear" ? "900 26px sans-serif" : "900 18px sans-serif"; ctx.fillText(t()[banner], W / 2, 300); }
     else if (stuck && state === "play") { ctx.fillStyle = "rgba(255,255,255,0.8)"; ctx.font = "bold 15px sans-serif"; ctx.fillText(t().launch, W / 2, 340); }
   }
+  function drawRescue() {
+    const p = 1 - rescueT / 2.8, a = Math.min(1, p * 3);
+    ctx.fillStyle = "rgba(8,6,12," + (0.5 * (1 - a)) + ")"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "rgba(255,240,200," + Math.max(0, 0.5 - p * 1.5) + ")"; ctx.fillRect(0, 0, W, H);
+    ctx.globalAlpha = a; const gy = H - 96, gg = ctx.createLinearGradient(0, gy, 0, H); gg.addColorStop(0, "rgba(0,0,0,0)"); gg.addColorStop(0.35, "rgba(0,0,0,0.75)"); gg.addColorStop(1, "rgba(0,0,0,0.85)");
+    ctx.fillStyle = gg; ctx.fillRect(0, gy, W, H - gy);
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,0.8)";
+    const last = level >= STAGES;
+    ctx.font = "900 26px sans-serif"; ctx.fillStyle = "#ffd84a"; const h1 = last ? t().allDone : t().rescued; ctx.strokeText(h1, W / 2, H - 58); ctx.fillText(h1, W / 2, H - 58);
+    ctx.font = "800 16px sans-serif"; ctx.fillStyle = "#fff"; const nm = t().names[level - 1]; ctx.strokeText(nm, W / 2, H - 28); ctx.fillText(nm, W / 2, H - 28);
+    ctx.globalAlpha = 1;
+    for (const p2 of parts) { ctx.globalAlpha = Math.max(0, p2.life * 2); ctx.fillStyle = p2.col; ctx.fillRect(p2.x - 2, p2.y - 2, 4, 4); } ctx.globalAlpha = 1;
+  }
   function loop(now) {
     raf = requestAnimationFrame(loop);
     const dt = Math.min(0.033, (now - lastT) / 1000); lastT = now;
     if (state === "play") step(dt);
+    else if (state === "rescue") {
+      rescueT -= dt; if (Math.random() < dt * 20) parts.push({ x: Math.random() * W, y: Math.random() * H * 0.7, vx: 0, vy: -20, life: 0.6, col: "#ffe9a0" });
+      if (rescueT <= 0) { if (level >= STAGES) { won = true; score += lives * 1000; drawStats(); state = "play"; finish(); } else { level++; state = "play"; wideT = 0; guard = 0; banner = ""; bannerT = 0; makeLevel(); drawStats(); } }
+    }
     parts.forEach((p) => { p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; }); parts = parts.filter((p) => p.life > 0);
     if (bannerT > 0) bannerT -= dt;
     draw();
@@ -327,11 +361,12 @@
   cv.addEventListener("pointermove", (e) => { if (!dragging || state !== "play") return; pad.x = Math.max(pad.w / 2, Math.min(W - pad.w / 2, toLogical(cv, e, W, H).x)); });
   const endDrag = () => { dragging = false; }; cv.addEventListener("pointerup", endDrag); cv.addEventListener("pointercancel", endDrag);
   function gameKey(e) { if (e.code === "Space" || e.code === "ArrowUp") { e.preventDefault(); launch(); } }
-  function rankOf(s) { const st = [800, 2000, 4000, 7000]; let i = 0; while (i < st.length && s >= st[i]) i++; return t().ranks[i]; }
-  function resultInfo() { return { head: t().head, score, unit: t().unit, rank: rankOf(score), detail: t().detail(level, broken), bad: true }; }
+  function rescuedN() { return won ? STAGES : level - 1; }
+  function rankOf() { const n = rescuedN(); return t().ranks[won ? 4 : n >= 6 ? 3 : n >= 4 ? 2 : n >= 2 ? 1 : 0]; }
+  function resultInfo() { return won ? { head: t().allDone, score, unit: t().unit, rank: rankOf(), detail: t().winDetail(lives) } : { head: t().head, score, unit: t().unit, rank: rankOf(), detail: t().detail(rescuedN()), bad: true }; }
   function finish() { const nb = score > best; if (nb) { best = score; store.set(KEY + "-best", String(best)); } balls = []; openResult(nb, 600); }
-  function startGame() { countdown(() => { state = "play"; score = 0; level = 1; lives = 3; broken = 0; pad.x = W / 2; wideT = 0; guard = 0; makeLevel(); drawStats(); }); }
-  function gameReset() { score = 0; level = 1; lives = 3; broken = 0; pad.x = W / 2; wideT = 0; guard = 0; pad.w = 58; parts = []; bannerT = 0; makeLevel(); drawStats(); cancelAnimationFrame(raf); lastT = performance.now(); raf = requestAnimationFrame(loop); }
+  function startGame() { countdown(() => { state = "play"; won = false; rescueT = 0; score = 0; level = 1; lives = 3; broken = 0; pad.x = W / 2; wideT = 0; guard = 0; makeLevel(); drawStats(); }); }
+  function gameReset() { won = false; rescueT = 0; score = 0; level = 1; lives = 3; broken = 0; pad.x = W / 2; wideT = 0; guard = 0; pad.w = 58; parts = []; bannerT = 0; makeLevel(); drawStats(); cancelAnimationFrame(raf); lastT = performance.now(); raf = requestAnimationFrame(loop); }
   function gameLang() {}
   new ResizeObserver(() => { ctx = fitCanvas(cv, W, H); }).observe(cv.parentElement);
 
