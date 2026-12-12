@@ -51,7 +51,7 @@
   "game018": "    {\n      id: \"game018\",\n      date: \"2026-12-17\",\n      level: 1,\n      icon: \"🎡\",\n      ja: { title: \"運命の輪\", text: \"運命の輪の回る針を、狙った紋章でぴたりと止めろ！全5回、だんだん速くなる目押しゲーム。\" },\n      en: { title: \"Rune Wheel\", text: \"Stop the spinning needle of the wheel of fate right on the target symbol! 5 rounds, getting faster.\" }\n    },\n",
   "game019": "    {\n      id: \"game019\",\n      date: \"2026-12-18\",\n      level: 1,\n      icon: \"🐉\",\n      ja: { title: \"竜の秘宝スロット\", text: \"竜の宝物庫のスロットで金貨を増やせ！絵柄をねらって1つずつ止める目押しスロット（得点だけのゲームです）。\" },\n      en: { title: \"Dragon Hoard\", text: \"Grow your gold at the dragon's hoard slots! Aim and stop each reel yourself. (Points only)\" }\n    },\n",
   "game020": "    {\n      id: \"game020\",\n      date: \"2026-12-19\",\n      level: 1,\n      icon: \"🎲\",\n      ja: { title: \"ダンジョンすごろく\", text: \"サイコロをふって地下迷宮を進め！金貨や宝箱、落とし穴やモンスターが待つ30マスのすごろく。\" },\n      en: { title: \"Dungeon Dice\", text: \"Roll your way through a 30-square dungeon full of gold, chests, pits and monsters!\" }\n    },\n",
-  "game021": "    {\n      id: \"game021\",\n      date: \"2026-12-20\",\n      level: 1,\n      icon: \"⭕\",\n      ja: { title: \"魔法陣の三目並べ\", text: \"闇の魔術師と魔法陣で三目並べ！全5回戦、勝ち点を集めよう。魔術師はだんだん強くなる。\" },\n      en: { title: \"Rune Tic-Tac-Toe\", text: \"Play tic-tac-toe against the dark sorcerer on a magic circle! 5 rounds, and the sorcerer keeps getting stronger.\" }\n    },\n",
+  "game021": "    {\n      id: \"game021\",\n      date: \"2026-12-20\",\n      level: 1,\n      icon: \"⭐\",\n      ja: { title: \"魔法陣5スターズ\", text: \"15×15の魔法陣で闇の魔術師と五目並べ！先手・後手を入れ替えて5番勝負。先手だけ禁手（三々・四々・長連）あり。\" },\n      en: { title: \"Rune 5 Stars\", text: \"Five-in-a-row against the dark sorcerer on a 15×15 magic circle! 5 games, switching who goes first. Only the first player has forbidden moves.\" }\n    },\n",
   "game022": "    {\n      id: \"game022\",\n      date: \"2026-12-21\",\n      level: 1,\n      icon: \"🕯️\",\n      ja: { title: \"呪いの燭台\", text: \"魔女と交互にろうそくの火を1〜3本ずつ消していく。最後の呪いの炎を消した方が負け！全5回戦の頭脳勝負。\" },\n      en: { title: \"Cursed Candles\", text: \"Take turns with the witch snuffing out 1–3 candles. Whoever snuffs the last cursed flame loses! A 5-round battle of wits.\" }\n    },\n",
   "game023": "    {\n      id: \"game023\",\n      date: \"2026-12-22\",\n      level: 1,\n      icon: \"🏮\",\n      ja: { title: \"魔法灯を消せ\", text: \"タップした灯りと上下左右がいっしょに切り替わる。3×3から5×5まで、魔法灯を全部消すタイムを競うパズル。\" },\n      en: { title: \"Lantern Out\", text: \"Tapping a lantern flips it and its neighbors. Put out every lantern from 3×3 up to 5×5 as fast as you can!\" }\n    },\n",
   "game024": "    {\n      id: \"game024\",\n      date: \"2026-12-23\",\n      level: 2,\n      icon: \"🧩\",\n      ja: { title: \"石版パズル\", text: \"崩れた石版を1から順に並べ直せ！3×3と4×4の2ステージ、スライドパズルのタイムアタック。\" },\n      en: { title: \"Stone Slide\", text: \"Slide the broken tablets back into order! A sliding-puzzle time attack in two stages: 3×3 and 4×4.\" }\n    },\n",
@@ -140,9 +140,9 @@
    "en": "Dungeon Dice"
   },
   "game020": {
-   "icon": "⭕",
-   "ja": "魔法陣の三目並べ",
-   "en": "Rune Tic-Tac-Toe"
+   "icon": "⭐",
+   "ja": "魔法陣5スターズ",
+   "en": "Rune 5 Stars"
   },
   "game021": {
    "icon": "🕯️",
@@ -265,7 +265,7 @@
   "game018": "  {\n    id: \"game018\", no: 18, date: \"2000-01-01\", icon: \"🎡\",\n    ja: { title: \"運命の輪\", body: \"完全無料！運命の輪の回る針を、狙った紋章でぴたりと止めろ！全5回、だんだん速くなる目押しゲーム。\" },\n    en: { title: \"Rune Wheel\", body: \"100% free! Stop the spinning needle of the wheel of fate right on the target symbol! 5 rounds, getting faster.\" }\n  },\n",
   "game019": "  {\n    id: \"game019\", no: 19, date: \"2000-01-01\", icon: \"🐉\",\n    ja: { title: \"竜の秘宝スロット\", body: \"完全無料！竜の宝物庫のスロットで金貨を増やせ！絵柄をねらって1つずつ止める目押しスロット（得点だけのゲームです）。\" },\n    en: { title: \"Dragon Hoard\", body: \"100% free! Grow your gold at the dragon's hoard slots! Aim and stop each reel yourself. (Points only)\" }\n  },\n",
   "game020": "  {\n    id: \"game020\", no: 20, date: \"2000-01-01\", icon: \"🎲\",\n    ja: { title: \"ダンジョンすごろく\", body: \"完全無料！サイコロをふって地下迷宮を進め！金貨や宝箱、落とし穴やモンスターが待つ30マスのすごろく。\" },\n    en: { title: \"Dungeon Dice\", body: \"100% free! Roll your way through a 30-square dungeon full of gold, chests, pits and monsters!\" }\n  },\n",
-  "game021": "  {\n    id: \"game021\", no: 21, date: \"2000-01-01\", icon: \"⭕\",\n    ja: { title: \"魔法陣の三目並べ\", body: \"完全無料！闇の魔術師と魔法陣で三目並べ！全5回戦、勝ち点を集めよう。魔術師はだんだん強くなる。\" },\n    en: { title: \"Rune Tic-Tac-Toe\", body: \"100% free! Play tic-tac-toe against the dark sorcerer on a magic circle! 5 rounds, and the sorcerer keeps getting stronger.\" }\n  },\n",
+  "game021": "  {\n    id: \"game021\", no: 21, date: \"2000-01-01\", icon: \"⭐\",\n    ja: { title: \"魔法陣5スターズ\", body: \"完全無料！15×15の魔法陣で闇の魔術師と五目並べ！先手・後手を入れ替えて5番勝負。先手だけ禁手（三々・四々・長連）あり。\" },\n    en: { title: \"Rune 5 Stars\", body: \"100% free! Five-in-a-row against the dark sorcerer on a 15×15 magic circle! 5 games, switching who goes first. Only the first player has forbidden moves.\" }\n  },\n",
   "game022": "  {\n    id: \"game022\", no: 22, date: \"2000-01-01\", icon: \"🕯️\",\n    ja: { title: \"呪いの燭台\", body: \"完全無料！魔女と交互にろうそくの火を1〜3本ずつ消していく。最後の呪いの炎を消した方が負け！全5回戦の頭脳勝負。\" },\n    en: { title: \"Cursed Candles\", body: \"100% free! Take turns with the witch snuffing out 1–3 candles. Whoever snuffs the last cursed flame loses! A 5-round battle of wits.\" }\n  },\n",
   "game023": "  {\n    id: \"game023\", no: 23, date: \"2000-01-01\", icon: \"🏮\",\n    ja: { title: \"魔法灯を消せ\", body: \"完全無料！タップした灯りと上下左右がいっしょに切り替わる。3×3から5×5まで、魔法灯を全部消すタイムを競うパズル。\" },\n    en: { title: \"Lantern Out\", body: \"100% free! Tapping a lantern flips it and its neighbors. Put out every lantern from 3×3 up to 5×5 as fast as you can!\" }\n  },\n",
   "game024": "  {\n    id: \"game024\", no: 24, date: \"2000-01-01\", icon: \"🧩\",\n    ja: { title: \"石版パズル\", body: \"完全無料！崩れた石版を1から順に並べ直せ！3×3と4×4の2ステージ、スライドパズルのタイムアタック。\" },\n    en: { title: \"Stone Slide\", body: \"100% free! Slide the broken tablets back into order! A sliding-puzzle time attack in two stages: 3×3 and 4×4.\" }\n  },\n",
