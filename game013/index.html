@@ -87,6 +87,51 @@
     .arena { padding: 8px; gap: 6px; }
     .grid { width: min(100%, 360px, 52vh); }
   }
+  /* ----- ランキング・セーブ／ロード ----- */
+  header { grid-template-columns: minmax(0, 1fr) auto; }
+  h1 { font-size: clamp(14px, 4.2vw, 22px); line-height: 1.25; letter-spacing: 0.01em; }
+  .best { font-size: 12px; white-space: nowrap; }
+  header > div:first-child { min-width: 0; }
+  header h1 { overflow: hidden; }
+  .hdr-r { display: flex; align-items: center; gap: 6px; position: relative; z-index: 55; }
+  .sl { background: var(--panel); color: var(--accent2); border: 1px solid var(--panel2); border-radius: 10px; font-family: inherit;
+    font-size: 11px; font-weight: 800; letter-spacing: 0.02em; min-height: 40px; padding: 0 6px; cursor: pointer; }
+  .sl:active { transform: translateY(2px); }
+  .hdr-r { gap: 4px; }
+  .lang { padding: 8px 2px; font-size: 14px; width: 90px; }
+  @media (min-width: 420px) { .sl { font-size: 12px; padding: 0 9px; } .lang { width: 116px; font-size: 16px; padding: 8px 6px; } .hdr-r { gap: 6px; } }
+  .toast { position: fixed; left: 50%; top: 12px; transform: translate(-50%, -20px); background: var(--panel2); color: var(--text);
+    border: 1px solid var(--accent); border-radius: 12px; padding: 10px 16px; font-size: 15px; font-weight: 700; z-index: 90;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; white-space: nowrap; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .result { padding: 64px 16px 12px; align-items: flex-start; }
+  .rcard { max-height: calc(100dvh - 76px); overflow-y: auto; padding: 18px 16px; margin: auto 0; }
+  .rcard .score { font-size: 44px; line-height: 1.15; }
+  .rcard button { margin-top: 12px; }
+  .rkin { display: none; margin: 10px 0 4px; padding: 10px; border-radius: 12px; background: rgba(255,255,255,0.05); border: 1px solid var(--accent); }
+  .rkin.show { display: block; }
+  .rkmsg { font-weight: 800; color: var(--accent2); margin-bottom: 8px; }
+  .rkrow { display: flex; gap: 8px; }
+  .rkrow input { flex: 1; min-width: 0; font-size: 18px; font-family: inherit; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--panel2);
+    background: var(--bg); color: var(--text); -webkit-user-select: text; user-select: text; }
+  .rcard .rkrow button { margin: 0; width: auto; padding: 8px 16px; font-size: 17px; }
+  .rkt { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .rkt caption { font-family: "Cinzel", Georgia, serif; font-weight: 900; color: var(--accent); font-size: 16px; letter-spacing: 0.08em; padding-bottom: 4px; }
+  .rkt .rkst { display: block; font-family: inherit; font-size: 11px; font-weight: 700; color: var(--sub); letter-spacing: 0; }
+  .rkt th { color: var(--sub); font-weight: 700; font-size: 11px; padding: 2px 3px; border-bottom: 1px solid var(--panel2); }
+  .rkt td { padding: 4px 3px; border-bottom: 1px solid rgba(255,255,255,0.05); white-space: nowrap; }
+  .rkt td:nth-child(1) { width: 2.8em; font-weight: 900; }
+  .rkt td:nth-child(2) { max-width: 6.5em; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+  .rkt td:nth-child(3) { text-align: right; font-weight: 800; }
+  .rkt td:nth-child(4) { text-align: left; color: var(--sub); font-size: 11px; max-width: 8em; overflow: hidden; text-overflow: ellipsis; padding-left: 6px; }
+  .rkt tr.g1 td:nth-child(-n+3) { color: #ffd84a; } .rkt tr.g2 td:nth-child(-n+3) { color: #dfe6f2; } .rkt tr.g3 td:nth-child(-n+3) { color: #e8a46a; }
+  .rcard .rkrow button:disabled { opacity: 0.6; }
+  .rkt tr.me td { background: rgba(255,255,255,0.12); animation: rkblink 1s 3; }
+  .rkt .none td { color: var(--sub); text-align: center; padding: 14px 0; }
+  @keyframes rkblink { 50% { background: rgba(255,255,255,0.28); } }
+  .rkmodal { position: fixed; inset: 0; background: rgba(6, 5, 10, 0.86); display: none; justify-content: center; align-items: center; padding: 16px; z-index: 60; }
+  .rkmodal.show { display: flex; }
+  .rkmodal .rcard button { width: 100%; padding: 14px; font-size: 18px; font-weight: 700; font-family: inherit; border: none; border-radius: 14px; background: var(--accent); color: #140a24; cursor: pointer; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
 </style>
 </head>
@@ -97,13 +142,15 @@
       <h1 id="gTitle"></h1>
       <p class="best"><span data-i18n="best"></span>：<span id="best">--</span></p>
     </div>
+    <div class="hdr-r"><button class="sl" id="bSave" type="button">SAVE</button><button class="sl" id="bLoad" type="button">LOAD</button>
     <select class="lang" id="lang" aria-label="Language">
       <option value="ja">Japanese</option>
       <option value="en">English</option>
       <option value="blog-ja">📖 操作説明</option>
       <option value="blog-en">📖 How to</option>
       <option value="top">🏠 Top</option>
-    </select>
+      <option value="ranking" data-i18n="rkMenu">🏆 ランキング</option>
+    </select></div>
   </header>
   <section class="stats"><div class="stat"><div class="label" data-i18n="time">のこり時間</div><div class="value" id="time">0</div></div><div class="stat"><div class="label" data-i18n="found">見破った</div><div class="value" id="found">0</div></div><div class="stat"><div class="label" data-i18n="combo">コンボ</div><div class="value" id="combo">0</div></div></section>
   <div class="tbar"><div id="tbar"></div></div>
@@ -123,9 +170,14 @@
     <div class="rank" id="rank"></div>
     <div class="detail" id="detail"></div>
     <div class="newbest" id="newbest" data-i18n="newBest"></div>
+    <div class="rkin" id="rkin"><div class="rkmsg" id="rkmsg"></div><div class="rkrow"><input id="rkname" type="text" maxlength="10" autocomplete="off" enterkeyhint="done" aria-label="name"><button type="button" id="rksave"></button></div></div>
+    <table class="rkt" id="rkres"></table>
     <button type="button" id="again" data-i18n="again"></button>
   </div>
 </div>
+
+<div class="rkmodal" id="rkmodal"><div class="rcard"><table class="rkt" id="rkall"></table><button type="button" id="rkClose"></button></div></div>
+<div class="toast" id="toast" role="status"></div>
 
 <script>
 {
@@ -154,6 +206,7 @@
   }
   function bump(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
   function countdown(cb) {
+    if (__capCD) { __capCD(cb); return; }
     state = "count";
     let n = 3;
     show(String(n), "");
@@ -172,11 +225,13 @@
     $("rank").textContent = t().rankPrefix + r.rank;
     $("detail").innerHTML = r.detail || "";
     $("newbest").style.display = isNewBest ? "block" : "none";
+    rkFill();
   }
   function openResult(newBest, delay) {
     state = "done";
     isNewBest = !!newBest;
     drawBest();
+    rkOnResult();
     fillResult();
     setTimeout(() => $("result").classList.add("show"), delay == null ? 500 : delay);
   }
@@ -287,12 +342,284 @@
   }
   function gameLang() { if (fbKey) $("fb").textContent = t()[fbKey]; }
 
+  /* ===== ランキング（上位10名）・セーブ／ロード（1つ） ===== */
+  const __rawST = window.setTimeout.bind(window), __rawCT = window.clearTimeout.bind(window), __gt = new Set();
+  window.setTimeout = function (f, ms, ...a) { const id = __rawST(function () { __gt.delete(id); if (typeof f === "function") f.apply(this, a); }, ms); __gt.add(id); return id; };
+  window.clearTimeout = function (id) { __gt.delete(id); __rawCT(id); };
+  function __clearGT() { __gt.forEach((id) => __rawCT(id)); __gt.clear(); }
+  let __capCD = null, __tsPend = null;
+  const RK_MAX = 10;
+  const RK_TXT = {
+    ja: { rkMenu: "🏆 ランキング", rkCap: "RANKING", rkNo: "順位", rkName: "名前", rkScore: "スコア", rkTitle: "称号", rkNone: "まだ記録がありません",
+      rkIn: (n) => "ランクイン！ 第" + n + "位　名前を入力", rkReg: "登録", rkDone: (n) => "第" + n + "位に登録しました", rkAnon: "名無し", rkClose: "閉じる",
+      rkPos: (n) => n + "位", rkLoading: "読み込み中…", rk_online: "みんなの記録", rk_offline: "つながらないので この端末の記録", rk_local: "この端末の記録", rk_loading: "",
+      rkMiss: "惜しくも10位に届きませんでした", rkOff: "つながらないので この端末に保存しました", svSaved: (d) => "セーブしました（" + d + "）", svLoaded: (d) => "ロードしました（" + d + "）", noSave: "セーブデータがありません",
+      notPlay: "プレイ中にセーブできます", wait: "少し待ってからもう一度", saveFail: "セーブできませんでした", saving: "セーブ中…", loadFail: "ロードできませんでした" },
+    en: { rkMenu: "🏆 Ranking", rkCap: "RANKING", rkNo: "Rank", rkName: "Name", rkScore: "Score", rkTitle: "Title", rkNone: "No records yet",
+      rkIn: (n) => "You made it! No." + n + " — enter your name", rkReg: "Save", rkDone: (n) => "Saved as No." + n, rkAnon: "Nameless", rkClose: "Close",
+      rkLoading: "Loading…", rk_online: "Everyone", rk_offline: "Offline – this device only", rk_local: "This device", rk_loading: "",
+      rkMiss: "Just missed the top 10", rkOff: "Offline – saved on this device only",
+      rkPos: (n) => n + (n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th"),
+      svSaved: (d) => "Saved (" + d + ")", svLoaded: (d) => "Loaded (" + d + ")", noSave: "No save data", notPlay: "You can save while playing", wait: "Wait a moment and try again", saveFail: "Could not save", saving: "Saving…", loadFail: "Could not load" }
+  };
+  Object.assign(COMMON.ja, RK_TXT.ja); Object.assign(COMMON.en, RK_TXT.en);
+  const RK_URL = "https://script.google.com/macros/s/AKfycbzjp_dkUqmjuYGs3VXFRKa39E8oJuBLQnbkzFXqwtxWs0kxfXE72tnavL5GiNZZ4p6T/exec", RK_GAME = "013", RK_LOW = false;
+  const rkBetter = (a, b) => RK_LOW ? a < b : a > b;
+  const rkLoad = () => { try { const a = JSON.parse(store.get(KEY + "-rank") || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+  const rkStore = (a) => store.set(KEY + "-rank", JSON.stringify(a));
+  let rkPending = null, rkMine = -1, rkList = [], rkMode = "local", rkTok = 0, rkBusy = false;
+  function rkTitles() {
+    const keep = lang, r = {}, f = {};
+    ["ja", "en"].forEach((l) => { lang = l; try { const ri = resultInfo(); r[l] = String(ri.rank == null ? "" : ri.rank); f[l] = String(ri.score) + (ri.unit ? (l === "en" ? " " : "") + ri.unit : ""); } catch (e) { r[l] = ""; f[l] = ""; } });
+    lang = keep; return { r, f };
+  }
+  function rkNet(opt) {
+    const ctl = window.AbortController ? new AbortController() : null, to = __rawST(() => ctl && ctl.abort(), 8000);
+    const url = RK_URL + (opt ? "" : "?game=" + RK_GAME + (RK_LOW ? "&low=1" : "") + "&_=" + Date.now());
+    return fetch(url, Object.assign({ signal: ctl ? ctl.signal : undefined, redirect: "follow" }, opt || {}))
+      .then((r) => r.json()).then((j) => { __rawCT(to); if (!j || !Array.isArray(j.list)) throw new Error("bad"); return j; })
+      .catch((e) => { __rawCT(to); throw e; });
+  }
+  function rkGet() {
+    if (!/^https:/.test(RK_URL)) return Promise.resolve({ list: rkLoad(), mode: "local" });
+    return rkNet().then((j) => ({ list: j.list, mode: "online" })).catch(() => ({ list: rkLoad(), mode: "offline" }));
+  }
+  function rkTable(el, list, mine, mode) {
+    const tt = t();
+    let h = "<caption>" + tt.rkCap + '<span class="rkst">' + (tt["rk_" + mode] || "") + "</span></caption><tr><th>" + tt.rkNo + "</th><th>" + tt.rkName + "</th><th>" + tt.rkScore + "</th><th>" + tt.rkTitle + "</th></tr>";
+    if (mode === "loading") h += '<tr class="none"><td colspan="4">' + tt.rkLoading + "</td></tr>";
+    else if (!list.length) h += '<tr class="none"><td colspan="4">' + tt.rkNone + "</td></tr>";
+    if (mode !== "loading") list.forEach((r, i) => { h += '<tr class="' + (i < 3 ? "g" + (i + 1) : "") + (i === mine ? " me" : "") + '"><td>' + tt.rkPos(i + 1) + "</td><td>" + esc(r.n) + "</td><td>" + esc((r.f && (r.f[lang] || r.f.ja)) || r.s) + "</td><td>" + esc((r.r && (r.r[lang] || r.r.ja)) || "") + "</td></tr>"; });
+    el.innerHTML = h;
+  }
+  function rkPlace(list, s) { let i = 0; while (i < list.length && !rkBetter(s, Number(list[i].s))) i++; return i; }
+  function rkOnResult() {
+    let ri = {}; try { ri = resultInfo(); } catch (e) {}
+    const s = Number(typeof __rkScore === "function" ? __rkScore(ri) : ri.score), ok = isFinite(s) && (RK_LOW ? s >= 0 : s > 0) && !(RK_LOW && ri.bad) && !ri.noRank, tok = ++rkTok, titles = rkTitles();
+    rkMine = -1; rkPending = null; rkList = []; rkMode = "loading"; rkBusy = false;
+    rkGet().then((g) => {
+      if (tok !== rkTok) return;
+      rkList = g.list; rkMode = g.mode;
+      const pos = rkPlace(rkList, s);
+      if (ok && pos < RK_MAX) {
+        rkPending = { s, r: titles.r, f: titles.f, pos };
+        $("rkname").value = store.get("fusan-name") || "";
+        if (window.matchMedia && matchMedia("(pointer: fine)").matches) setTimeout(() => { try { $("rkname").focus(); } catch (e) {} }, 300);
+      }
+      rkFill();
+    });
+    rkFill();
+  }
+  function rkFill() {
+    const tt = t();
+    $("rkin").classList.toggle("show", !!rkPending);
+    if (rkPending) { $("rkmsg").textContent = tt.rkIn(rkPending.pos + 1); $("rkname").placeholder = tt.rkAnon; $("rksave").textContent = rkBusy ? "…" : tt.rkReg; $("rksave").disabled = rkBusy; }
+    rkTable($("rkres"), rkList, rkMine, rkMode);
+  }
+  function rkLocalAdd(e) {
+    const list = rkLoad(), pos = rkPlace(list, e.s);
+    if (pos >= RK_MAX) return -1;
+    list.splice(pos, 0, e); list.length = Math.min(list.length, RK_MAX); rkStore(list); return pos;
+  }
+  function rkRegister() {
+    if (!rkPending || rkBusy) return;
+    const raw = ($("rkname").value || "").replace(/\s+/g, " ").trim().slice(0, 10), name = raw || t().rkAnon;
+    if (raw) store.set("fusan-name", raw);
+    const e = { n: name, s: rkPending.s, r: rkPending.r, f: rkPending.f, d: new Date().toISOString().slice(0, 10) };
+    try { $("rkname").blur(); } catch (er) {}
+    const localPos = rkLocalAdd(e);
+    const done = (pos, list, mode) => { rkBusy = false; rkPending = null; rkMine = pos; rkList = list; rkMode = mode; rkFill(); toast(pos >= 0 ? t().rkDone(pos + 1) : t().rkMiss); };
+    if (rkMode !== "online") { done(localPos, rkLoad(), rkMode); return; }
+    rkBusy = true; rkFill();
+    rkNet({ method: "POST", body: JSON.stringify({ game: RK_GAME, name, score: e.s, ja: e.r.ja, en: e.r.en, fja: e.f.ja, fen: e.f.en, low: RK_LOW }) })
+      .then((j) => { if (j.error === "wait") { rkBusy = false; rkFill(); toast(t().wait); return; } done(typeof j.pos === "number" ? j.pos : -1, j.list, "online"); })
+      .catch(() => { done(localPos, rkLoad(), "offline"); toast(t().rkOff); });
+  }
+  let rkPrev = null, rkMTok = 0, rkMList = [], rkMMode = "loading";
+  function rkModalFill() { rkTable($("rkall"), rkMList, -1, rkMMode); $("rkClose").textContent = t().rkClose; }
+  function rkOpen() {
+    rkPrev = state; if (state === "play") { state = "pause"; __tsPend = __tsOff(); }
+    const tok = ++rkMTok; rkMList = []; rkMMode = "loading"; rkModalFill();
+    $("rkmodal").classList.add("show");
+    rkGet().then((g) => { if (tok !== rkMTok) return; rkMList = g.list; rkMMode = g.mode; rkModalFill(); });
+  }
+  function rkCloseModal() {
+    if (!$("rkmodal").classList.contains("show")) return;
+    $("rkmodal").classList.remove("show");
+    if (rkPrev === "play" && state === "pause") countdown(() => { state = "play"; __tsApply(__tsPend); __tsPend = null; });
+    rkPrev = null;
+  }
+  let toastT = 0;
+  function toast(s) { const el = $("toast"); el.textContent = s; el.classList.add("show"); __rawCT(toastT); toastT = __rawST(() => el.classList.remove("show"), 1800); }
+  const stamp = (ms) => { const d = new Date(ms), p = (n) => String(n).padStart(2, "0"); return (d.getMonth() + 1) + "/" + d.getDate() + " " + p(d.getHours()) + ":" + p(d.getMinutes()); };
+  /* ----- 状態の保存・復元（共通の仕組み） ----- */
+  const __isHost = (o) => {
+    const C = (n) => typeof window[n] === "function" && o instanceof window[n];
+    return C("Node") || C("Window") || C("CanvasRenderingContext2D") || C("CanvasGradient") || C("CanvasPattern") || C("Path2D") || C("ImageBitmap") ||
+      C("BaseAudioContext") || C("AudioNode") || C("AudioBuffer") || C("AudioParam") || C("ResizeObserver") || C("Event") || C("DOMRect") || C("OffscreenCanvas") ||
+      C("Promise") || C("WeakMap") || C("WeakSet") || C("Image");
+  };
+  const __nowOf = (k) => k === "date" ? Date.now() : performance.now();
+  function __tsOff() { const g = __snapTsGet(), o = {}; Object.keys(g).forEach((k) => { const v = g[k]; o[k] = typeof v === "number" && isFinite(v) && v !== 0 ? { o: __nowOf(__snapTsKind[k]) - v } : { r: v }; }); return o; }
+  function __tsApply(o) { if (!o) return; const g = {}; Object.keys(o).forEach((k) => { const e = o[k]; g[k] = e && "o" in e ? __nowOf(__snapTsKind[k]) - e.o : e && e.r; }); __snapTsSet(g); }
+  function __hasHost(v, seen, d) {
+    if (!v || typeof v !== "object") return typeof v === "function" && d === 0;
+    if (seen.has(v) || d > 12) return false; seen.add(v);
+    if (__isHost(v)) return true;
+    if (Array.isArray(v)) return v.some((x) => __hasHost(x, seen, d + 1));
+    if (v instanceof Map) { for (const [a, b] of v) if (__hasHost(a, seen, d + 1) || __hasHost(b, seen, d + 1)) return true; return false; }
+    if (v instanceof Set) { for (const a of v) if (__hasHost(a, seen, d + 1)) return true; return false; }
+    if (ArrayBuffer.isView(v) || v instanceof Date || v instanceof RegExp) return false;
+    return Object.keys(v).some((k) => __hasHost(v[k], seen, d + 1));
+  }
+  function __snapTake() {
+    const reg = __snapReg(), mut = __snapMut(), cls = __snapCls(), regMap = new Map(), clsName = new Map();
+    Object.keys(cls).forEach((k) => clsName.set(cls[k], k));
+    const visit = (o, path, d) => {
+      if (!o || typeof o !== "object" || d > 3 || regMap.has(o) || __isHost(o)) return;
+      regMap.set(o, path);
+      if (Array.isArray(o)) o.forEach((v, i) => visit(v, path + "\u0001" + i, d + 1));
+      else if (Object.getPrototypeOf(o) === Object.prototype) Object.keys(o).forEach((k) => visit(o[k], path + "\u0001" + k, d + 1));
+    };
+    Object.keys(mut).forEach((k) => { if (mut[k] && typeof mut[k] === "object") regMap.set(mut[k], "\u0002" + k); });
+    Object.keys(reg).forEach((k) => visit(reg[k], k, 0));
+    const seen = new Map(); let n = 0;
+    const enc = (v, root) => {
+      if (v === undefined) return { $u: 1 };
+      if (typeof v === "number") return isFinite(v) ? v : { $n: String(v) };
+      if (typeof v === "bigint") return { $b: String(v) };
+      if (v === null || typeof v !== "object") return typeof v === "function" ? { $x: 1 } : v;
+      if (!root && regMap.has(v)) return { $r: regMap.get(v) };
+      if (seen.has(v)) return { $s: seen.get(v) };
+      if (__isHost(v)) return { $x: 1 };
+      const id = ++n; seen.set(v, id);
+      if (Array.isArray(v)) return { $a: id, v: v.map((x) => enc(x)) };
+      if (v instanceof Map) return { $m: id, v: [...v].map(([a, b]) => [enc(a), enc(b)]) };
+      if (v instanceof Set) return { $S: id, v: [...v].map((a) => enc(a)) };
+      if (v instanceof Date) return { $D: v.getTime() };
+      if (ArrayBuffer.isView(v)) return { $T: v.constructor.name, v: Array.from(v) };
+      const p = Object.getPrototypeOf(v), o = {};
+      Object.keys(v).forEach((k) => { o[k] = enc(v[k]); });
+      const out = { $o: id, v: o };
+      if (p && p !== Object.prototype && clsName.has(p.constructor)) out.p = clsName.get(p.constructor);
+      return out;
+    };
+    const vals = __snapVars(), v = {}, m = {};
+    Object.keys(vals).forEach((k) => { if (__snapDeep.indexOf(k) >= 0 ? typeof vals[k] !== "function" : !__hasHost(vals[k], new Set(), 0)) v[k] = enc(vals[k]); });
+    Object.keys(mut).forEach((k) => { if (mut[k] && typeof mut[k] === "object" && !__hasHost(mut[k], new Set(), 1)) m[k] = enc(mut[k], true); });
+    return { v, m, ts: __tsOff() };
+  }
+  function __snapPut(d) {
+    const reg = __snapReg(), mut = __snapMut(), cls = __snapCls(), objs = {};
+    const res = (path) => {
+      if (path[0] === "\u0002") return mut[path.slice(1)];
+      const parts = path.split("\u0001"); let o = reg[parts[0]];
+      for (let i = 1; i < parts.length && o != null; i++) o = o[parts[i]];
+      return o;
+    };
+    const dec = (e) => {
+      if (e === null || typeof e !== "object") return e;
+      if ("$u" in e) return undefined;
+      if ("$n" in e) return Number(e.$n);
+      if ("$b" in e) return BigInt(e.$b);
+      if ("$x" in e) return undefined;
+      if ("$r" in e) return res(e.$r);
+      if ("$s" in e) return objs[e.$s];
+      if ("$D" in e) return new Date(e.$D);
+      if ("$T" in e) return new window[e.$T](e.v);
+      if ("$a" in e) { const a = []; objs[e.$a] = a; e.v.forEach((x) => a.push(dec(x))); return a; }
+      if ("$m" in e) { const a = new Map(); objs[e.$m] = a; e.v.forEach(([x, y]) => a.set(dec(x), dec(y))); return a; }
+      if ("$S" in e) { const a = new Set(); objs[e.$S] = a; e.v.forEach((x) => a.add(dec(x))); return a; }
+      if ("$o" in e) { const o = e.p && cls[e.p] ? Object.create(cls[e.p].prototype) : {}; objs[e.$o] = o; Object.keys(e.v).forEach((k) => { o[k] = dec(e.v[k]); }); return o; }
+      return e;
+    };
+    const vals = {};
+    Object.keys(d.v || {}).forEach((k) => { vals[k] = dec(d.v[k]); });
+    Object.keys(d.m || {}).forEach((k) => {
+      const cur = mut[k], val = dec(d.m[k]);
+      if (!cur || val == null) return;
+      if (Array.isArray(cur)) { cur.length = 0; val.forEach((x) => cur.push(x)); }
+      else if (cur instanceof Map) { cur.clear(); val.forEach((y, x) => cur.set(x, y)); }
+      else if (cur instanceof Set) { cur.clear(); val.forEach((x) => cur.add(x)); }
+      else if (ArrayBuffer.isView(cur)) { cur.set(val); }
+      else { Object.keys(cur).forEach((x) => { if (!(x in val)) delete cur[x]; }); Object.assign(cur, val); }
+    });
+    __snapRestore(vals);
+    __tsApply(d.ts);
+  }
+  const __refresh = () => { try { if (typeof __snapRefresh === "function") __snapRefresh(); } catch (e) {} try { drawStats(); } catch (e) {} };
+  const __playing = () => typeof __snapIsPlay === "function" ? __snapIsPlay() : state === "play";
+  function doSave() {
+    if (state === "count" || state === "end") { toast(t().wait); return; }
+    if (!__playing()) { toast(t().notPlay); return; }
+    const go = () => {
+      let data; try { data = __snapTake(); } catch (e) { console.error(e); toast(t().saveFail); return; }
+      const at = Date.now();
+      try { store.set(KEY + "-save", JSON.stringify({ v: 2, at, data })); } catch (e) {}
+      if (!store.get(KEY + "-save")) { toast(t().saveFail); return; }
+      toast(t().svSaved(stamp(at)));
+    };
+    if (!__gt.size || typeof __snapNoWait === "function") { go(); return; }
+    toast(t().saving);
+    let n = 0;
+    const iv = setInterval(() => {
+      if (__playing() && !__gt.size) { clearInterval(iv); go(); }
+      else if (++n > 40 || !__playing()) { clearInterval(iv); toast(t().wait); }
+    }, 100);
+  }
+  function doLoad() {
+    let sv = null; try { sv = JSON.parse(store.get(KEY + "-save") || "null"); } catch (e) {}
+    if (!sv || !sv.data || sv.v !== 2) { toast(t().noSave); return; }
+    if (state === "count" || state === "end") { toast(t().wait); return; }
+    $("result").classList.remove("show"); $("rkmodal").classList.remove("show"); rkPrev = null; rkPending = null; __tsPend = null;
+    __clearGT();
+    try { if (state !== "ready") reset(); } catch (e) {}
+    let cb = null;
+    if (typeof __snapStart === "function") cb = __snapStart;
+    else { __capCD = (f) => { cb = f; }; try { startGame(); } catch (e) { console.error(e); } __capCD = null; }
+    try { __snapPut(sv.data); } catch (e) { console.error(e); toast(t().loadFail); try { reset(); } catch (er) {} return; }
+    __refresh();
+    const fin = () => { try { if (cb) cb(); } catch (e) { console.error(e); } __clearGT(); __snapPut(sv.data); state = "play"; __refresh(); try { if (typeof __snapResume === "function") __snapResume(); } catch (e) { console.error(e); } };
+    toast(t().svLoaded(stamp(sv.at)));
+    if (cb) countdown(fin); else fin();
+  }
+  function fitTitle() {
+    const h = document.querySelector("header h1"); if (!h) return;
+    h.style.fontSize = ""; h.style.whiteSpace = "nowrap";
+    let fs = parseFloat(getComputedStyle(h).fontSize) || 16;
+    while (h.scrollWidth > h.clientWidth + 1 && fs > 11) { fs -= 0.5; h.style.fontSize = fs + "px"; }
+  }
+  window.addEventListener("resize", fitTitle);
+  $("lang").addEventListener("change", () => __rawST(fitTitle, 0));
+  __rawST(fitTitle, 0); window.addEventListener("load", fitTitle);
+  $("bSave").addEventListener("click", (e) => { e.currentTarget.blur(); doSave(); });
+  $("bLoad").addEventListener("click", (e) => { e.currentTarget.blur(); doLoad(); });
+  $("rksave").addEventListener("click", rkRegister);
+  $("rkname").addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); rkRegister(); } });
+  $("rkClose").addEventListener("click", rkCloseModal);
+  $("rkmodal").addEventListener("pointerdown", (e) => { if (e.target === $("rkmodal")) rkCloseModal(); });
+  document.addEventListener("keydown", (e) => { if ($("rkmodal").classList.contains("show") && (e.code === "Escape" || e.code === "Enter" || e.code === "Space")) { e.preventDefault(); e.stopImmediatePropagation(); rkCloseModal(); } }, true);
+  document.addEventListener("change", (e) => { if (e.target && e.target.id === "lang" && e.target.value === "ranking") { e.stopImmediatePropagation(); e.target.value = lang; e.target.blur(); rkOpen(); } }, true);
+  $("lang").addEventListener("change", () => { if ($("rkmodal").classList.contains("show")) rkModalFill(); });
+
+  /* ===== セーブ／ロード用（自動生成） ===== */
+  function __snapVars() { return { found: found, misses: misses, combo: combo, maxCombo: maxCombo, startAt: startAt, penalty: penalty, odd: odd, fbKey: fbKey }; }
+  function __snapRestore(o) { if ("found" in o) found = o.found; if ("misses" in o) misses = o.misses; if ("combo" in o) combo = o.combo; if ("maxCombo" in o) maxCombo = o.maxCombo; if ("startAt" in o) startAt = o.startAt; if ("penalty" in o) penalty = o.penalty; if ("odd" in o) odd = o.odd; if ("fbKey" in o) fbKey = o.fbKey; }
+  function __snapReg() { const r = {}; try { r["rnd"] = rnd; } catch (e) {} try { r["shuffle"] = shuffle; } catch (e) {} try { r["esc"] = esc; } catch (e) {} try { r["t"] = t; } catch (e) {} try { r["GAME_TIME"] = GAME_TIME; } catch (e) {} try { r["PENALTY"] = PENALTY; } catch (e) {} try { r["PAIRS"] = PAIRS; } catch (e) {} try { r["rune"] = rune; } catch (e) {} try { r["stamp"] = stamp; } catch (e) {} return r; }
+  function __snapMut() { const r = {};  return r; }
+  function __snapCls() { return {  }; }
+  const __snapTsKind = {"startAt":"perf"};
+  function __snapTsGet() { const o = {}; o.startAt = startAt; return o; }
+  function __snapTsSet(o) { if ("startAt" in o) startAt = o.startAt; }
+  const __snapDeep = [];
+  function __snapRefresh() { drawStats(); if (fbKey) setFb(fbKey); }
+  function __snapResume() { board(); }
   /* ===== 起動と操作 ===== */
   lang = store.get(KEY + "-lang") || ((navigator.language || "ja").startsWith("ja") ? "ja" : "en");
   $("overlay").addEventListener("pointerdown", (e) => { e.preventDefault(); if (state === "ready") startGame(); });
   $("again").addEventListener("click", reset);
   document.addEventListener("keydown", (e) => {
-    if (e.target && e.target.id === "lang") return;
+    if (e.target && (e.target.id === "lang" || e.target.tagName === "INPUT")) return;
     if (e.repeat) return;
     const go = e.code === "Space" || e.code === "Enter";
     if (go && $("result").classList.contains("show")) { e.preventDefault(); reset(); return; }
@@ -339,7 +666,7 @@
 (function () {
   function grab(e) {
     try {
-      if (e.target && e.target.closest && e.target.closest("select")) return;
+      if (e.target && e.target.closest && e.target.closest("select, input, .rkin")) return;
       var a = document.activeElement;
       if (a && a !== document.body && a.blur) a.blur();
       window.focus();
