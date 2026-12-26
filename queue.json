@@ -34,7 +34,36 @@
   "game038",
   "game039",
   "game040",
-  "game041"
+  "game041",
+  "game042",
+  "game043",
+  "game044",
+  "game045",
+  "game046",
+  "game047",
+  "game048",
+  "game049",
+  "game050",
+  "game051",
+  "game052",
+  "game053",
+  "game054",
+  "game055",
+  "game056",
+  "game057",
+  "game058",
+  "game059",
+  "game060",
+  "game061",
+  "game062",
+  "game063",
+  "game064",
+  "game065",
+  "game066",
+  "game067",
+  "game068",
+  "game069",
+  "game070"
  ],
  "entries": {
   "game007": "    {\n      id: \"game007\",\n      date: \"2026-12-06\",\n      level: 2,\n      icon: \"🧙\",\n      ja: { title: \"魔法暗算バトル\", text: \"計算の答えを4択で選んで闇の魔女に魔法を放て！ミスや時間切れで反撃される、ライフ3つの勝負。\" },\n      en: { title: \"Arcane Math\", text: \"Pick the right answer to blast the dark witch with magic! Mistakes and timeouts let her strike back. 3 lives.\" }\n    },\n",
@@ -71,7 +100,36 @@
   "game038": "    {\n      id: \"game038\",\n      date: \"2027-01-06\",\n      level: 2,\n      icon: \"🐍\",\n      ja: { title: \"ドラゴンスネーク\", text: \"子ドラゴンを導いて宝石を食べさせるヘビゲーム。食べるほど長く速くなる。スワイプ・ボタン・矢印キーで操作。\" },\n      en: { title: \"Dragon Snake\", text: \"Guide a baby dragon to eat gems. It grows longer and faster with every bite. Swipe, buttons or arrow keys!\" }\n    },\n",
   "game039": "    {\n      id: \"game039\",\n      date: \"2027-01-07\",\n      level: 2,\n      icon: \"🏓\",\n      ja: { title: \"魔法球ピンポン\", text: \"下の杖を左右に動かして魔法球を打ち返し、相手の魔導士と勝負。杖の端で打つと鋭い角度がつく。先に7点取れば勝ち。\" },\n      en: { title: \"Orb Pong\", text: \"Move your staff to return the magic orb and duel a wizard. Hit with the tip for sharp angles. First to 7 wins!\" }\n    },\n",
   "game040": "    {\n      id: \"game040\",\n      date: \"2027-01-08\",\n      level: 1,\n      icon: \"🧰\",\n      ja: { title: \"ミミックの宝探し\", text: \"16個の宝箱から同じお宝をそろえる神経衰弱。ミミックを開けると+5秒、100秒を過ぎると食べられる！\" },\n      en: { title: \"Mimic Memory\", text: \"Match the treasures in 16 chests. A mimic bite costs +5 seconds — take 100 seconds and you get eaten!\" }\n    },\n",
-  "game041": "    {\n      id: \"game041\",\n      date: \"2027-01-09\",\n      level: 2,\n      icon: \"👿\",\n      ja: { title: \"魔王戦\", text: \"魔王が攻めてきた！メテオ・ファイヤーボール・アイスアロー・ストーム・サンダーの5ステージをよけきり、最終ステージで魔王と対決。魔石を拾って火・氷・風・雷の特大魔法を放て！\" },\n      en: { title: \"Demon Lord Battle\", text: \"The Demon Lord attacks! Survive 5 stages of Meteor, Fireball, Ice Arrow, Storm and Thunder, then face the Demon Lord. Grab mana stones to unleash fire, ice, wind and thunder spells!\" }\n    },\n"
+  "game041": "    {\n      id: \"game041\",\n      date: \"2027-01-09\",\n      level: 2,\n      icon: \"👿\",\n      ja: { title: \"魔王戦\", text: \"魔王が攻めてきた！メテオ・ファイヤーボール・アイスアロー・ストーム・サンダーの5ステージをよけきり、最終ステージで魔王と対決。魔石を拾って火・氷・風・雷の特大魔法を放て！\" },\n      en: { title: \"Demon Lord Battle\", text: \"The Demon Lord attacks! Survive 5 stages of Meteor, Fireball, Ice Arrow, Storm and Thunder, then face the Demon Lord. Grab mana stones to unleash fire, ice, wind and thunder spells!\" }\n    },\n",
+  "game042": "    {\n      id: \"game042\",\n      date: \"2027-01-10\",\n      level: 2,\n      icon: \"🍎\",\n      ja: { title: \"黄金リンゴの収穫\", text: \"世界樹から落ちる果実をかごで受けよう！黄金リンゴは50点、毒リンゴはライフ−1。60秒勝負。\" },\n      en: { title: \"Golden Apple Harvest\", text: \"Catch the fruit falling from the World Tree in your basket! Golden apples are worth 50 points, poison apples cost a life. 60 seconds.\" }\n    },\n",
+  "game043": "    {\n      id: \"game043\",\n      date: \"2027-01-11\",\n      level: 2,\n      icon: \"🐲\",\n      ja: { title: \"子竜のはばたき\", text: \"タップで子竜がはばたき、石の塔のすき間をくぐり抜ける。宝石も集めよう！\" },\n      en: { title: \"Dragon Flap\", text: \"Tap to flap your baby dragon through the gaps between stone towers. Grab gems on the way!\" }\n    },\n",
+  "game044": "    {\n      id: \"game044\",\n      date: \"2027-01-12\",\n      level: 2,\n      icon: \"🏃\",\n      ja: { title: \"勇者の疾走\", text: \"魔王の城へ走る勇者。タップでジャンプ、長押しで大ジャンプ。スライムや岩をよけ、高いコウモリはくぐれ！\" },\n      en: { title: \"Hero Dash\", text: \"Run to the Demon Lord's castle! Tap to jump, hold for a big jump. Dodge slimes and rocks, and duck under high-flying bats.\" }\n    },\n",
+  "game045": "    {\n      id: \"game045\",\n      date: \"2027-01-13\",\n      level: 2,\n      icon: \"🗼\",\n      ja: { title: \"天空の石塔\", text: \"左右に動く石をタップで落として、魔法使いの塔を天空まで積み上げる。ずれた部分はけずれて小さくなる。\" },\n      en: { title: \"Sky Tower\", text: \"Tap to drop the sliding stone and stack the wizard's tower to the sky. Any overhang is shaved off!\" }\n    },\n",
+  "game046": "    {\n      id: \"game046\",\n      date: \"2027-01-14\",\n      level: 2,\n      icon: \"🟢\",\n      ja: { title: \"スライムの川わたり\", text: \"スライムが馬車をよけ、丸太に乗って川をわたり、魔物の森を北へ進む。後ろからは闇の霧が迫る！\" },\n      en: { title: \"Slime Crossing\", text: \"Help the slime dodge wagons, ride logs across rivers and head north through the monster forest. The dark fog is closing in!\" }\n    },\n",
+  "game047": "    {\n      id: \"game047\",\n      date: \"2027-01-15\",\n      level: 2,\n      icon: \"🐎\",\n      ja: { title: \"疾風の馬車\", text: \"勇者の馬車で街道を駆けぬける。荷車・岩・ゴブリンを車線変更でよけ、宝石を集めよう。\" },\n      en: { title: \"Chariot Run\", text: \"Race the hero's chariot down the highway! Change lanes to dodge carts, rocks and goblins, and collect gems.\" }\n    },\n",
+  "game048": "    {\n      id: \"game048\",\n      date: \"2027-01-16\",\n      level: 2,\n      icon: \"🌀\",\n      ja: { title: \"重力の魔術師\", text: \"タップで重力を反転し、天井と床を行き来して地下の回廊を走る。トゲと穴に注意！\" },\n      en: { title: \"Gravity Mage\", text: \"Tap to flip gravity and run along the floor and ceiling of the underground halls. Watch out for spikes and pits!\" }\n    },\n",
+  "game049": "    {\n      id: \"game049\",\n      date: \"2027-01-17\",\n      level: 2,\n      icon: \"💎\",\n      ja: { title: \"水晶の回廊\", text: \"タップで右と左に向きを切り替え、空に浮かぶ水晶の回廊から落ちないように進もう。\" },\n      en: { title: \"Crystal Path\", text: \"Tap to switch between right and left and stay on the crystal path floating in the sky.\" }\n    },\n",
+  "game050": "    {\n      id: \"game050\",\n      date: \"2027-01-18\",\n      level: 2,\n      icon: \"🧗\",\n      ja: { title: \"魔塔の壁けり\", text: \"タップで左右の壁を蹴って、盗賊が魔塔のてっぺんをめざす。トゲと火の玉をよけろ！\" },\n      en: { title: \"Tower Climber\", text: \"Tap to wall-jump the thief up the magic tower. Dodge spikes and fireballs!\" }\n    },\n",
+  "game051": "    {\n      id: \"game051\",\n      date: \"2027-01-19\",\n      level: 2,\n      icon: \"🌿\",\n      ja: { title: \"ツタわたりの森\", text: \"長押しで光る輪に魔法のツタをかけてゆれ、はなして前へ飛ぶ。森の谷をわたりきれ！\" },\n      en: { title: \"Vine Swing\", text: \"Hold to hook a magic vine onto the glowing rings, swing, and let go to fly forward. Cross the forest valley!\" }\n    },\n",
+  "game052": "    {\n      id: \"game052\",\n      date: \"2027-01-20\",\n      level: 2,\n      icon: \"🧹\",\n      ja: { title: \"魔女のほうき着陸\", text: \"ほうきの上昇と左右移動を操り、魔力を節約しながら塔の上の着陸台にそっと降りよう。全5ステージ。\" },\n      en: { title: \"Witch Landing\", text: \"Steer the broom up and sideways, save your magic, and land gently on the tower pad. 5 stages.\" }\n    },\n",
+  "game053": "    {\n      id: \"game053\",\n      date: \"2027-01-21\",\n      level: 2,\n      icon: \"🧚\",\n      ja: { title: \"妖精の洞窟飛行\", text: \"長押しで上昇、はなすと下降。光の妖精が暗い洞窟を飛んでぬける。洞窟はだんだんせまく速くなる！\" },\n      en: { title: \"Fairy Cave Flight\", text: \"Hold to rise, let go to fall. Guide the light fairy through a dark cave that gets narrower and faster!\" }\n    },\n",
+  "game054": "    {\n      id: \"game054\",\n      date: \"2027-01-22\",\n      level: 2,\n      icon: \"💣\",\n      ja: { title: \"ダンジョンの罠さがし\", text: \"ダンジョンの床を調べて、数字を手がかりに罠を見つけ出せ。罠を踏まずに全部調べればクリア！\" },\n      en: { title: \"Dungeon Trap Sweeper\", text: \"Search the dungeon floor and use the numbers to find the traps. Clear every safe tile without stepping on one!\" }\n    },\n",
+  "game055": "    {\n      id: \"game055\",\n      date: \"2027-01-23\",\n      level: 2,\n      icon: \"🔷\",\n      ja: { title: \"魔石の合体\", text: \"スワイプで魔石をすべらせ、同じ数字どうしを合体させて2倍に。2048の魔石をめざせ！\" },\n      en: { title: \"Gem Fusion\", text: \"Swipe to slide the magic stones and merge matching numbers to double them. Aim for 2048!\" }\n    },\n",
+  "game056": "    {\n      id: \"game056\",\n      date: \"2027-01-24\",\n      level: 2,\n      icon: \"📦\",\n      ja: { title: \"宝箱はこび\", text: \"宝箱を押して光る魔法陣の上に運ぶ倉庫番パズル。引っぱれないので押す順番がカギ。全5ステージ。\" },\n      en: { title: \"Treasure Pusher\", text: \"Push the treasure chests onto the glowing circles. You can't pull, so the order matters! 5 stages.\" }\n    },\n",
+  "game057": "    {\n      id: \"game057\",\n      date: \"2027-01-25\",\n      level: 2,\n      icon: \"🏛️\",\n      ja: { title: \"迷宮の脱出\", text: \"毎回形の変わる古代の迷宮から、出口の扉をめざそう。分かれ道までまっすぐ進む。全5ステージ。\" },\n      en: { title: \"Labyrinth Escape\", text: \"Find the exit of an ancient labyrinth that changes every time. You keep going until the next fork. 5 stages.\" }\n    },\n",
+  "game058": "    {\n      id: \"game058\",\n      date: \"2027-01-26\",\n      level: 2,\n      icon: \"🐧\",\n      ja: { title: \"氷の洞窟\", text: \"岩か壁にぶつかるまで氷の床をすべるペンギン騎士を、出口の階段へ導こう。全5ステージ。\" },\n      en: { title: \"Ice Cave\", text: \"The penguin knight slides on the ice until it hits a rock or wall. Guide it to the exit stairs! 5 stages.\" }\n    },\n",
+  "game059": "    {\n      id: \"game059\",\n      date: \"2027-01-27\",\n      level: 2,\n      icon: \"✨\",\n      ja: { title: \"星座の一筆書き\", text: \"夜空の星を結んで、すべての線を1回ずつ一筆でなぞり、星座をよみがえらせよう。全6星座。\" },\n      en: { title: \"Constellation Stroke\", text: \"Trace every line between the stars exactly once in a single stroke to restore the constellation. 6 constellations.\" }\n    },\n",
+  "game060": "    {\n      id: \"game060\",\n      date: \"2027-01-28\",\n      level: 2,\n      icon: \"⛲\",\n      ja: { title: \"水路の魔法陣\", text: \"水路のマスをタップして回し、まん中の泉からすべての水路に水を流そう。全5ステージ。\" },\n      en: { title: \"Aqueduct Runes\", text: \"Tap to rotate the channel tiles and send water from the central fountain to every channel. 5 stages.\" }\n    },\n",
+  "game061": "    {\n      id: \"game061\",\n      date: \"2027-01-29\",\n      level: 2,\n      icon: \"🛡️\",\n      ja: { title: \"紋章のお絵かきロジック\", text: \"行と列の数字を手がかりにマスを塗り、封印された紋章をよみがえらせるお絵かきロジック。全5問。\" },\n      en: { title: \"Crest Picross\", text: \"Use the row and column numbers to fill the grid and reveal the sealed crest. 5 puzzles.\" }\n    },\n",
+  "game062": "    {\n      id: \"game062\",\n      date: \"2027-01-30\",\n      level: 2,\n      icon: \"🔢\",\n      ja: { title: \"ルーンの6×6数独\", text: \"古代の石版に1〜6のルーン数字を入れる6×6数独。どの行・列・区画にも1つずつ。全3枚。\" },\n      en: { title: \"Rune Sudoku 6×6\", text: \"Fill the ancient tablet with rune numbers 1–6, once in each row, column and box. 3 tablets.\" }\n    },\n",
+  "game063": "    {\n      id: \"game063\",\n      date: \"2027-01-31\",\n      level: 2,\n      icon: \"🎨\",\n      ja: { title: \"魔法の染料\", text: \"色ボタンで左上から染料を広げ、魔法の布を決められた回数以内に1色に染め上げよう。全3ステージ。\" },\n      en: { title: \"Color Flood\", text: \"Pick colors to spread the dye from the top-left and turn the magic cloth one color within the move limit. 3 stages.\" }\n    },\n",
+  "game064": "    {\n      id: \"game064\",\n      date: \"2027-02-01\",\n      level: 2,\n      icon: \"💠\",\n      ja: { title: \"宝石くずし\", text: \"となり合う同じ色の宝石をタップしてまとめて消す。たくさん消すほど高得点、全部消すとボーナス！\" },\n      en: { title: \"Gem Collapse\", text: \"Tap groups of same-colored gems to clear them. Bigger groups score more, and clearing the board earns a bonus!\" }\n    },\n",
+  "game065": "    {\n      id: \"game065\",\n      date: \"2027-02-02\",\n      level: 2,\n      icon: \"🐉\",\n      ja: { title: \"竜の四目落とし\", text: \"火竜と竜玉を落として四目並べで対決。先手後手を入れ替えて全5番勝負。竜はだんだん強くなる！\" },\n      en: { title: \"Dragon Four\", text: \"Drop dragon orbs and battle the fire dragon at Connect Four. 5 games, switching who goes first. The dragon gets stronger!\" }\n    },\n",
+  "game066": "    {\n      id: \"game066\",\n      date: \"2027-02-03\",\n      level: 2,\n      icon: \"⚫\",\n      ja: { title: \"魔石リバーシ\", text: \"森の魔女と魔石のリバーシで対決。相手の石をはさんで自分の色に変え、最後に多いほうが勝ち。\" },\n      en: { title: \"Rune Reversi\", text: \"Play Reversi with magic stones against the forest witch. Flank her stones to flip them; most stones wins.\" }\n    },\n",
+  "game067": "    {\n      id: \"game067\",\n      date: \"2027-02-04\",\n      level: 2,\n      icon: \"💰\",\n      ja: { title: \"宝石まきマンカラ\", text: \"旅の商人と宝石まきのマンカラで勝負。宝石を1つずつまいて、宝箱に多く集めたほうが勝ち。\" },\n      en: { title: \"Gem Mancala\", text: \"Play Mancala with a traveling merchant. Sow gems one by one; whoever gathers more in their chest wins.\" }\n    },\n",
+  "game068": "    {\n      id: \"game068\",\n      date: \"2027-02-05\",\n      level: 2,\n      icon: \"🔯\",\n      ja: { title: \"魔法陣の陣取り\", text: \"魔導士と点つなぎの陣取り合戦。四角の4辺目を引いたら魔法陣を獲得してもう1回。全3局。\" },\n      en: { title: \"Rune Boxes\", text: \"Dots and boxes against a sorcerer. Draw the 4th side of a square to claim it and go again. 3 games.\" }\n    },\n",
+  "game069": "    {\n      id: \"game069\",\n      date: \"2027-02-06\",\n      level: 2,\n      icon: \"🍺\",\n      ja: { title: \"酒場の21\", text: \"冒険者の酒場でカードの21勝負。金貨を賭けて、親より21に近づけよう。全10勝負（得点のみ）。\" },\n      en: { title: \"Tavern 21\", text: \"Play 21 at the adventurers' tavern. Bet gold and get closer to 21 than the dealer. 10 hands (points only).\" }\n    },\n",
+  "game070": "    {\n      id: \"game070\",\n      date: \"2027-02-07\",\n      level: 2,\n      icon: \"🃏\",\n      ja: { title: \"魔法使いのゴルフ\", text: \"台札と1ちがいのカードを取っていく、魔法使いのひとり遊び「ゴルフ」。全3ラウンド。\" },\n      en: { title: \"Wizard Golf\", text: \"Golf solitaire with a wizard: take cards one higher or lower than the pile. 3 rounds.\" }\n    },\n"
  },
  "next_after": {
   "game007": {
@@ -246,8 +304,148 @@
   },
   "game041": {
    "icon": "🍎",
-   "ja": "フルーツキャッチ",
-   "en": "Fruit Catch"
+   "ja": "黄金リンゴの収穫",
+   "en": "Golden Apple Harvest"
+  },
+  "game042": {
+   "icon": "🐲",
+   "ja": "子竜のはばたき",
+   "en": "Dragon Flap"
+  },
+  "game043": {
+   "icon": "🏃",
+   "ja": "勇者の疾走",
+   "en": "Hero Dash"
+  },
+  "game044": {
+   "icon": "🗼",
+   "ja": "天空の石塔",
+   "en": "Sky Tower"
+  },
+  "game045": {
+   "icon": "🟢",
+   "ja": "スライムの川わたり",
+   "en": "Slime Crossing"
+  },
+  "game046": {
+   "icon": "🐎",
+   "ja": "疾風の馬車",
+   "en": "Chariot Run"
+  },
+  "game047": {
+   "icon": "🌀",
+   "ja": "重力の魔術師",
+   "en": "Gravity Mage"
+  },
+  "game048": {
+   "icon": "💎",
+   "ja": "水晶の回廊",
+   "en": "Crystal Path"
+  },
+  "game049": {
+   "icon": "🧗",
+   "ja": "魔塔の壁けり",
+   "en": "Tower Climber"
+  },
+  "game050": {
+   "icon": "🌿",
+   "ja": "ツタわたりの森",
+   "en": "Vine Swing"
+  },
+  "game051": {
+   "icon": "🧹",
+   "ja": "魔女のほうき着陸",
+   "en": "Witch Landing"
+  },
+  "game052": {
+   "icon": "🧚",
+   "ja": "妖精の洞窟飛行",
+   "en": "Fairy Cave Flight"
+  },
+  "game053": {
+   "icon": "💣",
+   "ja": "ダンジョンの罠さがし",
+   "en": "Dungeon Trap Sweeper"
+  },
+  "game054": {
+   "icon": "🔷",
+   "ja": "魔石の合体",
+   "en": "Gem Fusion"
+  },
+  "game055": {
+   "icon": "📦",
+   "ja": "宝箱はこび",
+   "en": "Treasure Pusher"
+  },
+  "game056": {
+   "icon": "🏛️",
+   "ja": "迷宮の脱出",
+   "en": "Labyrinth Escape"
+  },
+  "game057": {
+   "icon": "🐧",
+   "ja": "氷の洞窟",
+   "en": "Ice Cave"
+  },
+  "game058": {
+   "icon": "✨",
+   "ja": "星座の一筆書き",
+   "en": "Constellation Stroke"
+  },
+  "game059": {
+   "icon": "⛲",
+   "ja": "水路の魔法陣",
+   "en": "Aqueduct Runes"
+  },
+  "game060": {
+   "icon": "🛡️",
+   "ja": "紋章のお絵かきロジック",
+   "en": "Crest Picross"
+  },
+  "game061": {
+   "icon": "🔢",
+   "ja": "ルーンの6×6数独",
+   "en": "Rune Sudoku 6×6"
+  },
+  "game062": {
+   "icon": "🎨",
+   "ja": "魔法の染料",
+   "en": "Color Flood"
+  },
+  "game063": {
+   "icon": "💠",
+   "ja": "宝石くずし",
+   "en": "Gem Collapse"
+  },
+  "game064": {
+   "icon": "🐉",
+   "ja": "竜の四目落とし",
+   "en": "Dragon Four"
+  },
+  "game065": {
+   "icon": "⚫",
+   "ja": "魔石リバーシ",
+   "en": "Rune Reversi"
+  },
+  "game066": {
+   "icon": "💰",
+   "ja": "宝石まきマンカラ",
+   "en": "Gem Mancala"
+  },
+  "game067": {
+   "icon": "🔯",
+   "ja": "魔法陣の陣取り",
+   "en": "Rune Boxes"
+  },
+  "game068": {
+   "icon": "🍺",
+   "ja": "酒場の21",
+   "en": "Tavern 21"
+  },
+  "game069": {
+   "icon": "🃏",
+   "ja": "魔法使いのゴルフ",
+   "en": "Wizard Golf"
   }
  },
  "blog": {
@@ -285,6 +483,35 @@
   "game038": "  {\n    id: \"game038\", no: 38, date: \"2000-01-01\", icon: \"🐍\",\n    ja: { title: \"ドラゴンスネーク\", body: \"完全無料！子ドラゴンを導いて宝石を食べさせるヘビゲーム。食べるほど長く速くなる。スワイプ・ボタン・矢印キーで操作。\" },\n    en: { title: \"Dragon Snake\", body: \"100% free! Guide a baby dragon to eat gems. It grows longer and faster with every bite. Swipe, buttons or arrow keys!\" }\n  },\n",
   "game039": "  {\n    id: \"game039\", no: 39, date: \"2000-01-01\", icon: \"🏓\",\n    ja: { title: \"魔法球ピンポン\", body: \"完全無料！下の杖を左右に動かして魔法球を打ち返し、相手の魔導士と勝負。杖の端で打つと鋭い角度がつく。先に7点取れば勝ち。\" },\n    en: { title: \"Orb Pong\", body: \"100% free! Move your staff to return the magic orb and duel a wizard. Hit with the tip for sharp angles. First to 7 wins!\" }\n  },\n",
   "game040": "  {\n    id: \"game040\", no: 40, date: \"2000-01-01\", icon: \"🧰\",\n    ja: { title: \"ミミックの宝探し\", body: \"完全無料！16個の宝箱から同じお宝をそろえる神経衰弱。ミミックを開けると+5秒、100秒を過ぎると食べられる！\" },\n    en: { title: \"Mimic Memory\", body: \"100% free! Match the treasures in 16 chests. A mimic bite costs +5 seconds — take 100 seconds and you get eaten!\" }\n  },\n",
-  "game041": "  {\n    id: \"game041\", no: 41, date: \"2000-01-01\", icon: \"👿\",\n    ja: { title: \"魔王戦\", body: \"完全無料！魔王が攻めてきた！メテオ・ファイヤーボール・アイスアロー・ストーム・サンダーの5ステージをよけきり、最終ステージで魔王と対決。魔石を拾って火・氷・風・雷の特大魔法を放て！\" },\n    en: { title: \"Demon Lord Battle\", body: \"100% free! The Demon Lord attacks! Survive 5 stages of Meteor, Fireball, Ice Arrow, Storm and Thunder, then face the Demon Lord. Grab mana stones to unleash fire, ice, wind and thunder spells!\" }\n  },\n"
+  "game041": "  {\n    id: \"game041\", no: 41, date: \"2000-01-01\", icon: \"👿\",\n    ja: { title: \"魔王戦\", body: \"完全無料！魔王が攻めてきた！メテオ・ファイヤーボール・アイスアロー・ストーム・サンダーの5ステージをよけきり、最終ステージで魔王と対決。魔石を拾って火・氷・風・雷の特大魔法を放て！\" },\n    en: { title: \"Demon Lord Battle\", body: \"100% free! The Demon Lord attacks! Survive 5 stages of Meteor, Fireball, Ice Arrow, Storm and Thunder, then face the Demon Lord. Grab mana stones to unleash fire, ice, wind and thunder spells!\" }\n  },\n",
+  "game042": "  {\n    id: \"game042\", no: 42, date: \"2000-01-01\", icon: \"🍎\",\n    ja: { title: \"黄金リンゴの収穫\", body: \"完全無料！世界樹から落ちる果実をかごで受けよう！黄金リンゴは50点、毒リンゴはライフ−1。60秒勝負。\" },\n    en: { title: \"Golden Apple Harvest\", body: \"100% free! Catch the fruit falling from the World Tree in your basket! Golden apples are worth 50 points, poison apples cost a life. 60 seconds.\" }\n  },\n",
+  "game043": "  {\n    id: \"game043\", no: 43, date: \"2000-01-01\", icon: \"🐲\",\n    ja: { title: \"子竜のはばたき\", body: \"完全無料！タップで子竜がはばたき、石の塔のすき間をくぐり抜ける。宝石も集めよう！\" },\n    en: { title: \"Dragon Flap\", body: \"100% free! Tap to flap your baby dragon through the gaps between stone towers. Grab gems on the way!\" }\n  },\n",
+  "game044": "  {\n    id: \"game044\", no: 44, date: \"2000-01-01\", icon: \"🏃\",\n    ja: { title: \"勇者の疾走\", body: \"完全無料！魔王の城へ走る勇者。タップでジャンプ、長押しで大ジャンプ。スライムや岩をよけ、高いコウモリはくぐれ！\" },\n    en: { title: \"Hero Dash\", body: \"100% free! Run to the Demon Lord's castle! Tap to jump, hold for a big jump. Dodge slimes and rocks, and duck under high-flying bats.\" }\n  },\n",
+  "game045": "  {\n    id: \"game045\", no: 45, date: \"2000-01-01\", icon: \"🗼\",\n    ja: { title: \"天空の石塔\", body: \"完全無料！左右に動く石をタップで落として、魔法使いの塔を天空まで積み上げる。ずれた部分はけずれて小さくなる。\" },\n    en: { title: \"Sky Tower\", body: \"100% free! Tap to drop the sliding stone and stack the wizard's tower to the sky. Any overhang is shaved off!\" }\n  },\n",
+  "game046": "  {\n    id: \"game046\", no: 46, date: \"2000-01-01\", icon: \"🟢\",\n    ja: { title: \"スライムの川わたり\", body: \"完全無料！スライムが馬車をよけ、丸太に乗って川をわたり、魔物の森を北へ進む。後ろからは闇の霧が迫る！\" },\n    en: { title: \"Slime Crossing\", body: \"100% free! Help the slime dodge wagons, ride logs across rivers and head north through the monster forest. The dark fog is closing in!\" }\n  },\n",
+  "game047": "  {\n    id: \"game047\", no: 47, date: \"2000-01-01\", icon: \"🐎\",\n    ja: { title: \"疾風の馬車\", body: \"完全無料！勇者の馬車で街道を駆けぬける。荷車・岩・ゴブリンを車線変更でよけ、宝石を集めよう。\" },\n    en: { title: \"Chariot Run\", body: \"100% free! Race the hero's chariot down the highway! Change lanes to dodge carts, rocks and goblins, and collect gems.\" }\n  },\n",
+  "game048": "  {\n    id: \"game048\", no: 48, date: \"2000-01-01\", icon: \"🌀\",\n    ja: { title: \"重力の魔術師\", body: \"完全無料！タップで重力を反転し、天井と床を行き来して地下の回廊を走る。トゲと穴に注意！\" },\n    en: { title: \"Gravity Mage\", body: \"100% free! Tap to flip gravity and run along the floor and ceiling of the underground halls. Watch out for spikes and pits!\" }\n  },\n",
+  "game049": "  {\n    id: \"game049\", no: 49, date: \"2000-01-01\", icon: \"💎\",\n    ja: { title: \"水晶の回廊\", body: \"完全無料！タップで右と左に向きを切り替え、空に浮かぶ水晶の回廊から落ちないように進もう。\" },\n    en: { title: \"Crystal Path\", body: \"100% free! Tap to switch between right and left and stay on the crystal path floating in the sky.\" }\n  },\n",
+  "game050": "  {\n    id: \"game050\", no: 50, date: \"2000-01-01\", icon: \"🧗\",\n    ja: { title: \"魔塔の壁けり\", body: \"完全無料！タップで左右の壁を蹴って、盗賊が魔塔のてっぺんをめざす。トゲと火の玉をよけろ！\" },\n    en: { title: \"Tower Climber\", body: \"100% free! Tap to wall-jump the thief up the magic tower. Dodge spikes and fireballs!\" }\n  },\n",
+  "game051": "  {\n    id: \"game051\", no: 51, date: \"2000-01-01\", icon: \"🌿\",\n    ja: { title: \"ツタわたりの森\", body: \"完全無料！長押しで光る輪に魔法のツタをかけてゆれ、はなして前へ飛ぶ。森の谷をわたりきれ！\" },\n    en: { title: \"Vine Swing\", body: \"100% free! Hold to hook a magic vine onto the glowing rings, swing, and let go to fly forward. Cross the forest valley!\" }\n  },\n",
+  "game052": "  {\n    id: \"game052\", no: 52, date: \"2000-01-01\", icon: \"🧹\",\n    ja: { title: \"魔女のほうき着陸\", body: \"完全無料！ほうきの上昇と左右移動を操り、魔力を節約しながら塔の上の着陸台にそっと降りよう。全5ステージ。\" },\n    en: { title: \"Witch Landing\", body: \"100% free! Steer the broom up and sideways, save your magic, and land gently on the tower pad. 5 stages.\" }\n  },\n",
+  "game053": "  {\n    id: \"game053\", no: 53, date: \"2000-01-01\", icon: \"🧚\",\n    ja: { title: \"妖精の洞窟飛行\", body: \"完全無料！長押しで上昇、はなすと下降。光の妖精が暗い洞窟を飛んでぬける。洞窟はだんだんせまく速くなる！\" },\n    en: { title: \"Fairy Cave Flight\", body: \"100% free! Hold to rise, let go to fall. Guide the light fairy through a dark cave that gets narrower and faster!\" }\n  },\n",
+  "game054": "  {\n    id: \"game054\", no: 54, date: \"2000-01-01\", icon: \"💣\",\n    ja: { title: \"ダンジョンの罠さがし\", body: \"完全無料！ダンジョンの床を調べて、数字を手がかりに罠を見つけ出せ。罠を踏まずに全部調べればクリア！\" },\n    en: { title: \"Dungeon Trap Sweeper\", body: \"100% free! Search the dungeon floor and use the numbers to find the traps. Clear every safe tile without stepping on one!\" }\n  },\n",
+  "game055": "  {\n    id: \"game055\", no: 55, date: \"2000-01-01\", icon: \"🔷\",\n    ja: { title: \"魔石の合体\", body: \"完全無料！スワイプで魔石をすべらせ、同じ数字どうしを合体させて2倍に。2048の魔石をめざせ！\" },\n    en: { title: \"Gem Fusion\", body: \"100% free! Swipe to slide the magic stones and merge matching numbers to double them. Aim for 2048!\" }\n  },\n",
+  "game056": "  {\n    id: \"game056\", no: 56, date: \"2000-01-01\", icon: \"📦\",\n    ja: { title: \"宝箱はこび\", body: \"完全無料！宝箱を押して光る魔法陣の上に運ぶ倉庫番パズル。引っぱれないので押す順番がカギ。全5ステージ。\" },\n    en: { title: \"Treasure Pusher\", body: \"100% free! Push the treasure chests onto the glowing circles. You can't pull, so the order matters! 5 stages.\" }\n  },\n",
+  "game057": "  {\n    id: \"game057\", no: 57, date: \"2000-01-01\", icon: \"🏛️\",\n    ja: { title: \"迷宮の脱出\", body: \"完全無料！毎回形の変わる古代の迷宮から、出口の扉をめざそう。分かれ道までまっすぐ進む。全5ステージ。\" },\n    en: { title: \"Labyrinth Escape\", body: \"100% free! Find the exit of an ancient labyrinth that changes every time. You keep going until the next fork. 5 stages.\" }\n  },\n",
+  "game058": "  {\n    id: \"game058\", no: 58, date: \"2000-01-01\", icon: \"🐧\",\n    ja: { title: \"氷の洞窟\", body: \"完全無料！岩か壁にぶつかるまで氷の床をすべるペンギン騎士を、出口の階段へ導こう。全5ステージ。\" },\n    en: { title: \"Ice Cave\", body: \"100% free! The penguin knight slides on the ice until it hits a rock or wall. Guide it to the exit stairs! 5 stages.\" }\n  },\n",
+  "game059": "  {\n    id: \"game059\", no: 59, date: \"2000-01-01\", icon: \"✨\",\n    ja: { title: \"星座の一筆書き\", body: \"完全無料！夜空の星を結んで、すべての線を1回ずつ一筆でなぞり、星座をよみがえらせよう。全6星座。\" },\n    en: { title: \"Constellation Stroke\", body: \"100% free! Trace every line between the stars exactly once in a single stroke to restore the constellation. 6 constellations.\" }\n  },\n",
+  "game060": "  {\n    id: \"game060\", no: 60, date: \"2000-01-01\", icon: \"⛲\",\n    ja: { title: \"水路の魔法陣\", body: \"完全無料！水路のマスをタップして回し、まん中の泉からすべての水路に水を流そう。全5ステージ。\" },\n    en: { title: \"Aqueduct Runes\", body: \"100% free! Tap to rotate the channel tiles and send water from the central fountain to every channel. 5 stages.\" }\n  },\n",
+  "game061": "  {\n    id: \"game061\", no: 61, date: \"2000-01-01\", icon: \"🛡️\",\n    ja: { title: \"紋章のお絵かきロジック\", body: \"完全無料！行と列の数字を手がかりにマスを塗り、封印された紋章をよみがえらせるお絵かきロジック。全5問。\" },\n    en: { title: \"Crest Picross\", body: \"100% free! Use the row and column numbers to fill the grid and reveal the sealed crest. 5 puzzles.\" }\n  },\n",
+  "game062": "  {\n    id: \"game062\", no: 62, date: \"2000-01-01\", icon: \"🔢\",\n    ja: { title: \"ルーンの6×6数独\", body: \"完全無料！古代の石版に1〜6のルーン数字を入れる6×6数独。どの行・列・区画にも1つずつ。全3枚。\" },\n    en: { title: \"Rune Sudoku 6×6\", body: \"100% free! Fill the ancient tablet with rune numbers 1–6, once in each row, column and box. 3 tablets.\" }\n  },\n",
+  "game063": "  {\n    id: \"game063\", no: 63, date: \"2000-01-01\", icon: \"🎨\",\n    ja: { title: \"魔法の染料\", body: \"完全無料！色ボタンで左上から染料を広げ、魔法の布を決められた回数以内に1色に染め上げよう。全3ステージ。\" },\n    en: { title: \"Color Flood\", body: \"100% free! Pick colors to spread the dye from the top-left and turn the magic cloth one color within the move limit. 3 stages.\" }\n  },\n",
+  "game064": "  {\n    id: \"game064\", no: 64, date: \"2000-01-01\", icon: \"💠\",\n    ja: { title: \"宝石くずし\", body: \"完全無料！となり合う同じ色の宝石をタップしてまとめて消す。たくさん消すほど高得点、全部消すとボーナス！\" },\n    en: { title: \"Gem Collapse\", body: \"100% free! Tap groups of same-colored gems to clear them. Bigger groups score more, and clearing the board earns a bonus!\" }\n  },\n",
+  "game065": "  {\n    id: \"game065\", no: 65, date: \"2000-01-01\", icon: \"🐉\",\n    ja: { title: \"竜の四目落とし\", body: \"完全無料！火竜と竜玉を落として四目並べで対決。先手後手を入れ替えて全5番勝負。竜はだんだん強くなる！\" },\n    en: { title: \"Dragon Four\", body: \"100% free! Drop dragon orbs and battle the fire dragon at Connect Four. 5 games, switching who goes first. The dragon gets stronger!\" }\n  },\n",
+  "game066": "  {\n    id: \"game066\", no: 66, date: \"2000-01-01\", icon: \"⚫\",\n    ja: { title: \"魔石リバーシ\", body: \"完全無料！森の魔女と魔石のリバーシで対決。相手の石をはさんで自分の色に変え、最後に多いほうが勝ち。\" },\n    en: { title: \"Rune Reversi\", body: \"100% free! Play Reversi with magic stones against the forest witch. Flank her stones to flip them; most stones wins.\" }\n  },\n",
+  "game067": "  {\n    id: \"game067\", no: 67, date: \"2000-01-01\", icon: \"💰\",\n    ja: { title: \"宝石まきマンカラ\", body: \"完全無料！旅の商人と宝石まきのマンカラで勝負。宝石を1つずつまいて、宝箱に多く集めたほうが勝ち。\" },\n    en: { title: \"Gem Mancala\", body: \"100% free! Play Mancala with a traveling merchant. Sow gems one by one; whoever gathers more in their chest wins.\" }\n  },\n",
+  "game068": "  {\n    id: \"game068\", no: 68, date: \"2000-01-01\", icon: \"🔯\",\n    ja: { title: \"魔法陣の陣取り\", body: \"完全無料！魔導士と点つなぎの陣取り合戦。四角の4辺目を引いたら魔法陣を獲得してもう1回。全3局。\" },\n    en: { title: \"Rune Boxes\", body: \"100% free! Dots and boxes against a sorcerer. Draw the 4th side of a square to claim it and go again. 3 games.\" }\n  },\n",
+  "game069": "  {\n    id: \"game069\", no: 69, date: \"2000-01-01\", icon: \"🍺\",\n    ja: { title: \"酒場の21\", body: \"完全無料！冒険者の酒場でカードの21勝負。金貨を賭けて、親より21に近づけよう。全10勝負（得点のみ）。\" },\n    en: { title: \"Tavern 21\", body: \"100% free! Play 21 at the adventurers' tavern. Bet gold and get closer to 21 than the dealer. 10 hands (points only).\" }\n  },\n",
+  "game070": "  {\n    id: \"game070\", no: 70, date: \"2000-01-01\", icon: \"🃏\",\n    ja: { title: \"魔法使いのゴルフ\", body: \"完全無料！台札と1ちがいのカードを取っていく、魔法使いのひとり遊び「ゴルフ」。全3ラウンド。\" },\n    en: { title: \"Wizard Golf\", body: \"100% free! Golf solitaire with a wizard: take cards one higher or lower than the pile. 3 rounds.\" }\n  },\n"
  }
 }
