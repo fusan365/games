@@ -68,7 +68,7 @@
   .stage { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; touch-action: none; }
   #cv:focus, #cv:focus-visible { outline: none; }
   #cv { display: block; border-radius: 10px; touch-action: none; box-shadow: 0 0 0 3px var(--panel2), 0 0 20px rgba(0,0,0,0.6); }
-  .pads { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; width: 100%; flex: none; }
+  .pads { display: grid; grid-template-columns: repeat(6, 1fr) 1.3fr; gap: 10px; width: 100%; flex: none; }
   .pads .btn { height: 48px; font-size: 22px; }
   @media (max-height: 700px) {
     .hint { display: none; }
@@ -148,7 +148,7 @@
 
   <div class="arena" id="arena">
     <div class="stage" id="stg"><canvas id="cv" tabindex="-1"></canvas></div>
-    <div class="pads"><button class="btn" data-d="l" type="button" aria-label="left">◀</button><button class="btn" data-d="u" type="button" aria-label="up">▲</button><button class="btn" data-d="d" type="button" aria-label="down">▼</button><button class="btn" data-d="r" type="button" aria-label="right">▶</button><button class="btn" data-k="undo" type="button" aria-label="undo">↩</button><button class="btn" data-k="redo" type="button" aria-label="retry">⟲</button></div>
+    <div class="pads"><button class="btn" data-d="l" type="button" aria-label="left">◀</button><button class="btn" data-d="u" type="button" aria-label="up">▲</button><button class="btn" data-d="d" type="button" aria-label="down">▼</button><button class="btn" data-d="r" type="button" aria-label="right">▶</button><button class="btn" data-k="undo" type="button" aria-label="undo">↩</button><button class="btn" data-k="redo" type="button" aria-label="retry">⟲</button><button class="btn" data-k="end" data-i18n="endBtn" type="button" aria-label="end" style="font-size:15px">終了</button></div>
     <button class="overlay" id="overlay" type="button"><span class="big" id="ovBig"></span><span class="small" id="ovSmall"></span></button>
   </div>
   <p class="hint" id="hint" data-i18n="hint"></p>
@@ -421,31 +421,126 @@
   const HPAL = { h: "#d8a030", f: "#f2c9a0", e: "#201010", a: "#c0c8d8", b: "#2f6fd6", y: "#f0d050", k: "#6a3a1a", n: "#5a3414" };
   const KEY = "treasurepush";
   const TITLE = { ja: "宝箱<span>はこび</span>", en: "Treasure <span>Pusher</span>" };
-  const RANKS = [250, 450, 600, 700];
+  const RANKS = [1500, 4000, 6500, 8500];
   const LEVELS = [
-    { m: ["#######", "#     #", "# @$ .#", "#     #", "#######"], par: 2 },
-    { m: ["#######", "#. .  #", "# $$ ##", "#  @ #", "# $. #", "######"], par: 8 },
-    { m: ["########", "#  .   #", "# $$ @ #", "#  .   #", "########"], par: 14 },
-    { m: [" #####", " #   #", "##$# ##", "#  $  #", "# .#. #", "#  @  #", "#######"], par: 17 },
-    { m: ["  ####", "###  #", "#.$  #", "### $#", "#.##@#", "# $ .#", "#    #", "######"], par: 20 }];
+    { m: ["########", "##   ###", "#. #  @#", "#$ #  ##", "#  #####", "########"], par: 10 },
+    { m: ["######", "#    #", "# $  #", "##@.##", "######"], par: 10 },
+    { m: ["#####", "#  ##", "# $ #", "#@  #", "## .#", "#####"], par: 10 },
+    { m: ["########", "#####  #", "####   #", "## $  ##", "#. @  ##", "##   ###", "########"], par: 15 },
+    { m: ["#######", "#   ###", "#  #  #", "# $   #", "##@##.#", "#######"], par: 14 },
+    { m: ["######", "##@  #", "# #$ #", "#..$ #", "######"], par: 15 },
+    { m: ["######", "##.###", "#.$ ##", "#  $@#", "##  ##", "######"], par: 9 },
+    { m: ["#######", "#   $+#", "#  $###", "# #.###", "#######"], par: 9 },
+    { m: ["#####", "##  #", "# $+#", "#$ ##", "#  ##", "# ###", "#.###", "#####"], par: 13 },
+    { m: ["#######", "##  ###", "#@$ #.#", "## $. #", "####  #", "#### ##", "#######"], par: 17 },
+    { m: ["#########", "# $  .. #", "#  ###  #", "# $######", "##@######", "#########"], par: 21 },
+    { m: ["######", "##   #", "# $  #", "#.@$##", "##  .#", "######"], par: 16 },
+    { m: ["######", "#. ###", "# $$ #", "#  #@#", "#  . #", "######"], par: 25 },
+    { m: ["######", "###  #", "###$ #", "#@ $ #", "#. . #", "##   #", "######"], par: 34 },
+    { m: ["######", "#    #", "#   ##", "#.  ##", "# $###", "#   ##", "#$#  #", "#+####", "######"], par: 19 },
+    { m: ["########", "######.#", "###### #", "### .  #", "#@$ $  #", "##   ###", "########"], par: 23 },
+    { m: ["######", "#   ##", "#. #.#", "# $  #", "#  $ #", "###@##", "######"], par: 22 },
+    { m: ["######", "## .##", "#. @##", "# $$##", "##   #", "##   #", "#  ###", "######"], par: 21 },
+    { m: ["#########", "#. @ .  #", "# $ $   #", "# ####  #", "# ###   #", "#########"], par: 41 },
+    { m: ["#######", "###  ##", "## $  #", "#  $  #", "#.. # #", "#   ###", "###@###", "#######"], par: 34 },
+    { m: ["######", "#  #@#", "#  $ #", "# $$##", "#  .##", "## . #", "## . #", "######"], par: 25 },
+    { m: ["#######", "##.   #", "###$  #", "## $* #", "#@  .##", "#######"], par: 26 },
+    { m: ["#######", "###@###", "#  $# #", "#   $ #", "#  $. #", "#.#.# #", "###   #", "#######"], par: 31 },
+    { m: ["#######", "###+###", "## $###", "#.$ .##", "# $  ##", "#   ###", "##    #", "#######"], par: 26 },
+    { m: ["########", "###### #", "###  #+#", "### $$ #", "#   .$ #", "#  .# ##", "########"], par: 37 },
+    { m: ["#######", "##@####", "#.$####", "#$  ###", "# $ ###", "#.  ###", "#    .#", "#### ##", "#######"], par: 27 },
+    { m: ["#######", "# #   #", "#.#$# #", "#   # #", "#  $@ #", "##$ ###", "##..###", "#######"], par: 38 },
+    { m: ["#######", "# #####", "#   #.#", "###   #", "###$  #", "##.$. #", "#@$   #", "##  # #", "#######"], par: 33 },
+    { m: ["#######", "# ##@##", "#   $.#", "#  $  #", "#.$# .#", "##   ##", "#######"], par: 43 },
+    { m: ["#######", "##  ..#", "#   # #", "#    ##", "# $  ##", "##$.###", "#@$  ##", "##  ###", "#######"], par: 39 },
+    { m: ["########", "## @####", "##$$ ###", "#  # .##", "#  .   #", "#   *  #", "########"], par: 44 },
+    { m: ["#######", "## . ##", "#.  . #", "#   # #", "# $ $ #", "#  ####", "#$#####", "#@#####", "#######"], par: 35 },
+    { m: ["#######", "# ###.#", "#.  + #", "##  # #", "#  $$ #", "# $  ##", "##   ##", "#######"], par: 55 },
+    { m: ["########", "##. . @#", "#    $$#", "###  $.#", "#####  #", "#####  #", "########"], par: 41 },
+    { m: ["#########", "# + #####", "#   #####", "#  $### #", "# $ $.  #", "##.     #", "#########"], par: 41 },
+    { m: ["#########", "#    ####", "###  ####", "###   ###", "###     #", "### $####", "##   ####", "###*$ ###", "##.@.####", "#########"], par: 46 },
+    { m: ["########", "# $.####", "#  $  ##", "#     ##", "# #$. .#", "##@ # ##", "########"], par: 46 },
+    { m: ["#########", "######@##", "######*.#", "#####   #", "#   $ $ #", "##    .##", "#########"], par: 43 },
+    { m: ["########", "######.#", "#####  #", "## .   #", "##$.   #", "#  #  ##", "# $  $@#", "#     ##", "########"], par: 43 },
+    { m: ["######", "# + ##", "# $$ #", "##   #", "###$.#", "# . ##", "#    #", "##   #", "###  #", "######"], par: 53 },
+    { m: ["##########", "##@      #", "# $ $$ # #", "# ##. ## #", "# .   ####", "#. #######", "# ########", "##########"], par: 88 },
+    { m: ["#########", "# #######", "# .######", "#  ######", "#.   ####", "#  $  ###", "# #$  $+#", "##    ###", "#########"], par: 58 },
+    { m: ["########", "##     #", "####  .#", "# #  .##", "#@$.$  #", "# $  # #", "# #  ###", "###  ###", "########"], par: 59 },
+    { m: ["########", "#   * ##", "#  $  ##", "###  .##", "#   $###", "## #+  #", "########"], par: 44 },
+    { m: ["########", "#@## ..#", "#$#   ##", "#     ##", "#    ###", "# $  ###", "#  $ ###", "#. #####", "##  ####", "########"], par: 63 },
+    { m: ["########", "##.   ##", "#### $ #", "#  #$  #", "#.   $.#", "# . $ ##", "####@###", "########"], par: 30 },
+    { m: ["#######", "# #####", "#   ###", "#. $###", "#$*. ##", "#     #", "#.$@ ##", "#######"], par: 51 },
+    { m: ["#######", "#+###.#", "#$    #", "#   $ #", "# *## #", "# $ ###", "#   ###", "#. ####", "# #####", "#######"], par: 41 },
+    { m: ["#########", "###@#####", "## $ #..#", "##$ $.  #", "# $    .#", "#     ###", "#########"], par: 47 },
+    { m: ["######", "##  ##", "##  ##", "#  . #", "# . .#", "# $ ##", "# $ ##", "#*  ##", "# $###", "##@###", "######"], par: 32 },
+    { m: ["#########", "##  #####", "# * #####", "#  $ # ##", "# $   $@#", "##.  # ##", "# .  .###", "#########"], par: 43 },
+    { m: ["##########", "#####@  ##", "####     #", "###     .#", "## $.#  ##", "#   $ . ##", "#  $*   ##", "#    # ###", "##########"], par: 48 },
+    { m: ["#########", "######  #", "#####   #", "#.###  ##", "# ##  $+#", "#.  .$ ##", "# $$  ###", "#  #   ##", "#########"], par: 54 },
+    { m: ["##########", "### .. ###", "#  $$ #  #", "#    . $@#", "####  #$ #", "## #  # .#", "#     ## #", "##########"], par: 54 },
+    { m: ["########", "##  ####", "#+$ ####", "#.$  # #", "# $ $ .#", "###  ###", "### .###", "########"], par: 54 },
+    { m: ["#######", "## *@##", "####$ #", "####. #", "## $  #", "# $   #", "# .## #", "#   . #", "###  ##", "#######"], par: 85 },
+    { m: ["######", "#. . #", "#  $##", "# $@##", "##$$ #", "##. .#", "##   #", "######"], par: 51 },
+    { m: ["########", "#.  ####", "#    # #", "#    $ #", "#   #  #", "##. $  #", "### $ ##", "###* ###", "#. @ ###", "########"], par: 51 },
+    { m: ["#########", "######. #", "######  #", "###  #  #", "#  .   .#", "##$     #", "#      ##", "# $$#####", "#.  $@###", "## ## ###", "#########"], par: 57 },
+    { m: ["#######", "#     #", "#  . ##", "# # $ #", "### $ #", "###   #", "#. $$##", "#+.  ##", "#  ####", "##   ##", "#######"], par: 84 },
+    { m: ["#########", "## ######", "## ###  #", "#  ###$@#", "#  $ .$ #", "#     $##", "#.#  #  #", "# ##.#  #", "#   .#  #", "#########"], par: 84 },
+    { m: ["#########", "# . $ . #", "###  ## #", "##  $   #", "###$    #", "## @#.# #", "### $  ##", "####.  ##", "#####  ##", "#########"], par: 53 },
+    { m: ["#########", "# .   ###", "#   #$###", "# #  $ ##", "#   $ *@#", "###.# ###", "###.    #", "#########"], par: 64 },
+    { m: ["##########", "####  # ##", "#   $   .#", "##.$ # ###", "###.    ##", "###  .  ##", "# $ ######", "#   ######", "# $#######", "##@#######", "##########"], par: 70 },
+    { m: ["#########", "##### . #", "#  ###. #", "#   $   #", "##   #  #", "### #   #", "# #$$ #.#", "#    $ ##", "##  .#@##", "#########"], par: 103 },
+    { m: ["#########", "#  @   ##", "### ##. #", "# #    $#", "#   # * #", "#  # $$ #", "##  # . #", "## ### .#", "######  #", "#########"], par: 91 },
+    { m: ["#########", "## .  ###", "#     ###", "# ##.##+#", "#     $$#", "###$ $. #", "###  #  #", "#########"], par: 86 },
+    { m: ["########", "#  .  ##", "# ##.@ #", "# ## # #", "#    ###", "###$*###", "# #.$ ##", "# # $  #", "# #    #", "#      #", "########"], par: 91 },
+    { m: ["#########", "#.#######", "# #######", "# #######", "#   #  ##", "#  $.   #", "#   $$* #", "##  #@.##", "#########"], par: 73 },
+    { m: ["#######", "##  @##", "# #$ ##", "# $ $##", "#  .$ #", "#.  # #", "# . # #", "#.# # #", "##    #", "#######"], par: 82 },
+    { m: ["#########", "#  ###  #", "# $## .##", "#@   $ ##", "##$##.$##", "#       #", "#  #  . #", "##  .  ##", "#########"], par: 80 },
+    { m: ["#########", "#  #  # #", "# ... # #", "#  $ $. #", "### $#  #", "###$    #", "## @#   #", "#########"], par: 85 },
+    { m: ["#########", "#   #####", "# .  ####", "##$ $  ##", "#   . # #", "##$.#.# #", "## $#   #", "# @ #  ##", "#########"], par: 72 },
+    { m: ["#########", "##  # @##", "#   $*###", "#. $#   #", "#    $ ##", "# ## . ##", "#   # ###", "#   # ###", "#. #   ##", "#########"], par: 85 },
+    { m: ["#########", "#### . ##", "####   ##", "## #.   #", "#   # # #", "#  $    #", "# .#  . #", "##$#$$  #", "##  @# ##", "#########"], par: 85 },
+    { m: ["########", "##@    #", "#.#$ ###", "#  .####", "#.$  ###", "# $  ..#", "# $ $  #", "# ###  #", "##### ##", "########"], par: 65 },
+    { m: ["#########", "###    ##", "#+$. * ##", "## $  ###", "# #$ ####", "#  $  .##", "#  .    #", "#########"], par: 51 },
+    { m: ["##########", "##     ###", "##. .  ###", "# $ ### ##", "# #$###. #", "#     # ##", "# @##$$ ##", "#   # $ ##", "#  ..  ###", "##########"], par: 97 },
+    { m: ["##########", "# .    .##", "# $$$.   #", "#  #@. # #", "###### $ #", "###### #$#", "######  .#", "##########"], par: 81 },
+    { m: ["##########", "## #.  .##", "# $ $    #", "#  .     #", "# ### # ##", "## $ $####", "#.    $+##", "##########"], par: 50 },
+    { m: ["########", "## .## #", "#.  #@ #", "#    # #", "# # #  #", "#.  ## #", "# *  $ #", "# $$# ##", "#  .$ ##", "########"], par: 79 },
+    { m: ["##########", "##   ## ##", "#  $  $+##", "#  # $ ###", "#  # $ . #", "# .. # $ #", "# #  ##.##", "#    ##  #", "##########"], par: 73 },
+    { m: ["##########", "#   ## .##", "###.#    #", "#+$ .   ##", "##$ #$$ ##", "#  .  $ ##", "##########"], par: 64 },
+    { m: ["########", "#     ##", "#  #   #", "#$$.$###", "#  . $@#", "#..$# ##", "# #.  ##", "##    ##", "########"], par: 70 },
+    { m: ["##########", "##.@.   ##", "# $$ $  ##", "#  # #   #", "# $.#### #", "#   ######", "# #  #####", "#. $######", "#.  ######", "##########"], par: 79 },
+    { m: ["##########", "##      ##", "#@# ###$ #", "# $  .# ##", "##$#.$ $ #", "#  .#    #", "#   #  # #", "##..   ###", "##########"], par: 124 },
+    { m: ["#########", "## .  $@#", "#   $$ ##", "# #$ $###", "# #.  ###", "# .  ####", "#  .#####", "#   #####", "#. ######", "#########"], par: 72 },
+    { m: ["#######", "#   ###", "##. #.#", "## *$ #", "## .# #", "# $$  #", "#@$ . #", "## # ##", "#######"], par: 84 },
+    { m: ["##########", "#####@# ##", "####.$   #", "####$  $ #", "#### #####", "# .. $   #", "#  $.    #", "# ## .  ##", "##########"], par: 83 },
+    { m: ["#########", "##.  ## #", "###.    #", "# .  $###", "#    $ ##", "### $@$.#", "#####$ ##", "#####  .#", "######  #", "####### #", "#########"], par: 72 },
+    { m: ["#########", "###    ##", "###$$.. #", "##  *#  #", "##$  #  #", "# .$ #@ #", "##.  #  #", "#########"], par: 90 },
+    { m: ["#########", "###### ##", "######@.#", "#####.  #", "#####$$ #", "# . # $##", "##  $   #", "#    $..#", "#   ##  #", "#########"], par: 66 },
+    { m: ["##########", "#  # #. ##", "#. $ $ $ #", "#     *$.#", "#    ##  #", "###   .#@#", "##########"], par: 79 },
+    { m: ["########", "#  # # #", "# $@$  #", "#. $   #", "# $#   #", "##  #  #", "#*# # .#", "# .    #", "###.## #", "########"], par: 101 },
+    { m: ["########", "##.  ###", "##.#$###", "#     ##", "#   $  #", "# # .$ #", "### #*##", "# .$  ##", "#  @####", "########"], par: 81 },
+    { m: ["#########", "#  ######", "# $#  # #", "# $ . # #", "#  # $$ #", "#   . $ #", "# ## #. #", "#.  ## +#", "#########"], par: 89 },
+    { m: ["########", "####   #", "##   # #", "#  #$###", "#  $  ##", "# $ #  #", "## .$  #", "###.#. #", "###$ .##", "## +#  #", "########"], par: 91 },
+    { m: ["##########", "#    ##  #", "# # $*.. #", "# $ $. $ #", "#  @ ## .#", "# ####   #", "# ###   ##", "##########"], par: 97 },
+    { m: ["##########", "###   # ##", "#  ..#   #", "# $$     #", "###  .# ##", "###$ ## ##", "##@$ #####", "##*   .###", "##########"], par: 98 },
+    { m: ["#########", "#. .   ##", "# $ #   #", "# .#   .#", "# ##  $ #", "##  ## *#", "# $   $ #", "#@#    ##", "#########"], par: 97 }];
   const T = {
     ja: { best: "ハイスコア", l1: "スコア", l2: "ステージ", l3: "手数",
       hint: "スワイプ・矢印キー・ボタンで動く。↩で1手もどす、⟲でやり直し",
-      startSub: "宝物庫の宝箱を、光る魔法陣の上に運ぼう！\n宝箱は押すことしかできない（引っぱれない）。\n壁のすみに押しこむと動かせなくなるので注意。\n↩ で1手もどす、⟲ でステージをやり直し。\n少ない手数でクリアするほど高得点。全5ステージ。",
-      head: "全ステージクリア！", unit: "点", st: "面",
+      startSub: "宝物庫の宝箱を、光る魔法陣の上に運ぼう！\n宝箱は押すことしかできない（引っぱれない）。\n↩ で1手もどす、⟲ でやり直し。\n全100ステージ。箱が増えてだんだん難しくなる。\n最短手数に近いほど高い評価（★1〜5、★1つ20点）。\nやめるときは「終了」を2回押す。",
+      head: "全ステージクリア！", headEnd: "ここで終了", unit: "点", st: "面", endBtn: "終了", endAsk: "もう一度押すと終了",
       clear: "クリア！", best_: "最短",
-      detail: (n, m) => n + " ステージクリア・合計 " + m + " 手",
+      detail: (n, f) => n + " ステージクリア・★5は " + f + " 回",
       ranks: ["荷物持ち", "倉庫番の見習い", "力持ちの戦士", "宝物庫の番人", "伝説の運び屋"] },
     en: { best: "High score", l1: "Score", l2: "Stage", l3: "Moves",
       hint: "Swipe, arrow keys or buttons to move. ↩ undoes a move, ⟲ restarts",
-      startSub: "Push the treasure chests onto the glowing magic circles!\nYou can only push chests, never pull them.\nPush one into a corner and it's stuck for good.\n↩ undoes one move, ⟲ restarts the stage.\nFewer moves score more. 5 stages.",
-      head: "All stages cleared!", unit: "pts", st: "",
+      startSub: "Push the treasure chests onto the glowing magic circles!\nYou can only push chests, never pull them.\n↩ undoes a move, ⟲ restarts.\n100 stages, with more chests as it gets harder.\nThe closer to the fewest moves, the better (★1–5, 20 pts per ★).\nTo stop, press \"End\" twice.",
+      head: "All stages cleared!", headEnd: "Game ended", unit: "pts", st: "", endBtn: "End", endAsk: "Press again to end",
       clear: "Clear!", best_: "Best",
-      detail: (n, m) => n + " stages cleared · " + m + " moves in total",
+      detail: (n, f) => n + " stages cleared · ★5 × " + f,
       ranks: ["Porter", "Warehouse Trainee", "Mighty Warrior", "Vault Keeper", "Legendary Mover"] }
   };
   let best = Number(store.get(KEY + "-best")) || 0;
-  let floor = new Set(), lv = 0, walls = new Set(), goals = new Set(), boxes = new Set(), px = 0, py = 0, gw = 0, gh = 0, moves = 0, total = 0, hist = [], score = 0, cleared = 0, clearT = 0, face = 1, bump_ = 0;
+  let floor = new Set(), lv = 0, walls = new Set(), goals = new Set(), boxes = new Set(), px = 0, py = 0, gw = 0, gh = 0, moves = 0, total = 0, hist = [], score = 0, cleared = 0, clearT = 0, face = 1, bump_ = 0, endT = 0, s5 = 0, lastR = 0;
   const key = (x, y) => x + "," + y;
   function load() {
     const m = LEVELS[lv].m; walls = new Set(); goals = new Set(); boxes = new Set(); gh = m.length; gw = Math.max(...m.map((r) => r.length));
@@ -453,8 +548,11 @@
     floor = new Set(); const st = [[px, py]]; while (st.length) { const [x, y] = st.pop(), k = key(x, y); if (floor.has(k) || walls.has(k) || x < 0 || y < 0 || x >= gw || y >= gh) continue; floor.add(k); st.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]); }
     moves = 0; hist = []; clearT = 0;
   }
-  function init() { lv = 0; total = 0; score = 0; cleared = 0; load(); sparks = []; texts = []; }
-  function drawStats() { stat(score, (lv + 1) + t().st + " / " + LEVELS.length, moves); }
+  function rate(m, p) { const e = m - p; return e <= 0 ? 5 : e <= Math.max(1, Math.ceil(p * 0.15)) ? 4 : e <= Math.max(2, Math.ceil(p * 0.35)) ? 3 : e <= Math.max(4, Math.ceil(p * 0.7)) ? 2 : 1; } // 最短手数との差で★1〜5
+  const starStr = (r) => "★".repeat(r) + "☆".repeat(5 - r);
+  function askEnd() { if (state !== "play") return; if (endT > 0) { endT = 0; over(200); return; } endT = 2.5; pop(W / 2, H / 2 + 40, t().endAsk, "#ffb4a0"); }
+  function init() { lv = 0; total = 0; score = 0; cleared = 0; s5 = 0; endT = 0; load(); sparks = []; texts = []; }
+  function drawStats() { stat(score, (lv + 1) + "/" + LEVELS.length, moves); }
   function geo() { const cs = Math.floor(Math.min((W - 20) / gw, (H - 80) / gh)); return { cs, ox: (W - cs * gw) / 2, oy: 50 + (H - 70 - cs * gh) / 2 }; }
   function move(dx, dy) {
     if (state !== "play" || clearT > 0) return;
@@ -464,13 +562,13 @@
     if (boxes.has(key(nx, ny))) { const bx = nx + dx, by = ny + dy; if (walls.has(key(bx, by)) || boxes.has(key(bx, by))) { bump_ = 0.12; return; } boxes.delete(key(nx, ny)); boxes.add(key(bx, by)); if (goals.has(key(bx, by))) { const g = geo(); puff(g.ox + bx * g.cs + g.cs / 2, g.oy + by * g.cs + g.cs / 2, "#ffd23a", 10, 80); } }
     hist.push(snap); px = nx; py = ny; moves++;
     if ([...goals].every((g) => boxes.has(g))) {
-      const pts = Math.max(40, 150 - Math.max(0, moves - LEVELS[lv].par) * 4); score += pts; total += moves; cleared++; clearT = 1.4; pop(W / 2, 40, t().clear + " +" + pts, "#ffd23a");
+      const r = rate(moves, LEVELS[lv].par), pts = r * 20; lastR = r; if (r === 5) s5++; score += pts; total += moves; cleared++; clearT = 1.6; pop(W / 2, 40, starStr(r) + " +" + pts, "#ffd23a");
     }
     drawStats();
   }
   function undo() { if (state !== "play" || clearT > 0 || !hist.length) return; const s = hist.pop(); px = s.px; py = s.py; boxes = new Set(s.b); moves++; drawStats(); }
   function retry() { if (state !== "play" || clearT > 0) return; load(); drawStats(); }
-  function update(dt) { if (bump_ > 0) bump_ -= dt; if (clearT > 0) { clearT -= dt; if (clearT <= 0) { lv++; if (lv >= LEVELS.length) { lv = LEVELS.length - 1; drawStats(); over(200); return; } load(); drawStats(); } } }
+  function update(dt) { if (endT > 0) endT -= dt; if (bump_ > 0) bump_ -= dt; if (clearT > 0) { clearT -= dt; if (clearT <= 0) { lv++; if (lv >= LEVELS.length) { lv = LEVELS.length - 1; drawStats(); over(200); return; } load(); drawStats(); } } }
   function chest(X, Y, cs, on) {
     const p = cs * 0.1, w = cs - 2 * p, h = cs - 2.6 * p, x = X + p, y = Y + p * 1.6;
     ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.fillRect(x + 2, y + h - 2, w, 4);
@@ -488,7 +586,7 @@
       const X = ox + x * cs, Y = oy + y * cs, k = key(x, y), v = (x * 7 + y * 13) % 5;
       if (walls.has(k)) { ctx.fillStyle = lg(X, Y, X, Y + cs, ["hsl(30,12%," + (44 + v * 2) + "%)", "hsl(28,12%," + (26 + v * 2) + "%)"]); ctx.fillRect(X, Y, cs, cs); ctx.fillStyle = "rgba(255,225,180,0.25)"; ctx.fillRect(X, Y, cs, 2); ctx.fillStyle = "rgba(20,14,10,0.6)"; ctx.fillRect(X, Y + cs * 0.5, cs, 1.5); ctx.fillRect(X + (y % 2 ? cs * 0.3 : cs * 0.7), Y, 1.5, cs * 0.5); ctx.fillRect(X + (y % 2 ? cs * 0.7 : cs * 0.3), Y + cs * 0.5, 1.5, cs * 0.5); continue; }
       if (!floor.has(k)) continue;
-      ctx.fillStyle = "hsl(30,16%," + (22 + v * 1.5) + "%)"; ctx.fillRect(X, Y, cs, cs); ctx.strokeStyle = "rgba(10,6,4,0.55)"; ctx.lineWidth = 1; ctx.strokeRect(X + 0.5, Y + 0.5, cs - 1, cs - 1); ctx.fillStyle = "rgba(255,220,170,0.06)"; ctx.fillRect(X + 2, Y + 2, cs - 4, 2);
+      ctx.fillStyle = "hsl(222,48%," + (17 + v * 1.2) + "%)"; ctx.fillRect(X, Y, cs, cs); ctx.strokeStyle = "rgba(4,8,24,0.6)"; ctx.lineWidth = 1; ctx.strokeRect(X + 0.5, Y + 0.5, cs - 1, cs - 1); ctx.fillStyle = "rgba(150,190,255,0.1)"; ctx.fillRect(X + 2, Y + 2, cs - 4, 2);
       if (goals.has(k)) { const a = 0.6 + 0.3 * Math.sin(now / 300); glow(X + cs / 2, Y + cs / 2, cs * 0.6, "rgba(110,170,255,0.6)", a); ctx.strokeStyle = "rgba(150,200,255," + a + ")"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(X + cs / 2, Y + cs / 2, cs * 0.38, 0, 7); ctx.stroke(); ctx.beginPath(); for (let q = 0; q <= 5; q++) { const an = -Math.PI / 2 + q * 4 * Math.PI / 5; const px_ = X + cs / 2 + Math.cos(an) * cs * 0.34, py_ = Y + cs / 2 + Math.sin(an) * cs * 0.34; q ? ctx.lineTo(px_, py_) : ctx.moveTo(px_, py_); } ctx.stroke(); }
     }
     boxes.forEach((k) => { const [x, y] = k.split(",").map(Number); chest(ox + x * cs, oy + y * cs, cs, goals.has(k)); });
@@ -497,14 +595,14 @@
     rays(W * 0.82, -10, 5, 460, "rgba(255,226,160,1)", 0.1, now, 0.5, Math.PI * 0.62);
     motes(10, now, "rgba(255,226,170,1)", 0, H);
     vignette(0.4);
-    if (clearT > 0) txt(t().clear, W / 2, H / 2, 32, "#ffd23a");
+    if (clearT > 0) { txt(t().clear, W / 2, H / 2 - 18, 32, "#ffd23a"); txt(starStr(lastR), W / 2, H / 2 + 22, 26, "#ffe27a"); }
   }
   let sx = 0, sy = 0;
   function onDown(p) { sx = p.x; sy = p.y; }
   function onUp(e) { const p = toLogical(cv, e, W, H), dx = p.x - sx, dy = p.y - sy; if (Math.hypot(dx, dy) < 18) return; if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 1 : -1, 0); else move(0, dy > 0 ? 1 : -1); }
-  function onPad(d) { const m = { l: [-1, 0], r: [1, 0], u: [0, -1], d: [0, 1] }[d.d]; if (m) move(m[0], m[1]); if (d.k === "undo") undo(); if (d.k === "redo") retry(); }
+  function onPad(d) { const m = { l: [-1, 0], r: [1, 0], u: [0, -1], d: [0, 1] }[d.d]; if (m) move(m[0], m[1]); if (d.k === "undo") undo(); if (d.k === "redo") retry(); if (d.k === "end") askEnd(); }
   function gameKey(e) { const m = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], KeyA: [-1, 0], KeyD: [1, 0], KeyW: [0, -1], KeyS: [0, 1] }[e.code]; if (m) { e.preventDefault(); move(m[0], m[1]); } if (e.code === "KeyZ" || e.code === "Backspace") { e.preventDefault(); undo(); } if (e.code === "KeyR") { e.preventDefault(); retry(); } }
-  function resultInfo() { return { head: t().head, score, unit: t().unit, rank: rankOf(score), detail: t().detail(cleared, total) }; }
+  function resultInfo() { return { head: cleared >= LEVELS.length ? t().head : t().headEnd, score, unit: t().unit, rank: rankOf(score), detail: t().detail(cleared, s5) }; }
 
 
   /* ===== ランキング（上位10名）・セーブ／ロード（1つ） ===== */
@@ -768,9 +866,9 @@
   $("lang").addEventListener("change", () => { if ($("rkmodal").classList.contains("show")) rkModalFill(); });
 
   /* ===== セーブ／ロード用（自動生成） ===== */
-  function __snapVars() { return { sparks: sparks, texts: texts, quake: quake, floor: floor, lv: lv, walls: walls, goals: goals, boxes: boxes, px: px, py: py, gw: gw, gh: gh, moves: moves, total: total, hist: hist, score: score, cleared: cleared, clearT: clearT, face: face, bump_: bump_, sx: sx, sy: sy }; }
-  function __snapRestore(o) { if ("sparks" in o) sparks = o.sparks; if ("texts" in o) texts = o.texts; if ("quake" in o) quake = o.quake; if ("floor" in o) floor = o.floor; if ("lv" in o) lv = o.lv; if ("walls" in o) walls = o.walls; if ("goals" in o) goals = o.goals; if ("boxes" in o) boxes = o.boxes; if ("px" in o) px = o.px; if ("py" in o) py = o.py; if ("gw" in o) gw = o.gw; if ("gh" in o) gh = o.gh; if ("moves" in o) moves = o.moves; if ("total" in o) total = o.total; if ("hist" in o) hist = o.hist; if ("score" in o) score = o.score; if ("cleared" in o) cleared = o.cleared; if ("clearT" in o) clearT = o.clearT; if ("face" in o) face = o.face; if ("bump_" in o) bump_ = o.bump_; if ("sx" in o) sx = o.sx; if ("sy" in o) sy = o.sy; }
-  function __snapReg() { const r = {}; try { r["rnd"] = rnd; } catch (e) {} try { r["shuffle"] = shuffle; } catch (e) {} try { r["esc"] = esc; } catch (e) {} try { r["t"] = t; } catch (e) {} try { r["clamp"] = clamp; } catch (e) {} try { r["endDrag"] = endDrag; } catch (e) {} try { r["RANKS"] = RANKS; } catch (e) {} try { r["LEVELS"] = LEVELS; } catch (e) {} try { r["key"] = key; } catch (e) {} try { r["stamp"] = stamp; } catch (e) {} return r; }
+  function __snapVars() { return { sparks: sparks, texts: texts, quake: quake, floor: floor, lv: lv, walls: walls, goals: goals, boxes: boxes, px: px, py: py, gw: gw, gh: gh, moves: moves, total: total, hist: hist, score: score, cleared: cleared, clearT: clearT, face: face, bump_: bump_, endT: endT, s5: s5, lastR: lastR, sx: sx, sy: sy }; }
+  function __snapRestore(o) { if ("sparks" in o) sparks = o.sparks; if ("texts" in o) texts = o.texts; if ("quake" in o) quake = o.quake; if ("floor" in o) floor = o.floor; if ("lv" in o) lv = o.lv; if ("walls" in o) walls = o.walls; if ("goals" in o) goals = o.goals; if ("boxes" in o) boxes = o.boxes; if ("px" in o) px = o.px; if ("py" in o) py = o.py; if ("gw" in o) gw = o.gw; if ("gh" in o) gh = o.gh; if ("moves" in o) moves = o.moves; if ("total" in o) total = o.total; if ("hist" in o) hist = o.hist; if ("score" in o) score = o.score; if ("cleared" in o) cleared = o.cleared; if ("clearT" in o) clearT = o.clearT; if ("face" in o) face = o.face; if ("bump_" in o) bump_ = o.bump_; if ("endT" in o) endT = o.endT; if ("s5" in o) s5 = o.s5; if ("lastR" in o) lastR = o.lastR; if ("sx" in o) sx = o.sx; if ("sy" in o) sy = o.sy; }
+  function __snapReg() { const r = {}; try { r["rnd"] = rnd; } catch (e) {} try { r["shuffle"] = shuffle; } catch (e) {} try { r["esc"] = esc; } catch (e) {} try { r["t"] = t; } catch (e) {} try { r["clamp"] = clamp; } catch (e) {} try { r["endDrag"] = endDrag; } catch (e) {} try { r["RANKS"] = RANKS; } catch (e) {} try { r["LEVELS"] = LEVELS; } catch (e) {} try { r["key"] = key; } catch (e) {} try { r["starStr"] = starStr; } catch (e) {} try { r["stamp"] = stamp; } catch (e) {} return r; }
   function __snapMut() { const r = {};  return r; }
   function __snapCls() { return {  }; }
   const __snapTsKind = {};

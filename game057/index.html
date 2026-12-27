@@ -68,7 +68,7 @@
   .stage { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; touch-action: none; }
   #cv:focus, #cv:focus-visible { outline: none; }
   #cv { display: block; border-radius: 10px; touch-action: none; box-shadow: 0 0 0 3px var(--panel2), 0 0 20px rgba(0,0,0,0.6); }
-  .pads { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: 100%; flex: none; }
+  .pads { display: grid; grid-template-columns: repeat(4, 1fr) 1.3fr; gap: 10px; width: 100%; flex: none; }
   .pads .btn { height: 48px; font-size: 22px; }
   @media (max-height: 700px) {
     .hint { display: none; }
@@ -148,7 +148,7 @@
 
   <div class="arena" id="arena">
     <div class="stage" id="stg"><canvas id="cv" tabindex="-1"></canvas></div>
-    <div class="pads"><button class="btn" data-d="l" type="button" aria-label="left">◀</button><button class="btn" data-d="u" type="button" aria-label="up">▲</button><button class="btn" data-d="d" type="button" aria-label="down">▼</button><button class="btn" data-d="r" type="button" aria-label="right">▶</button></div>
+    <div class="pads"><button class="btn" data-d="l" type="button" aria-label="left">◀</button><button class="btn" data-d="u" type="button" aria-label="up">▲</button><button class="btn" data-d="d" type="button" aria-label="down">▼</button><button class="btn" data-d="r" type="button" aria-label="right">▶</button><button class="btn" data-k="end" data-i18n="endBtn" type="button" aria-label="end" style="font-size:15px">終了</button></div>
     <button class="overlay" id="overlay" type="button"><span class="big" id="ovBig"></span><span class="small" id="ovSmall"></span></button>
   </div>
   <p class="hint" id="hint" data-i18n="hint"></p>
@@ -421,56 +421,77 @@
   const HPAL = { h: "#d8a030", f: "#f2c9a0", e: "#201010", a: "#c0c8d8", b: "#2f6fd6", y: "#f0d050", k: "#6a3a1a", n: "#5a3414" };
   const KEY = "labyrinth";
   const TITLE = { ja: "迷宮の<span>脱出</span>", en: "Labyrinth <span>Escape</span>" };
-  const RANKS = [500, 800, 1050, 1250];
-  const SIZES = [[6, 8], [8, 10], [9, 12], [10, 13], [12, 15]];
+  const RANKS = [1500, 4000, 6500, 8500];
+  const STAGES = 100;
+  const sizeOf = (n) => { const w = 5 + Math.floor(n / 10); return [w, Math.round(w * 1.3)]; }; // 5×7 → 14×18
   const T = {
-    ja: { best: "ハイスコア", l1: "スコア", l2: "ステージ", l3: "タイム",
+    ja: { best: "ハイスコア", l1: "スコア", l2: "ステージ", l3: "手数",
       hint: "スワイプ・矢印キー・ボタンで進む。分かれ道までまっすぐ進む",
-      startSub: "古代の迷宮に迷いこんだ勇者が、出口の扉をめざす！\nスワイプ（矢印キー）で向きを決めると、分かれ道までまっすぐ進む。\n迷宮は毎回ちがう形。ステージが進むほど大きくなる。\n早く脱出するほど高得点。全5ステージ。",
-      head: "迷宮から脱出！", unit: "点", st: "面", sec: "秒", clear: "脱出！",
-      detail: (s) => "合計タイム " + s + " 秒",
+      startSub: "古代の迷宮に迷いこんだ勇者が、出口の扉をめざす！\nスワイプ（矢印キー）で向きを決めると、分かれ道までまっすぐ進む（1回で1手）。\n明かりは自分の周りだけ。出口は迷宮のどこかにある！\n道は1本だけ、行き止まりに注意。全100ステージ。\n最短手数に近いほど高い評価（★1〜5、★1つ20点）。\nやめるときは「終了」を2回押す。",
+      head: "全ステージ脱出！", headEnd: "ここで終了", unit: "点", st: "面", sec: "秒", clear: "脱出！", best_: "最短", endBtn: "終了", endAsk: "もう一度押すと終了",
+      detail: (n, f) => n + " ステージ脱出・★5は " + f + " 回",
       ranks: ["迷子の旅人", "迷宮の探検家", "道しるべの勇者", "迷宮の踏破者", "迷宮の主"] },
-    en: { best: "High score", l1: "Score", l2: "Stage", l3: "Time",
+    en: { best: "High score", l1: "Score", l2: "Stage", l3: "Moves",
       hint: "Swipe, arrow keys or buttons to move. You run straight to the next fork",
-      startSub: "A hero lost in an ancient labyrinth heads for the exit door!\nPick a direction and you run straight until the next fork.\nThe maze is different every time and grows each stage.\nEscape faster for more points. 5 stages.",
-      head: "Escaped the labyrinth!", unit: "pts", st: "", sec: "s", clear: "Escaped!",
-      detail: (s) => "Total time " + s + " s",
+      startSub: "A hero lost in an ancient labyrinth heads for the exit door!\nPick a direction and you run straight to the next fork (1 move each).\nOnly your surroundings are lit. The exit is somewhere in the maze!\nThere is only one way — watch for dead ends. 100 stages.\nThe closer to the fewest moves, the better (★1–5, 20 pts per ★).\nTo stop, press \"End\" twice.",
+      head: "Escaped every labyrinth!", headEnd: "Game ended", unit: "pts", st: "", sec: "s", clear: "Escaped!", best_: "Best", endBtn: "End", endAsk: "Press again to end",
+      detail: (n, f) => n + " stages escaped · ★5 × " + f,
       ranks: ["Lost Traveler", "Maze Explorer", "Pathfinding Hero", "Maze Conqueror", "Lord of the Labyrinth"] }
   };
   const DIRS = { l: [-1, 0, 8, 2], r: [1, 0, 2, 8], u: [0, -1, 1, 4], d: [0, 1, 4, 1] };
   let best = Number(store.get(KEY + "-best")) || 0;
-  let st = 0, cw = 0, ch = 0, cell = [], seen = [], px = 0, py = 0, dx_ = 0, dy_ = 0, path = [], stepT = 0, tm = 0, stTime = 0, score = 0, clearT = 0, face = 1;
+  let st = 0, cw = 0, ch = 0, cell = [], seen = [], px = 0, py = 0, dx_ = 0, dy_ = 0, path = [], stepT = 0, tm = 0, stTime = 0, score = 0, clearT = 0, face = 1, moves = 0, par = 0, cleared = 0, s5 = 0, endT = 0, lastR = 0, gx = 0, gy = 0;
   function maze() {
-    [cw, ch] = SIZES[st]; cell = Array(cw * ch).fill(0); seen = Array(cw * ch).fill(false);
-    const vis = Array(cw * ch).fill(false), stack = [0]; vis[0] = true;
-    while (stack.length) { const c = stack[stack.length - 1], x = c % cw, y = (c / cw) | 0; const opts = Object.values(DIRS).filter(([dx, dy]) => { const nx = x + dx, ny = y + dy; return nx >= 0 && ny >= 0 && nx < cw && ny < ch && !vis[ny * cw + nx]; });
-      if (!opts.length) { stack.pop(); continue; } const [dx, dy, b1, b2] = opts[rnd(opts.length)], n = (y + dy) * cw + x + dx; cell[c] |= b1; cell[n] |= b2; vis[n] = true; stack.push(n); }
-    for (let k = 0; k < Math.floor(cw * ch / 12); k++) { const c = rnd(cw * ch), x = c % cw, y = (c / cw) | 0; if (x < cw - 1) { cell[c] |= 2; cell[c + 1] |= 8; } }
-    px = 0; py = 0; dx_ = 0; dy_ = 0; path = []; stTime = 0; clearT = 0; mark();
+    [cw, ch] = sizeOf(st); cell = Array(cw * ch).fill(0); seen = Array(cw * ch).fill(false);
+    // 枝分かれの多い迷路（道は1本だけ・行き止まりが多い）：つながった場所からランダムに伸ばす
+    const vis = Array(cw * ch).fill(false), act = [0]; vis[0] = true;
+    while (act.length) { const ai = rnd(act.length), c = act[ai], x = c % cw, y = (c / cw) | 0; const opts = Object.values(DIRS).filter(([dx, dy]) => { const nx = x + dx, ny = y + dy; return nx >= 0 && ny >= 0 && nx < cw && ny < ch && !vis[ny * cw + nx]; });
+      if (!opts.length) { act.splice(ai, 1); continue; } const [dx, dy, b1, b2] = opts[rnd(opts.length)], n = (y + dy) * cw + x + dx; cell[c] |= b1; cell[n] |= b2; vis[n] = true; act.push(n); }
+    px = 0; py = 0; dx_ = 0; dy_ = 0; path = []; stTime = 0; clearT = 0; moves = 0; placeGoal(); par = parOf(); mark();
   }
   function mark() { seen[py * cw + px] = true; }
-  function init() { st = 0; tm = 0; score = 0; face = 1; maze(); sparks = []; texts = []; }
-  function drawStats() { stat(score, (st + 1) + t().st + " / " + SIZES.length, Math.floor(tm) + t().sec); }
+    function rate(m, p) { const e = m - p; return e <= Math.ceil(p * 0.2) ? 5 : e <= Math.max(3, Math.ceil(p * 0.5)) ? 4 : e <= Math.max(6, p) ? 3 : e <= Math.max(10, p * 2) ? 2 : 1; } // 最短手数との差で★1〜5（暗いので甘め）
+  const starStr = (r) => "★".repeat(r) + "☆".repeat(5 - r);
+  function askEnd() { if (state !== "play") return; if (endT > 0) { endT = 0; over(200); return; } endT = 2.5; pop(W / 2, H / 2 + 40, t().endAsk, "#ffb4a0"); }
+  function init() { st = 0; tm = 0; score = 0; face = 1; cleared = 0; s5 = 0; endT = 0; maze(); sparks = []; texts = []; }
+  function drawStats() { stat(score, (st + 1) + "/" + STAGES, moves); }
   function deg(c) { let n = 0; for (const b of [1, 2, 4, 8]) if (cell[c] & b) n++; return n; }
+  function runPath(x, y, k) { // その向きにスワイプしたとき通るマス（分かれ道・行き止まり・出口で止まる）
+    const [dx, dy, b] = DIRS[k]; const out = [];
+    while (cell[y * cw + x] & b) { x += dx; y += dy; out.push([x, y]); const c = y * cw + x; if ((x === gx && y === gy) || deg(c) !== 2 || !(cell[c] & b)) { if (deg(c) === 2 && !(cell[c] & b) && !(x === gx && y === gy)) { const nd = Object.entries(DIRS).find(([kk, v]) => (cell[c] & v[2]) && !(v[0] === -dx && v[1] === -dy)); if (nd) { go2(out, nd[0], x, y); } } break; } }
+    return out;
+  }
+  function placeGoal() { // ゴールはランダム（道は1本なので必ずたどり着ける）。スタートから遠めの場所を選ぶ
+    const d = Array(cw * ch).fill(-1), q = [0]; d[0] = 0;
+    while (q.length) { const c = q.shift(), x = c % cw, y = (c / cw) | 0; for (const [dx, dy, b] of Object.values(DIRS)) { if (!(cell[c] & b)) continue; const n = (y + dy) * cw + x + dx; if (d[n] < 0) { d[n] = d[c] + 1; q.push(n); } } }
+    const mx = Math.max(...d), cand = []; for (let i = 1; i < cw * ch; i++) if (d[i] >= mx * 0.5) cand.push(i);
+    const g = cand[rnd(cand.length)]; gx = g % cw; gy = (g / cw) | 0;
+  }
+  function parOf() { // 最短の手数（スワイプ回数）
+    const E = gy * cw + gx, dist = new Map([[0, 0]]), q = [0];
+    while (q.length) { const c = q.shift(), d = dist.get(c); if (c === E) return d; for (const k of Object.keys(DIRS)) { const o = runPath(c % cw, (c / cw) | 0, k); if (!o.length) continue; const [ex, ey] = o[o.length - 1], n = ey * cw + ex; if (!dist.has(n)) { dist.set(n, d + 1); q.push(n); } } }
+    return 1;
+  }
   function go(k) {
     if (state !== "play" || clearT > 0 || path.length) return;
-    const [dx, dy, b] = DIRS[k]; if (dx) face = dx; let x = px, y = py; const out = [];
-    while (cell[y * cw + x] & b) { x += dx; y += dy; out.push([x, y]); const c = y * cw + x; if ((x === cw - 1 && y === ch - 1) || deg(c) !== 2 || !(cell[c] & b)) { if (deg(c) === 2 && !(cell[c] & b)) { const nd = Object.entries(DIRS).find(([kk, v]) => (cell[c] & v[2]) && !(v[0] === -dx && v[1] === -dy)); if (nd) { go2(out, nd[0], x, y); } } break; } }
+    const [dx] = DIRS[k]; if (dx) face = dx; const out = runPath(px, py, k);
+    if (out.length) { moves++; drawStats(); }
     path = out;
   }
-  function go2(out, k, x, y) { const [dx, dy, b] = DIRS[k]; let guard = 0; while ((cell[y * cw + x] & b) && guard++ < 200) { x += dx; y += dy; out.push([x, y]); const c = y * cw + x; if ((x === cw - 1 && y === ch - 1) || deg(c) !== 2) return; if (!(cell[c] & b)) { const nd = Object.entries(DIRS).find(([kk, v]) => (cell[c] & v[2]) && !(v[0] === -dx && v[1] === -dy)); if (!nd) return; return go2(out, nd[0], x, y); } } }
+  function go2(out, k, x, y) { const [dx, dy, b] = DIRS[k]; let guard = 0; while ((cell[y * cw + x] & b) && guard++ < 200) { x += dx; y += dy; out.push([x, y]); const c = y * cw + x; if ((x === gx && y === gy) || deg(c) !== 2) return; if (!(cell[c] & b)) { const nd = Object.entries(DIRS).find(([kk, v]) => (cell[c] & v[2]) && !(v[0] === -dx && v[1] === -dy)); if (!nd) return; return go2(out, nd[0], x, y); } } }
   function update(dt) {
-    if (clearT > 0) { clearT -= dt; if (clearT <= 0) { st++; if (st >= SIZES.length) { st = SIZES.length - 1; drawStats(); over(200); return; } maze(); } drawStats(); return; }
+    if (endT > 0) endT -= dt;
+    if (clearT > 0) { clearT -= dt; if (clearT <= 0) { st++; if (st >= STAGES) { st = STAGES - 1; drawStats(); over(200); return; } maze(); } drawStats(); return; }
     tm += dt; stTime += dt;
     if (path.length) { stepT += dt; while (stepT > 0.055 && path.length) { stepT -= 0.055; const [nx, ny] = path.shift(); if (nx !== px) face = nx > px ? 1 : -1; px = nx; py = ny; mark(); } } else stepT = 0;
-    if (px === cw - 1 && py === ch - 1) { path = []; const pts = Math.max(60, 300 - Math.floor(stTime) * 5); score += pts; clearT = 1.4; pop(W / 2, H / 2 - 30, t().clear + " +" + pts, "#ffd36a"); }
+    if (px === gx && py === gy) { path = []; const r = rate(moves, par), pts = r * 20; lastR = r; if (r === 5) s5++; cleared++; score += pts; clearT = 1.6; pop(W / 2, H / 2 - 60, starStr(r) + " +" + pts, "#ffd36a"); drawStats(); }
     drawStats();
   }
   function draw(now) {
     // 夕日の古代遺跡の迷宮（上から見たところ）
     ctx.fillStyle = "#2a2414"; ctx.fillRect(0, 0, W, H);
     const cs = Math.floor(Math.min((W - 16) / cw, (H - 50) / ch)), ox = (W - cs * cw) / 2, oy = 36 + (H - 40 - cs * ch) / 2;
-    txt((lang === "ja" ? "ステージ " : "Stage ") + (st + 1), W / 2, 18, 16, "#ffd890");
+    txt((lang === "ja" ? "ステージ " : "Stage ") + (st + 1) + "　" + t().best_ + " " + par + (lang === "ja" ? " 手" : " moves"), W / 2, 18, 15, "#ffd890");
     for (let i = 0; i < cw * ch; i++) { const x = ox + (i % cw) * cs, y = oy + ((i / cw) | 0) * cs, v = (i * 37) % 5; ctx.fillStyle = seen[i] ? "hsl(34,20%," + (34 + v) + "%)" : "hsl(34,16%," + (24 + v) + "%)"; ctx.fillRect(x, y, cs, cs); if (cs > 14) { ctx.fillStyle = "rgba(30,22,12,0.25)"; ctx.fillRect(x + cs * 0.5, y + 1, 1, cs - 2); ctx.fillRect(x + 1, y + cs * 0.5, cs - 2, 1); } }
     const wt = Math.max(3, cs * 0.22), sh = Math.max(2, cs * 0.12);
     const wall = (x, y, w, h) => { ctx.fillStyle = "rgba(10,8,4,0.45)"; ctx.fillRect(x + sh, y + sh, w, h); ctx.fillStyle = "#8a7a5c"; ctx.fillRect(x, y, w, h); ctx.fillStyle = "rgba(255,226,170,0.35)"; ctx.fillRect(x, y, w, Math.max(1, h * 0.35)); };
@@ -478,21 +499,33 @@
       if (!(c & 1)) wall(x - wt / 2, y - wt / 2, cs + wt, wt); if (!(c & 8)) wall(x - wt / 2, y - wt / 2, wt, cs + wt);
       if ((i % cw) === cw - 1 && !(c & 2)) wall(x + cs - wt / 2, y - wt / 2, wt, cs + wt); if (((i / cw) | 0) === ch - 1 && !(c & 4)) wall(x - wt / 2, y + cs - wt / 2, cs + wt, wt); }
     for (let i = 0; i < cw * ch; i += 3) { if (cell[i] & 1) continue; const x = ox + (i % cw) * cs, y = oy + ((i / cw) | 0) * cs; ctx.fillStyle = "rgba(100,130,50,0.55)"; ctx.fillRect(x - wt / 2, y - wt / 2, wt * 1.2, wt * 0.8); }
-    const ex = ox + (cw - 1) * cs, ey = oy + (ch - 1) * cs; glow(ex + cs / 2, ey + cs / 2, cs * 2.4, "rgba(255,210,110,0.85)", 0.6 + 0.2 * Math.sin(now / 250));
-    ctx.fillStyle = "#6a5a40"; ctx.fillRect(ex + cs * 0.12, ey + cs * 0.1, cs * 0.76, cs * 0.8); ctx.fillStyle = lg(0, ey, 0, ey + cs, ["#fff4c8", "#ffb84a"]); ctx.beginPath(); ctx.moveTo(ex + cs * 0.25, ey + cs * 0.9); ctx.lineTo(ex + cs * 0.25, ey + cs * 0.45); ctx.arc(ex + cs / 2, ey + cs * 0.45, cs * 0.25, Math.PI, 0); ctx.lineTo(ex + cs * 0.75, ey + cs * 0.9); ctx.fill();
+    const ex = ox + gx * cs, ey = oy + gy * cs;
     const hx = ox + px * cs + cs / 2, hy = oy + py * cs + cs / 2;
+    ctx.fillStyle = rg(hx, hy, cs * 1.1, cs * 3.2, ["rgba(0,0,0,0)", "rgba(6,4,2,0.97)"]); ctx.fillRect(0, 30, W, H); // キャラの周りだけ明るい
+    { // ゴールの扉からもれる光（暗闇の上に重ねる）
+      const gcx = ex + cs / 2, gcy = ey + cs / 2, gk = Math.max(0, Math.min(1, (cs * 3.4 - Math.hypot(gcx - hx, gcy - hy)) / (cs * 1.2))), pl = gk * (0.8 + 0.2 * Math.sin(now / 280) + 0.06 * Math.sin(now / 77));
+      if (gk > 0) { // 主人公の明かりが届いたときだけ光る
+      ctx.save(); ctx.globalCompositeOperation = "lighter";
+      ctx.fillStyle = rg(gcx, gcy, 0, cs * 3.2, ["rgba(255,214,120," + (0.62 * pl) + ")", "rgba(255,170,60," + (0.2 * pl) + ")", "rgba(255,140,40,0)"]); ctx.fillRect(gcx - cs * 3.4, gcy - cs * 3.4, cs * 6.8, cs * 6.8);
+      ctx.translate(gcx, gcy); ctx.rotate(now / 4000);
+      for (let i = 0; i < 10; i++) { ctx.rotate(Math.PI / 5); const L = cs * (2.2 + 0.5 * Math.sin(now / 400 + i * 1.7)); ctx.fillStyle = lg(0, 0, L, 0, ["rgba(255,230,150," + (0.32 * pl) + ")", "rgba(255,200,90,0)"]); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(L, -cs * 0.16); ctx.lineTo(L, cs * 0.16); ctx.closePath(); ctx.fill(); }
+      ctx.restore();
+      ctx.save(); ctx.globalAlpha = gk; ctx.fillStyle = "#6a5a40"; ctx.fillRect(ex + cs * 0.12, ey + cs * 0.1, cs * 0.76, cs * 0.8); ctx.fillStyle = lg(0, ey, 0, ey + cs, ["#fff4c8", "#ffb84a"]); ctx.beginPath(); ctx.moveTo(ex + cs * 0.25, ey + cs * 0.9); ctx.lineTo(ex + cs * 0.25, ey + cs * 0.45); ctx.arc(ex + cs / 2, ey + cs * 0.45, cs * 0.25, Math.PI, 0); ctx.lineTo(ex + cs * 0.75, ey + cs * 0.9); ctx.fill(); ctx.restore();
+      ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = rg(gcx, gcy + cs * 0.15, 0, cs * 0.6, ["rgba(255,250,210," + (0.7 * pl) + ")", "rgba(255,220,120,0)"]); ctx.fillRect(gcx - cs, gcy - cs, cs * 2, cs * 2); ctx.restore();
+      }
+    }
+    // 主人公はゴールより手前に描く
     glow(hx, hy, cs * 1.8, "rgba(255,170,70,0.55)", 0.8);
     person(hx, hy - cs * 0.05, cs / 50, { pose: "stand", flip: face < 0, t: now, hat: "hood", cloak: "#2a2218", hoodColor: "#2a2218", body: "#3a2e20", legs: "#2a2016", boots: "#1a120a", staff: true, staffGem: "rgba(255,170,60,1)", noShadow: false, rimColor: "rgba(255,200,120,0.6)" });
-    ctx.fillStyle = rg(hx, hy, cs, cs * 7, ["rgba(0,0,0,0)", "rgba(20,10,0,0.5)"]); ctx.fillRect(0, 30, W, H);
     ctx.fillStyle = lg(0, 0, W, H, ["rgba(255,190,100,0.12)", "rgba(0,0,0,0)", "rgba(40,20,0,0.2)"]); ctx.fillRect(0, 0, W, H);
-    if (clearT > 0) txt(t().clear, W / 2, H / 2, 32, "#ffd36a");
+    if (clearT > 0) { txt(t().clear, W / 2, H / 2 - 18, 32, "#ffd36a"); txt(starStr(lastR), W / 2, H / 2 + 22, 26, "#ffe27a"); }
   }
   let sx = 0, sy = 0;
   function onDown(p) { sx = p.x; sy = p.y; }
   function onUp(e) { const p = toLogical(cv, e, W, H), dx = p.x - sx, dy = p.y - sy; if (Math.hypot(dx, dy) < 18) return; if (Math.abs(dx) > Math.abs(dy)) go(dx > 0 ? "r" : "l"); else go(dy > 0 ? "d" : "u"); }
-  function onPad(d) { if (d.d) go(d.d); }
+  function onPad(d) { if (d.d) go(d.d); if (d.k === "end") askEnd(); }
   function gameKey(e) { const k = { ArrowLeft: "l", ArrowRight: "r", ArrowUp: "u", ArrowDown: "d", KeyA: "l", KeyD: "r", KeyW: "u", KeyS: "d" }[e.code]; if (k) { e.preventDefault(); go(k); } }
-  function resultInfo() { return { head: t().head, score, unit: t().unit, rank: rankOf(score), detail: t().detail(Math.floor(tm)) }; }
+  function resultInfo() { return { head: cleared >= STAGES ? t().head : t().headEnd, score, unit: t().unit, rank: rankOf(score), detail: t().detail(cleared, s5) }; }
 
 
   /* ===== ランキング（上位10名）・セーブ／ロード（1つ） ===== */
@@ -756,9 +789,9 @@
   $("lang").addEventListener("change", () => { if ($("rkmodal").classList.contains("show")) rkModalFill(); });
 
   /* ===== セーブ／ロード用（自動生成） ===== */
-  function __snapVars() { return { sparks: sparks, texts: texts, quake: quake, st: st, cw: cw, ch: ch, cell: cell, seen: seen, px: px, py: py, dx_: dx_, dy_: dy_, path: path, stepT: stepT, tm: tm, stTime: stTime, score: score, clearT: clearT, face: face, sx: sx, sy: sy }; }
-  function __snapRestore(o) { if ("sparks" in o) sparks = o.sparks; if ("texts" in o) texts = o.texts; if ("quake" in o) quake = o.quake; if ("st" in o) st = o.st; if ("cw" in o) cw = o.cw; if ("ch" in o) ch = o.ch; if ("cell" in o) cell = o.cell; if ("seen" in o) seen = o.seen; if ("px" in o) px = o.px; if ("py" in o) py = o.py; if ("dx_" in o) dx_ = o.dx_; if ("dy_" in o) dy_ = o.dy_; if ("path" in o) path = o.path; if ("stepT" in o) stepT = o.stepT; if ("tm" in o) tm = o.tm; if ("stTime" in o) stTime = o.stTime; if ("score" in o) score = o.score; if ("clearT" in o) clearT = o.clearT; if ("face" in o) face = o.face; if ("sx" in o) sx = o.sx; if ("sy" in o) sy = o.sy; }
-  function __snapReg() { const r = {}; try { r["rnd"] = rnd; } catch (e) {} try { r["shuffle"] = shuffle; } catch (e) {} try { r["esc"] = esc; } catch (e) {} try { r["t"] = t; } catch (e) {} try { r["clamp"] = clamp; } catch (e) {} try { r["endDrag"] = endDrag; } catch (e) {} try { r["RANKS"] = RANKS; } catch (e) {} try { r["SIZES"] = SIZES; } catch (e) {} try { r["DIRS"] = DIRS; } catch (e) {} try { r["stamp"] = stamp; } catch (e) {} return r; }
+  function __snapVars() { return { sparks: sparks, texts: texts, quake: quake, st: st, cw: cw, ch: ch, cell: cell, seen: seen, px: px, py: py, dx_: dx_, dy_: dy_, path: path, stepT: stepT, tm: tm, stTime: stTime, score: score, clearT: clearT, face: face, moves: moves, par: par, cleared: cleared, s5: s5, endT: endT, lastR: lastR, gx: gx, gy: gy, sx: sx, sy: sy }; }
+  function __snapRestore(o) { if ("sparks" in o) sparks = o.sparks; if ("texts" in o) texts = o.texts; if ("quake" in o) quake = o.quake; if ("st" in o) st = o.st; if ("cw" in o) cw = o.cw; if ("ch" in o) ch = o.ch; if ("cell" in o) cell = o.cell; if ("seen" in o) seen = o.seen; if ("px" in o) px = o.px; if ("py" in o) py = o.py; if ("dx_" in o) dx_ = o.dx_; if ("dy_" in o) dy_ = o.dy_; if ("path" in o) path = o.path; if ("stepT" in o) stepT = o.stepT; if ("tm" in o) tm = o.tm; if ("stTime" in o) stTime = o.stTime; if ("score" in o) score = o.score; if ("clearT" in o) clearT = o.clearT; if ("face" in o) face = o.face; if ("moves" in o) moves = o.moves; if ("par" in o) par = o.par; if ("cleared" in o) cleared = o.cleared; if ("s5" in o) s5 = o.s5; if ("endT" in o) endT = o.endT; if ("lastR" in o) lastR = o.lastR; if ("gx" in o) gx = o.gx; if ("gy" in o) gy = o.gy; if ("sx" in o) sx = o.sx; if ("sy" in o) sy = o.sy; }
+  function __snapReg() { const r = {}; try { r["rnd"] = rnd; } catch (e) {} try { r["shuffle"] = shuffle; } catch (e) {} try { r["esc"] = esc; } catch (e) {} try { r["t"] = t; } catch (e) {} try { r["clamp"] = clamp; } catch (e) {} try { r["endDrag"] = endDrag; } catch (e) {} try { r["RANKS"] = RANKS; } catch (e) {} try { r["STAGES"] = STAGES; } catch (e) {} try { r["sizeOf"] = sizeOf; } catch (e) {} try { r["DIRS"] = DIRS; } catch (e) {} try { r["starStr"] = starStr; } catch (e) {} try { r["stamp"] = stamp; } catch (e) {} return r; }
   function __snapMut() { const r = {};  return r; }
   function __snapCls() { return {  }; }
   const __snapTsKind = {};
