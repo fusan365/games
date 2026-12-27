@@ -428,8 +428,10 @@
     if (isNewBest) { best = avg; store.set("reflex-best", String(best)); }
     rkOnResult(); fillResult();
     drawStats();
-    resultEl.classList.add("show");
+    setTimeout(() => { if (state === "done") { resultAt = performance.now(); resultEl.classList.add("show"); } }, 700);
   }
+  let resultAt = 0;
+  const resultReady = () => performance.now() - resultAt > 500;
 
   function reset() {
     clearTimeout(timer);
@@ -460,10 +462,11 @@
     if (e.target && (e.target.id === "lang" || e.target.tagName === "INPUT")) return;
     e.preventDefault();
     if (e.repeat) return;
-    if (resultEl.classList.contains("show")) { reset(); return; }
+    if (resultEl.classList.contains("show")) { if (resultReady()) reset(); return; }
+    if (state === "done") return;
     press(performance.now());
   });
-  $("again").addEventListener("click", reset);
+  $("again").addEventListener("click", () => { if (resultReady()) reset(); });
   $("lang").addEventListener("change", (e) => {
     lang = e.target.value;
     store.set("reflex-lang", lang);

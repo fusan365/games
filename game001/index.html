@@ -332,7 +332,6 @@
   const GAME_TIME = 10;
   const BASE_HP = 20;     // 1体目のHP
   const HP_STEP = 10;     // 倒すたびに増えるHP
-  const SLAY_AT = 3;      // この数だけ倒すと「ドラゴン討伐」の演出
 
   const T = {
     ja: {
@@ -342,7 +341,7 @@
       timeup: "タイムアップ！", unitTaps: "回", newBest: "自己ベスト更新！", again: "もう一度",
       start: "スタート", startSub: "10秒でドラゴンを何体倒せるか！", go: "連打！",
       boss: (lv) => "ドラゴン Lv." + lv, ko: "撃破！", slay: "ドラゴン討伐！",
-      detail: (k, r, n) => (k >= SLAY_AT ? "🐉 ドラゴン討伐成功！<br>" : "") + "倒したドラゴン " + k + " 体<br>1秒あたり " + r + " 回" + (n ? "<br>最後のドラゴン 残りHP " + n : ""),
+      detail: (k, r, n) => "倒したドラゴン " + k + " 体<br>1秒あたり " + r + " 回" + (n ? "<br>最後のドラゴン 残りHP " + n : ""),
       rankPrefix: "称号：",
       ranks: ["見習い", "中級者", "上級者", "達人", "名人", "伝説の指"],
       saved: "画像を設定しました", savedTemp: "画像を設定しました（大きいため、ページを閉じると元に戻ります）",
@@ -355,7 +354,7 @@
       timeup: "Time's up!", unitTaps: "taps", newBest: "New personal best!", again: "Play again",
       start: "START", startSub: "How many dragons can you beat in 10 seconds?", go: "TAP!",
       boss: (lv) => "Dragon Lv." + lv, ko: "K.O.!", slay: "Dragon Slain!",
-      detail: (k, r, n) => (k >= SLAY_AT ? "🐉 Dragon slain!<br>" : "") + "Dragons defeated: " + k + "<br>" + r + " taps per second" + (n ? "<br>Last dragon HP left: " + n : ""),
+      detail: (k, r, n) => "Dragons defeated: " + k + "<br>" + r + " taps per second" + (n ? "<br>Last dragon HP left: " + n : ""),
       rankPrefix: "Rank: ",
       ranks: ["Rookie", "Fighter", "Expert", "Master", "Champion", "Legendary Finger"],
       saved: "Boss image set", savedTemp: "Boss image set (too large to keep after closing the page)",
@@ -491,22 +490,13 @@
       kills++;
       $("kills").textContent = kills;
       bossImg.classList.remove("hit");
-      const slay = kills === SLAY_AT;
-      if (slay) {
-        // 3体目：ドラゴンが倒れる
-        bossImg.classList.add("fall");
-        arena.classList.remove("quake"); void arena.offsetWidth; arena.classList.add("quake");
-        const ar = arena.getBoundingClientRect();
-        popText(t().slay, ar.left + ar.width / 2, ar.top + ar.height * 0.3, "slay");
-      } else {
-        bossImg.classList.add("dead");
-        popText(t().ko, null, null, "ko");
-      }
+      bossImg.classList.add("dead");
+      popText(t().ko, null, null, "ko");
       setTimeout(() => {
         if (state !== "playing") return;
         level++;
         newBoss();
-      }, slay ? 1100 : 350);
+      }, 350);
     }
   }
 
@@ -884,7 +874,7 @@
   /* ===== セーブ／ロード用（自動生成） ===== */
   function __snapVars() { return { count: count, kills: kills, level: level, hp: hp, maxHp: maxHp, startAt: startAt, lastIsNew: lastIsNew }; }
   function __snapRestore(o) { if ("count" in o) count = o.count; if ("kills" in o) kills = o.kills; if ("level" in o) level = o.level; if ("hp" in o) hp = o.hp; if ("maxHp" in o) maxHp = o.maxHp; if ("startAt" in o) startAt = o.startAt; if ("lastIsNew" in o) lastIsNew = o.lastIsNew; }
-  function __snapReg() { const r = {}; try { r["GAME_TIME"] = GAME_TIME; } catch (e) {} try { r["BASE_HP"] = BASE_HP; } catch (e) {} try { r["SLAY_AT"] = SLAY_AT; } catch (e) {} try { r["DEFAULT_BOSS"] = DEFAULT_BOSS; } catch (e) {} try { r["t"] = t; } catch (e) {} try { r["esc"] = esc; } catch (e) {} try { r["stamp"] = stamp; } catch (e) {} return r; }
+  function __snapReg() { const r = {}; try { r["GAME_TIME"] = GAME_TIME; } catch (e) {} try { r["BASE_HP"] = BASE_HP; } catch (e) {} try { r["DEFAULT_BOSS"] = DEFAULT_BOSS; } catch (e) {} try { r["t"] = t; } catch (e) {} try { r["esc"] = esc; } catch (e) {} try { r["stamp"] = stamp; } catch (e) {} return r; }
   function __snapMut() { const r = {}; try { r["note"] = note; } catch (e) {} try { r["overlay"] = overlay; } catch (e) {} try { r["bossImg"] = bossImg; } catch (e) {} try { r["arena"] = arena; } catch (e) {} try { r["resultEl"] = resultEl; } catch (e) {} return r; }
   function __snapCls() { return {  }; }
   const __snapTsKind = {"startAt":"perf"};
