@@ -420,32 +420,34 @@
   const HPAL = { h: "#d8a030", f: "#f2c9a0", e: "#201010", a: "#c0c8d8", b: "#2f6fd6", y: "#f0d050", k: "#6a3a1a", n: "#5a3414" };
   const KEY = "gravmage";
   const TITLE = { ja: "重力の<span>魔術師</span>", en: "Gravity <span>Mage</span>" };
-  const RANKS = [200, 500, 950, 1600];
+  const RANKS = [400, 900, 1600, 2500];
   const T = {
     ja: { best: "ハイスコア", l1: "スコア", l2: "距離", l3: "宝石",
       hint: "タップ・スペース・↑↓キーで重力を上下に切り替える",
-      startSub: "魔術師が地下の回廊を走りぬける！\nタップすると重力が反転して、天井と床を行き来できる。\n（足が床か天井についているときだけ反転できる）\nトゲにさわったり、穴から落ちたらおしまい。\n宝石は 10点。だんだん速くなる！",
-      head: "魔術師は力尽きた…", unit: "点", m: "m",
-      why: { spike: "トゲにさわった", fall: "穴に落ちた" },
+      startSub: "魔術師が地下の回廊を走りぬける！\nタップすると重力が反転して、天井と床を行き来できる。\n（足が床か天井についているときだけ反転できる）\n炎にさわったり、穴から落ちたらおしまい。\n宝石は 10点。回廊は広くなったり狭くなったりする！\n2000m先の無重力の部屋にたどり着けばクリア！",
+      head: "魔術師は力尽きた…", headWin: "無重力の部屋にたどり着いた！", unit: "点", m: "m", arrive: "無重力の部屋に到着！", winDetail: (g) => "2000m を走りきった・宝石 " + g + " 個",
+      why: { spike: "炎に焼かれた", fall: "穴に落ちた" },
       detail: (w, d, g) => w + "（" + d + "m・宝石 " + g + " 個）",
       ranks: ["見習い魔術師", "回廊の走者", "重力使い", "天地をあやつる者", "重力の大魔導師"] },
     en: { best: "High score", l1: "Score", l2: "Distance", l3: "Gems",
       hint: "Tap, Space or ↑↓ keys to flip gravity",
-      startSub: "A mage dashes through the underground halls!\nTap to flip gravity and run on the ceiling or the floor.\n(You can flip only while standing on the floor or ceiling.)\nTouch a spike or fall into a pit and it's over.\nGems are 10 pts. It keeps getting faster!",
-      head: "The mage is down…", unit: "pts", m: "m",
-      why: { spike: "Touched a spike", fall: "Fell into a pit" },
+      startSub: "A mage dashes through the underground halls!\nTap to flip gravity and run on the ceiling or the floor.\n(You can flip only while standing on the floor or ceiling.)\nTouch a flame or fall into a pit and it's over.\nGems are 10 pts. The hall gets wider and narrower!\nReach the zero-gravity room 2000 m ahead to clear!",
+      head: "The mage is down…", headWin: "You reached the zero-gravity room!", unit: "pts", m: "m", arrive: "Zero-gravity room!", winDetail: (g) => "Ran the full 2000 m · Gems " + g,
+      why: { spike: "Burned by a flame", fall: "Fell into a pit" },
       detail: (w, d, g) => w + " (" + d + "m · " + g + " gems)",
       ranks: ["Apprentice Mage", "Hall Runner", "Gravity Bender", "Master of Up and Down", "Grand Gravity Sorcerer"] }
   };
   const MAGE = ["...ppp.....", "..ppppp....", ".ppppppp...", "...ffff....", "...fefe....", "..pppppp.s.", ".ppppyppps.", "...pppppps.", "...pppp..s.", "...k..k....", "..kk..kk..."];
   const MPAL = { p: "#7a4ad8", f: "#f2c9a0", e: "#201010", y: "#ffd23a", s: "#c8a060", k: "#3a2a4a" };
-  const CW = 20, TOP = 40, BOT = H - 40, MX = 80;
+  const CW = 20, TOP = 40, BOT = H - 40, MX = 80, GOAL_D = 20000; // 2000m先が無重力の部屋
   let best = Number(store.get(KEY + "-best")) || 0;
-  let base = 0, cols = [], gen = 0, my = 0, vy = 0, grav = 1, grounded = true, scroll = 0, speed = 150, gemN = 0, score = 0, dead = false, why = "", flipT = 0;
-  function addCols(n, f, c, sf, sc, gem) { for (let i = 0; i < n; i++) cols.push({ f: f, c: c, sf: sf && i > 0 && i < n - 1 ? 1 : 0, sc: sc && i > 0 && i < n - 1 ? 1 : 0, gem: gem && i === Math.floor(n / 2) ? gem : 0 }); }
+  let base = 0, cols = [], gen = 0, my = 0, vy = 0, grav = 1, grounded = true, scroll = 0, speed = 150, gemN = 0, score = 0, dead = false, why = "", flipT = 0, curT = TOP, curB = BOT, tgtT = TOP, tgtB = BOT, won = false, wonAt = 0;
+  function addCols(n, f, c, sf, sc, gem, room) { for (let i = 0; i < n; i++) { curT += clamp(tgtT - curT, -6, 6); curB += clamp(tgtB - curB, -6, 6); cols.push({ t: curT, b: curB, room: room ? 1 : 0, f: f, c: c, sf: sf && i > 0 && i < n - 1 ? 1 : 0, sc: sc && i > 0 && i < n - 1 ? 1 : 0, gem: gem && i === Math.floor(n / 2) ? gem : 0 }); } }
   function genMore() {
     while (cols.length * CW < scroll + W + 200) {
-      const lvl = Math.min(1, (scroll + base) / 14000), r = Math.random();
+      const lvl = Math.min(1, (scroll + base) / 14000), r = Math.random(), wx0 = base + cols.length * CW;
+      if (wx0 >= GOAL_D - 360) { tgtT = TOP; tgtB = BOT; if (wx0 < GOAL_D) addCols(1, 1, 1, 0, 0, 0); else addCols(1, 1, 1, 0, 0, 0, 1); continue; } // ゴール前は安全な床、その先は無重力の部屋
+      if (cols.length >= 18 && Math.random() < 0.45) { const hh = Math.random() < 0.3 ? 170 : 72 + rnd(5) * 20, cy = H / 2 + (rnd(5) - 2) * 14; tgtT = Math.max(TOP, Math.round(cy - hh)); tgtB = Math.min(BOT, Math.round(cy + hh)); } // 回廊の幅を変える
       addCols(4 + rnd(5) - Math.round(lvl * 2), 1, 1, 0, 0, Math.random() < 0.35 ? (Math.random() < 0.5 ? 1 : -1) : 0);
       if (cols.length < 18) continue;
       if (r < 0.26) addCols(3 + rnd(2 + Math.round(lvl * 2)), 0, 1, 0, 0, 0);
@@ -454,28 +456,31 @@
       else addCols(4 + rnd(2), 1, 1, 0, 1, 0);
     }
   }
-  function init() { base = 0; cols = []; addCols(18, 1, 1, 0, 0, 0); scroll = 0; genMore(); my = BOT - 11; vy = 0; grav = 1; grounded = true; speed = 150; gemN = 0; score = 0; dead = false; why = ""; flipT = 0; sparks = []; texts = []; }
+  function init() { base = 0; cols = []; curT = tgtT = TOP; curB = tgtB = BOT; won = false; wonAt = 0; addCols(18, 1, 1, 0, 0, 0); scroll = 0; genMore(); my = BOT - 11; vy = 0; grav = 1; grounded = true; speed = 150; gemN = 0; score = 0; dead = false; why = ""; flipT = 0; sparks = []; texts = []; }
   function meters() { return Math.floor((scroll + base) / 10); }
-  function drawStats() { stat(score, meters() + t().m, gemN); }
-  function colAt(x) { return cols[Math.floor(x / CW)] || { f: 1, c: 1 }; }
-  function flip() { if (state !== "play" || dead || !grounded) return; grav *= -1; grounded = false; vy = grav * 60; flipT = 0.25; puff(MX, my, "#c08cff", 8, 80); }
+  function drawStats() { stat(score, Math.min(meters(), GOAL_D / 10) + "/" + GOAL_D / 10 + t().m, gemN); }
+  function colAt(x) { return cols[Math.floor(x / CW)] || { f: 1, c: 1, t: TOP, b: BOT }; }
+  function flip() { if (state !== "play" || dead || won || !grounded) return; grav *= -1; grounded = false; vy = grav * 60; flipT = 0.25; puff(MX, my, "#c08cff", 8, 80); }
   function die(w) { dead = true; why = w; puff(MX, my, "#c08cff", 18); drawStats(); over(900); }
   function update(dt) {
     if (flipT > 0) flipT -= dt;
     if (dead) { vy += grav * 900 * dt; my += vy * dt; return; }
     speed = Math.min(270, 150 + (scroll + base) / 100); scroll += speed * dt; genMore();
     if (cols.length > 400) { const cut = 200; cols.splice(0, cut); scroll -= cut * CW; base += cut * CW; }
+    const wasG = grounded;
     vy += grav * 1500 * dt; my += vy * dt;
     const wx = scroll + MX, a = colAt(wx - 6), b = colAt(wx + 6);
+    if (base + wx >= GOAL_D + 40) { won = true; wonAt = performance.now(); score = GOAL_D / 10 + gemN * 10 + 300; puff(MX, my, "#ffffff", 24, 120); pop(W / 2, H / 2 - 70, "+300", "#ffe08a"); drawStats(); over(5800); return; }
+    const fy = Math.min(a.f ? a.b : 1e9, b.f ? b.b : 1e9), cy = Math.max(a.c ? a.t : -1e9, b.c ? b.t : -1e9);
     grounded = false;
-    if (grav > 0 && my + 11 >= BOT && (a.f || b.f) && my + 11 - vy * dt <= BOT + 2) { my = BOT - 11; vy = 0; grounded = true; }
-    if (grav < 0 && my - 11 <= TOP && (a.c || b.c) && my - 11 - vy * dt >= TOP - 2) { my = TOP + 11; vy = 0; grounded = true; }
+    if (grav > 0 && fy < 1e8 && my + 11 >= fy - (wasG ? 6 : 0) && my + 11 - vy * dt <= fy + 10) { my = fy - 11; vy = 0; grounded = true; }
+    if (grav < 0 && cy > -1e8 && my - 11 <= cy + (wasG ? 6 : 0) && my - 11 - vy * dt >= cy - 10) { my = cy + 11; vy = 0; grounded = true; }
     const m = colAt(wx);
     if (grounded && ((grav > 0 && m.sf) || (grav < 0 && m.sc))) { die("spike"); return; }
-    if (!grounded && ((my + 11 > BOT - 10 && m.sf && m.f) || (my - 11 < TOP + 10 && m.sc && m.c))) { die("spike"); return; }
+    if (!grounded && ((my + 11 > m.b - 18 && m.sf && m.f) || (my - 11 < m.t + 18 && m.sc && m.c))) { die("spike"); return; }
     if (my > H + 30 || my < -30) { die("fall"); return; }
-    const ci = Math.floor(wx / CW); for (let k = ci - 1; k <= ci + 1; k++) { const c = cols[k]; if (c && c.gem) { const gy = c.gem > 0 ? BOT - 40 : TOP + 40; if (Math.abs(k * CW + CW / 2 - wx) < 14 && Math.abs(gy - my) < 22) { c.gem = 0; gemN++; score += 10; puff(MX, gy, "#6ee7ff", 8, 70); pop(MX, gy - 14, "+10", "#6ee7ff"); } } }
-    score = meters() + gemN * 10;
+    const ci = Math.floor(wx / CW); for (let k = ci - 1; k <= ci + 1; k++) { const c = cols[k]; if (c && c.gem) { const gy = c.gem > 0 ? c.b - 40 : c.t + 40; if (Math.abs(k * CW + CW / 2 - wx) < 14 && Math.abs(gy - my) < 22) { c.gem = 0; gemN++; score += 10; puff(MX, gy, "#6ee7ff", 8, 70); pop(MX, gy - 14, "+10", "#6ee7ff"); } } }
+    score = Math.min(meters(), GOAL_D / 10) + gemN * 10;
     drawStats();
   }
   function draw(now) {
@@ -494,24 +499,53 @@
     const c0 = Math.floor(scroll / CW), off = scroll % CW;
     for (let k = 0; k <= W / CW + 1; k++) {
       const c = cols[c0 + k]; if (!c) continue; const x = k * CW - off, v = ((c0 + k) * 37) % 5;
-      if (c.f) { ctx.fillStyle = lg(0, BOT, 0, H, ["hsl(30,22%," + (40 + v) + "%)", "hsl(28,20%,14%)"]); ctx.fillRect(x, BOT, CW, H - BOT); ctx.fillStyle = "rgba(255,210,150,0.35)"; ctx.fillRect(x, BOT, CW, 2); ctx.fillStyle = "rgba(20,12,6,0.5)"; ctx.fillRect(x + CW - 1, BOT + 2, 1, H - BOT); }
-      else { ctx.fillStyle = "#0a0604"; ctx.fillRect(x, BOT, CW, H - BOT); }
-      if (c.c) { ctx.fillStyle = lg(0, 0, 0, TOP, ["hsl(28,20%,12%)", "hsl(30,22%," + (36 + v) + "%)"]); ctx.fillRect(x, 0, CW, TOP); ctx.fillStyle = "rgba(255,210,150,0.25)"; ctx.fillRect(x, TOP - 2, CW, 2); ctx.fillStyle = "rgba(20,12,6,0.5)"; ctx.fillRect(x + CW - 1, 0, 1, TOP - 2); }
-      else { ctx.fillStyle = "#0a0604"; ctx.fillRect(x, 0, CW, TOP); }
-      const spike = (bx, by, d) => { for (let j = 0; j < 2; j++) { const sx = bx + 3 + j * 9; ctx.fillStyle = lg(sx, by, sx + 6, by, ["#2a2420", "#7a6a5a", "#2a2420"]); ctx.beginPath(); ctx.moveTo(sx - 1, by); ctx.lineTo(sx + 3, by - d * 15); ctx.lineTo(sx + 7, by); ctx.fill(); } };
-      if (c.sf) spike(x, BOT, 1);
-      if (c.sc) spike(x, TOP, -1);
-      if (c.gem) gem(x + CW / 2, c.gem > 0 ? BOT - 40 : TOP + 40, 7, "#6ee7ff", now);
+      const cb = c.b, ct = c.t;
+      if (c.room) continue;
+      if (c.f) { ctx.fillStyle = lg(0, cb, 0, H, ["hsl(30,22%," + (40 + v) + "%)", "hsl(28,20%,14%)"]); ctx.fillRect(x, cb, CW, H - cb); ctx.fillStyle = "rgba(255,210,150,0.35)"; ctx.fillRect(x, cb, CW, 2); ctx.fillStyle = "rgba(20,12,6,0.5)"; ctx.fillRect(x + CW - 1, cb + 2, 1, H - cb); }
+      else { ctx.fillStyle = "#0a0604"; ctx.fillRect(x, cb, CW, H - cb); }
+      if (c.c) { ctx.fillStyle = lg(0, 0, 0, ct, ["hsl(28,20%,12%)", "hsl(30,22%," + (36 + v) + "%)"]); ctx.fillRect(x, 0, CW, ct); ctx.fillStyle = "rgba(255,210,150,0.25)"; ctx.fillRect(x, ct - 2, CW, 2); ctx.fillStyle = "rgba(20,12,6,0.5)"; ctx.fillRect(x + CW - 1, 0, 1, ct - 2); }
+      else { ctx.fillStyle = "#0a0604"; ctx.fillRect(x, 0, CW, ct); }
+      // メラメラ燃える炎（トゲの代わり）
+      const spike = (bx, by, d) => { const k0 = bx * 0.13 + (c0 + k) * 1.7; glow(bx + CW / 2, by - d * 12, 30, "rgba(255,120,30,1)", 0.65 + 0.25 * Math.sin(now / 90 + k0));
+        for (let j = 0; j < 3; j++) { const fx = bx + 3.5 + j * 6.5, fl = Math.sin(now / 70 + k0 + j * 2.1) * 0.5 + Math.sin(now / 43 + j * 3.3 + k0) * 0.5, hgt = (19 + j % 2 * 5 + fl * 5) * d, sw = Math.sin(now / 110 + j + k0) * 2.5;
+          ctx.fillStyle = lg(0, by, 0, by - hgt, ["#c8200a", "#ff6a10", "#ffb030"]); ctx.beginPath(); ctx.moveTo(fx - 4.5, by); ctx.quadraticCurveTo(fx - 5, by - hgt * 0.5, fx + sw, by - hgt); ctx.quadraticCurveTo(fx + 5, by - hgt * 0.45, fx + 4.5, by); ctx.fill();
+          ctx.fillStyle = lg(0, by, 0, by - hgt * 0.6, ["#ffd040", "#fff6c0"]); ctx.beginPath(); ctx.moveTo(fx - 2.2, by); ctx.quadraticCurveTo(fx - 2.5, by - hgt * 0.3, fx + sw * 0.6, by - hgt * 0.62); ctx.quadraticCurveTo(fx + 2.5, by - hgt * 0.28, fx + 2.2, by); ctx.fill(); }
+        if (Math.floor(now / 120 + k0) % 3 === 0) { ctx.fillStyle = "rgba(255,200,80,0.9)"; ctx.fillRect(bx + 4 + ((now / 7 + k0 * 9) % 12), by - d * (26 + (now / 20 % 10)), 1.5, 1.5); } };
+      if (c.sf) spike(x, cb, 1);
+      if (c.sc) spike(x, ct, -1);
+      if (c.gem) gem(x + CW / 2, c.gem > 0 ? cb - 40 : ct + 40, 7, "#6ee7ff", now);
     }
-    ctx.save(); ctx.translate(MX, my); if (grav < 0) ctx.scale(1, -1);
+    roomGlow(now);
+    if (won) { const e = (performance.now() - wonAt) / 1000, k = Math.min(1, e / 5), ez = 1 - Math.pow(1 - k, 3), damp = 1 - k; // 5秒漂って中心で止まる txt(t().arrive, W / 2, 34, 18, "hsl(" + (now / 8 % 360) + ",100%,80%)");
+      ctx.save(); ctx.translate(MX + (W / 2 - MX) * ez, my + (H / 2 - my) * ez + Math.sin(e * 2.4) * 10 * damp); ctx.rotate(grav < 0 ? Math.PI + ez * Math.PI : ez * Math.PI * 2); // 最後はまっすぐ立って止まる glow(0, 0, 40, "hsl(" + (now / 6 % 360) + ",100%,75%)", 0.7);
+      person(0, 11 - 22 * 0.78, 0.78, { pose: "fly", t: now, hat: "hood", cloak: "#1e2030", hoodColor: "#1a1c2a", body: "#2a2c3e", legs: "#1a1a24", boots: "#14100c", glowEye: "rgba(190,150,255,1)", rimColor: "rgba(255,255,255,0.6)" }); ctx.restore(); }
+    else { ctx.save(); ctx.translate(MX, my); if (grav < 0) ctx.scale(1, -1);
     person(0, 11 - 22 * 0.78, 0.78, { pose: grounded ? "run" : "fly", t: now, hat: "hood", cloak: "#1e2030", hoodColor: "#1a1c2a", body: "#2a2c3e", legs: "#1a1a24", boots: "#14100c", glowEye: "rgba(190,150,255,1)", rimColor: "rgba(255,200,130,0.5)" });
-    ctx.restore();
+    ctx.restore(); }
     if (flipT > 0) { ctx.strokeStyle = "rgba(192,140,255," + flipT * 3 + ")"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(MX, my, 26 - flipT * 40, 0, 7); ctx.stroke(); }
     vignette(0.5);
   }
+  // 七色に光り輝く無重力の部屋
+  function roomGlow(now) {
+    const rx = Math.round(GOAL_D - base - scroll); if (rx > W + 10) return;
+    const x0 = Math.max(rx, 0), cx = x0 + (W - x0) / 2, cyy = H / 2;
+    ctx.save(); ctx.beginPath(); ctx.rect(x0, 0, W - x0, H); ctx.clip();
+    ctx.fillStyle = "#0c0818"; ctx.fillRect(x0, 0, W - x0, H);
+    const cg = ctx.createConicGradient ? ctx.createConicGradient(now / 1500, cx, cyy) : null;
+    if (cg) { ["#ff3b3b", "#ff9a2a", "#ffe83a", "#3be86a", "#3ad0ff", "#4a6aff", "#b04aff", "#ff3b3b"].forEach((c, i) => cg.addColorStop(i / 7, c)); ctx.globalAlpha = 0.75; ctx.fillStyle = cg; ctx.fillRect(x0, 0, W - x0, H); ctx.globalAlpha = 1; }
+    ctx.globalCompositeOperation = "lighter";
+    glow(cx, cyy, 150, "rgba(255,255,255,0.9)", 0.55 + 0.15 * Math.sin(now / 300));
+    rays(cx, cyy, 14, 340, "rgba(255,255,255,1)", 0.08, now, 6.28, now / 3000);
+    for (let i = 0; i < 26; i++) { const a = i * 2.4 + now / (2600 + i * 40), rr = 30 + (i * 37) % 150, px = cx + Math.cos(a) * rr * 0.8, py = cyy + Math.sin(a) * rr * 1.3, h = (i * 47 + now / 10) % 360; ctx.fillStyle = "hsla(" + h + ",100%,80%," + (0.5 + 0.4 * Math.sin(now / 200 + i)) + ")"; ctx.beginPath(); ctx.arc(px, py, 1.5 + (i % 3), 0, 7); ctx.fill(); }
+    ctx.globalCompositeOperation = "source-over";
+    // 床と天井は光る水晶の帯
+    [[BOT, 1], [TOP, -1]].forEach(([y, d]) => { ctx.fillStyle = lg(0, y, 0, y + d * 40, ["rgba(255,255,255,0.85)", "rgba(255,255,255,0)"]); ctx.fillRect(x0, d > 0 ? y : y - 40, W - x0, 40); ctx.fillStyle = lg(x0, 0, W, 0, ["#ff6a6a", "#ffd86a", "#6aff9a", "#6ad8ff", "#c86aff"]); ctx.fillRect(x0, y - 1.5, W - x0, 3); });
+    ctx.restore();
+    if (rx > -4) { glow(rx, H / 2, 60, "rgba(255,255,255,0.9)", 0.6); ctx.fillStyle = lg(rx - 8, 0, rx + 8, 0, ["rgba(255,255,255,0)", "rgba(255,255,255,0.9)", "rgba(255,255,255,0)"]); ctx.fillRect(rx - 8, 0, 16, H); }
+  }
   function onDown() { flip(); }
   function gameKey(e) { if (["Space", "ArrowUp", "ArrowDown", "KeyW", "KeyS", "Enter"].includes(e.code)) { e.preventDefault(); flip(); } }
-  function resultInfo() { return { head: t().head, bad: true, score, unit: t().unit, rank: rankOf(score), detail: t().detail(t().why[why] || t().why.fall, meters(), gemN) }; }
+  function resultInfo() { if (won) return { head: t().headWin, score, unit: t().unit, rank: rankOf(score), detail: t().winDetail(gemN) }; return { head: t().head, bad: true, score, unit: t().unit, rank: rankOf(score), detail: t().detail(t().why[why] || t().why.fall, meters(), gemN) }; }
 
 
   /* ===== ランキング（上位10名）・セーブ／ロード（1つ） ===== */
@@ -775,14 +809,14 @@
   $("lang").addEventListener("change", () => { if ($("rkmodal").classList.contains("show")) rkModalFill(); });
 
   /* ===== セーブ／ロード用（自動生成） ===== */
-  function __snapVars() { return { sparks: sparks, texts: texts, quake: quake, base: base, cols: cols, gen: gen, my: my, vy: vy, grav: grav, grounded: grounded, scroll: scroll, speed: speed, gemN: gemN, score: score, dead: dead, why: why, flipT: flipT }; }
-  function __snapRestore(o) { if ("sparks" in o) sparks = o.sparks; if ("texts" in o) texts = o.texts; if ("quake" in o) quake = o.quake; if ("base" in o) base = o.base; if ("cols" in o) cols = o.cols; if ("gen" in o) gen = o.gen; if ("my" in o) my = o.my; if ("vy" in o) vy = o.vy; if ("grav" in o) grav = o.grav; if ("grounded" in o) grounded = o.grounded; if ("scroll" in o) scroll = o.scroll; if ("speed" in o) speed = o.speed; if ("gemN" in o) gemN = o.gemN; if ("score" in o) score = o.score; if ("dead" in o) dead = o.dead; if ("why" in o) why = o.why; if ("flipT" in o) flipT = o.flipT; }
+  function __snapVars() { return { sparks: sparks, texts: texts, quake: quake, base: base, cols: cols, gen: gen, my: my, vy: vy, grav: grav, grounded: grounded, scroll: scroll, speed: speed, gemN: gemN, score: score, dead: dead, why: why, flipT: flipT, curT: curT, curB: curB, tgtT: tgtT, tgtB: tgtB, won: won }; }
+  function __snapRestore(o) { if ("sparks" in o) sparks = o.sparks; if ("texts" in o) texts = o.texts; if ("quake" in o) quake = o.quake; if ("base" in o) base = o.base; if ("cols" in o) cols = o.cols; if ("gen" in o) gen = o.gen; if ("my" in o) my = o.my; if ("vy" in o) vy = o.vy; if ("grav" in o) grav = o.grav; if ("grounded" in o) grounded = o.grounded; if ("scroll" in o) scroll = o.scroll; if ("speed" in o) speed = o.speed; if ("gemN" in o) gemN = o.gemN; if ("score" in o) score = o.score; if ("dead" in o) dead = o.dead; if ("why" in o) why = o.why; if ("flipT" in o) flipT = o.flipT; if ("curT" in o) curT = o.curT; if ("curB" in o) curB = o.curB; if ("tgtT" in o) tgtT = o.tgtT; if ("tgtB" in o) tgtB = o.tgtB; if ("won" in o) won = o.won; }
   function __snapReg() { const r = {}; try { r["rnd"] = rnd; } catch (e) {} try { r["shuffle"] = shuffle; } catch (e) {} try { r["esc"] = esc; } catch (e) {} try { r["t"] = t; } catch (e) {} try { r["clamp"] = clamp; } catch (e) {} try { r["endDrag"] = endDrag; } catch (e) {} try { r["RANKS"] = RANKS; } catch (e) {} try { r["MAGE"] = MAGE; } catch (e) {} try { r["MPAL"] = MPAL; } catch (e) {} try { r["CW"] = CW; } catch (e) {} try { r["BOT"] = BOT; } catch (e) {} try { r["MX"] = MX; } catch (e) {} try { r["stamp"] = stamp; } catch (e) {} return r; }
   function __snapMut() { const r = {};  return r; }
   function __snapCls() { return {  }; }
-  const __snapTsKind = {};
-  function __snapTsGet() { const o = {};  return o; }
-  function __snapTsSet(o) {  }
+  const __snapTsKind = {"wonAt":"perf"};
+  function __snapTsGet() { const o = {}; o.wonAt = wonAt; return o; }
+  function __snapTsSet(o) { if ("wonAt" in o) wonAt = o.wonAt; }
   const __snapDeep = [];
   /* ===== 起動と操作 ===== */
   lang = store.get(KEY + "-lang") || ((navigator.language || "ja").startsWith("ja") ? "ja" : "en");
