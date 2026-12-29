@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>ゴールデンバットの襲来</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0d16; --panel: #1c1828; --panel2: #2d2740;
+    --text: #f0ecf8; --sub: #a49cb8; --accent: #b98cff; --accent2: #6ee7ff;
+    --ok: #7fd6a0; --bad: #ff6f7d; --btn: #2f3570; --btn2: #222656; --btnShadow: #14173a;
+    --bg:#0e0a16; --panel:#1c1628; --panel2:#2e2442; --accent:#ffd23a; --accent2:#c9a0ff; --btn:#3a2a5a; --btn2:#261a40; --btnShadow:#120a20;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+    display: flex; justify-content: center; overflow: hidden;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .game { width: 100%; max-width: 480px; height: 100%; height: 100dvh; max-height: 840px;
+    display: flex; flex-direction: column; padding: 14px 16px 18px; gap: 10px; }
+  header { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; }
+  h1 { font-size: 22px; letter-spacing: 0.04em; }
+  h1 span { color: var(--accent); }
+  h1.en { font-family: "Cinzel", Georgia, serif; }
+  .best { color: var(--sub); font-size: 13px; margin-top: 2px; }
+  .lang { background: var(--panel); color: var(--text); border: 1px solid var(--panel2); border-radius: 10px;
+    font-size: 16px; font-family: inherit; padding: 8px 10px; min-height: 40px; cursor: pointer; }
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .stat { background: var(--panel); border-radius: 12px; padding: 8px 6px; text-align: center; }
+  .stat .label { color: var(--sub); font-size: 13px; }
+  .stat .value { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.3; }
+  .arena { flex: 1; min-height: 0; position: relative; border-radius: 24px; overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; padding: 12px; gap: 8px; }
+  .overlay { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center;
+    background: rgba(8, 7, 14, 0.84); text-align: center; padding: 18px; cursor: pointer; z-index: 20;
+    border: none; color: var(--text); font-family: inherit; }
+  .overlay.hide { display: none; }
+  .overlay .big { font-family: "Cinzel", Georgia, serif; font-size: 42px; font-weight: 900; color: var(--accent); text-shadow: 0 0 16px rgba(0,0,0,0.6); }
+  .overlay .small { font-size: 15px; margin-top: 10px; line-height: 1.7; white-space: pre-line; }
+  .hint { color: var(--sub); font-size: 13px; text-align: center; }
+  :focus-visible { outline: 3px solid var(--accent2); outline-offset: 2px; }
+  .btn { border: none; border-radius: 14px; cursor: pointer; font-family: inherit; font-weight: 800; color: var(--text);
+    background: linear-gradient(180deg, var(--btn), var(--btn2)); box-shadow: inset 0 1px 0 rgba(255,255,255,0.15), 0 4px 0 var(--btnShadow);
+    touch-action: manipulation; transition: transform 0.05s; }
+  .btn:active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.15), 0 1px 0 var(--btnShadow); }
+  .btn:disabled { opacity: 0.35; }
+  .shake { animation: shake 0.3s; }
+  @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .result { position: fixed; inset: 0; background: rgba(6, 5, 10, 0.86);
+    display: none; justify-content: center; align-items: center; padding: 20px; z-index: 50; }
+  .result.show { display: flex; }
+  .rcard { background: var(--panel); border-radius: 20px; padding: 24px 22px; width: 100%; max-width: 360px; text-align: center; }
+  .rcard .head { font-size: 22px; font-weight: 800; color: var(--accent2); }
+  .rcard .score { font-size: 54px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .rcard .unit { font-size: 18px; margin-left: 4px; color: var(--sub); }
+  .rcard .rank { font-size: 21px; font-weight: 700; margin: 4px 0; color: var(--accent); }
+  .rcard .detail { color: var(--sub); font-size: 15px; line-height: 1.7; }
+  .rcard .newbest { color: var(--ok); font-weight: 700; margin-top: 8px; display: none; }
+  .rcard button { margin-top: 18px; width: 100%; padding: 16px; font-size: 20px; font-weight: 700; font-family: inherit;
+    border: none; border-radius: 14px; background: var(--accent); color: #140a24; cursor: pointer; }
+  .arena { background: radial-gradient(ellipse at 50% 30%, #3a2a5a 0%, #0e0a16 75%); padding: 8px; }
+  .field { position: relative; flex: 1; width: 100%; min-height: 0; border-radius: 18px; overflow: hidden; cursor: crosshair; touch-action: none;
+    background: #120a24; box-shadow: inset 0 0 0 2px #3a2a5a; }
+  .field canvas { position: absolute; left: 0; top: 0; display: block; }
+  .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .stat .value { font-size: 20px; }
+  #lf { color: #ff6a7a; letter-spacing: -1px; }
+  #kl { font-size: 17px; }
+  @media (max-height: 700px) {
+    .hint { display: none; }
+    .game { gap: 7px; padding: 10px 14px 12px; }
+    .stat { padding: 5px 6px; }
+    .stat .value { font-size: 20px; }
+    h1 { font-size: 19px; }
+    .arena { padding: 8px; gap: 6px; }
+
+  }
+  /* ----- ランキング・セーブ／ロード ----- */
+  header { grid-template-columns: minmax(0, 1fr) auto; }
+  h1 { font-size: clamp(14px, 4.2vw, 22px); line-height: 1.25; letter-spacing: 0.01em; }
+  .best { font-size: 12px; white-space: nowrap; }
+  header > div:first-child { min-width: 0; }
+  header h1 { overflow: hidden; }
+  .hdr-r { display: flex; align-items: center; gap: 6px; position: relative; z-index: 55; }
+  .sl { background: var(--panel); color: var(--accent2); border: 1px solid var(--panel2); border-radius: 10px; font-family: inherit;
+    font-size: 11px; font-weight: 800; letter-spacing: 0.02em; min-height: 40px; padding: 0 6px; cursor: pointer; }
+  .sl:active { transform: translateY(2px); }
+  .hdr-r { gap: 4px; }
+  .lang { padding: 8px 2px; font-size: 14px; width: 90px; }
+  @media (min-width: 420px) { .sl { font-size: 12px; padding: 0 9px; } .lang { width: 116px; font-size: 16px; padding: 8px 6px; } .hdr-r { gap: 6px; } }
+  .toast { position: fixed; left: 50%; top: 12px; transform: translate(-50%, -20px); background: var(--panel2); color: var(--text);
+    border: 1px solid var(--accent); border-radius: 12px; padding: 10px 16px; font-size: 15px; font-weight: 700; z-index: 90;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; white-space: nowrap; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .result { padding: 64px 16px 12px; align-items: flex-start; }
+  .rcard { max-height: calc(100dvh - 76px); overflow-y: auto; padding: 18px 16px; margin: auto 0; }
+  .rcard .score { font-size: 44px; line-height: 1.15; }
+  .rcard button { margin-top: 12px; }
+  .rkin { display: none; margin: 10px 0 4px; padding: 10px; border-radius: 12px; background: rgba(255,255,255,0.05); border: 1px solid var(--accent); }
+  .rkin.show { display: block; }
+  .rkmsg { font-weight: 800; color: var(--accent2); margin-bottom: 8px; }
+  .rkrow { display: flex; gap: 8px; }
+  .rkrow input { flex: 1; min-width: 0; font-size: 18px; font-family: inherit; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--panel2);
+    background: var(--bg); color: var(--text); -webkit-user-select: text; user-select: text; }
+  .rcard .rkrow button { margin: 0; width: auto; padding: 8px 16px; font-size: 17px; }
+  .rkt { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .rkt caption { font-family: "Cinzel", Georgia, serif; font-weight: 900; color: var(--accent); font-size: 16px; letter-spacing: 0.08em; padding-bottom: 4px; }
+  .rkt .rkst { display: block; font-family: inherit; font-size: 11px; font-weight: 700; color: var(--sub); letter-spacing: 0; }
+  .rkt th { color: var(--sub); font-weight: 700; font-size: 11px; padding: 2px 3px; border-bottom: 1px solid var(--panel2); }
+  .rkt td { padding: 4px 3px; border-bottom: 1px solid rgba(255,255,255,0.05); white-space: nowrap; }
+  .rkt td:nth-child(1) { width: 2.8em; font-weight: 900; }
+  .rkt td:nth-child(2) { max-width: 6.5em; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+  .rkt td:nth-child(3) { text-align: right; font-weight: 800; }
+  .rkt td:nth-child(4) { text-align: left; color: var(--sub); font-size: 11px; max-width: 8em; overflow: hidden; text-overflow: ellipsis; padding-left: 6px; }
+  .rkt tr.g1 td:nth-child(-n+3) { color: #ffd84a; } .rkt tr.g2 td:nth-child(-n+3) { color: #dfe6f2; } .rkt tr.g3 td:nth-child(-n+3) { color: #e8a46a; }
+  .rcard .rkrow button:disabled { opacity: 0.6; }
+  .rkt tr.me td { background: rgba(255,255,255,0.12); animation: rkblink 1s 3; }
+  .rkt .none td { color: var(--sub); text-align: center; padding: 14px 0; }
+  @keyframes rkblink { 50% { background: rgba(255,255,255,0.28); } }
+  .rkmodal { position: fixed; inset: 0; background: rgba(6, 5, 10, 0.86); display: none; justify-content: center; align-items: center; padding: 16px; z-index: 60; }
+  .rkmodal.show { display: flex; }
+  .rkmodal .rcard button { width: 100%; padding: 14px; font-size: 18px; font-weight: 700; font-family: inherit; border: none; border-radius: 14px; background: var(--accent); color: #140a24; cursor: pointer; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+</style>
+</head>
+<body>
+<main class="game">
+  <header>
+    <div>
+      <h1 id="gTitle"></h1>
+      <p class="best"><span data-i18n="best"></span>：<span id="best">--</span></p>
+    </div>
+    <div class="hdr-r"><button class="sl" id="bSave" type="button">SAVE</button><button class="sl" id="bLoad" type="button">LOAD</button>
+    <select class="lang" id="lang" aria-label="Language">
+      <option value="ja">Japanese</option>
+      <option value="en">English</option>
+      <option value="blog-ja">📖 操作説明</option>
+      <option value="blog-en">📖 How to</option>
+      <option value="top">🏠 Top</option>
+      <option value="ranking" data-i18n="rkMenu">🏆 ランキング</option>
+    </select></div>
+  </header>
+  <section class="stats"><div class="stat"><div class="label" data-i18n="kills">討伐</div><div class="value" id="kl">0</div></div><div class="stat"><div class="label" data-i18n="score">得点</div><div class="value" id="sc">0</div></div><div class="stat"><div class="label" data-i18n="life">ライフ</div><div class="value" id="lf">♥♥♥</div></div><div class="stat"><div class="label" data-i18n="time">残り</div><div class="value" id="tm">30</div></div></section>
+
+  <div class="arena" id="arena">
+    <div class="field" id="field"><canvas id="cv"></canvas></div>
+    <button class="overlay" id="overlay" type="button"><span class="big" id="ovBig"></span><span class="small" id="ovSmall"></span></button>
+  </div>
+  <p class="hint" id="hint" data-i18n="hint"></p>
+</main>
+
+<div class="result" id="result">
+  <div class="rcard">
+    <div class="head" id="rHead"></div>
+    <div class="score"><span id="final"></span><span class="unit" id="rUnit"></span></div>
+    <div class="rank" id="rank"></div>
+    <div class="detail" id="detail"></div>
+    <div class="newbest" id="newbest" data-i18n="newBest"></div>
+    <div class="rkin" id="rkin"><div class="rkmsg" id="rkmsg"></div><div class="rkrow"><input id="rkname" type="text" maxlength="10" autocomplete="off" enterkeyhint="done" aria-label="name"><button type="button" id="rksave"></button></div></div>
+    <table class="rkt" id="rkres"></table>
+    <button type="button" id="again" data-i18n="again"></button>
+  </div>
+</div>
+
+<div class="rkmodal" id="rkmodal"><div class="rcard"><table class="rkt" id="rkall"></table><button type="button" id="rkClose"></button></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+  /* ===== 共通の仕組み（全ゲーム共通） ===== */
+  const $ = (id) => document.getElementById(id);
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+  const rnd = (n) => Math.floor(Math.random() * n);
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const COMMON = {
+    ja: { newBest: "ベスト更新！", again: "もう一度", rankPrefix: "称号：", start: "START" },
+    en: { newBest: "New best!", again: "Play again", rankPrefix: "Rank: ", start: "START" }
+  };
+  let state = "ready";
+  let lang = "ja";
+  let isNewBest = false;
+  const t = () => Object.assign({}, COMMON[lang], T[lang]);
+  function show(big, small) {
+    if (big == null) { $("overlay").classList.add("hide"); return; }
+    $("overlay").classList.remove("hide");
+    $("ovBig").textContent = big;
+    $("ovSmall").textContent = small || "";
+  }
+  function bump(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+  function countdown(cb) {
+    if (__capCD) { __capCD(cb); return; }
+    state = "count";
+    let n = 3;
+    show(String(n), "");
+    const id = setInterval(() => {
+      n--;
+      if (n > 0) show(String(n), "");
+      else { clearInterval(id); show(null); cb(); }
+    }, 650);
+  }
+  function fillResult() {
+    const r = resultInfo();
+    $("rHead").textContent = r.head;
+    $("rHead").style.color = r.bad ? "var(--bad)" : "";
+    $("final").textContent = r.score;
+    $("rUnit").textContent = r.unit || "";
+    $("rank").textContent = t().rankPrefix + r.rank;
+    $("detail").innerHTML = r.detail || "";
+    $("newbest").style.display = isNewBest ? "block" : "none";
+    rkFill();
+  }
+  function openResult(newBest, delay) {
+    state = "done";
+    isNewBest = !!newBest;
+    drawBest();
+    rkOnResult();
+    fillResult();
+    setTimeout(() => $("result").classList.add("show"), delay == null ? 500 : delay);
+  }
+  function applyLang() {
+    document.documentElement.lang = lang;
+    $("gTitle").innerHTML = TITLE[lang];
+    $("gTitle").classList.toggle("en", lang === "en");
+    document.title = $("gTitle").textContent;
+    $("lang").value = lang;
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const v = t()[el.dataset.i18n];
+      if (typeof v === "string") el.textContent = v;
+    });
+    if (state === "ready") show(t().start, t().startSub);
+    gameLang();
+    drawBest();
+    if ($("result").classList.contains("show")) fillResult();
+  }
+  function reset() {
+    $("result").classList.remove("show");
+    state = "ready";
+    gameReset();
+    show(t().start, t().startSub);
+    drawBest();
+  }
+
+  /* ===== ゲーム本体 ===== */
+  const KEY = "goldenbat";
+  const TITLE = { ja: "ゴールデンバットの<span>襲来</span>", en: "Golden Bat <span>Raid</span>" };
+  const GOAL = 100, LIVES = 3, SONIC_STEP = 0.2;
+  /* コウモリの色：得点・速さ・出やすさ・画面にいる時間 */
+  const KINDS = [
+    { id: "black", body: "#1c1822", wing: "#2c2634", eye: "#ff3a3a", pts: 10, sp: 1.0, w: 30, life: [4, 5.2] },
+    { id: "blue", body: "#2f5fd0", wing: "#1f3f98", eye: "#fff", pts: 20, sp: 1.3, w: 24, life: [3.4, 4.4] },
+    { id: "green", body: "#2fae4a", wing: "#1d7a32", eye: "#fff", pts: 30, sp: 1.6, w: 19, life: [2.8, 3.7] },
+    { id: "white", body: "#eeeef6", wing: "#b8b8cc", eye: "#d03a6a", pts: 50, sp: 2.0, w: 12, life: [2.3, 3.1] },
+    { id: "red", body: "#e0283a", wing: "#9a1424", eye: "#ffe040", pts: 80, sp: 2.4, w: 10, life: [1.9, 2.6] },
+    { id: "gold", body: "#ffd23a", wing: "#d89a10", eye: "#7a1a00", pts: 150, sp: 2.9, w: 5, life: [1.5, 2.1] }
+  ];
+  const T = {
+    ja: { best: "ハイスコア", kills: "討伐", score: "得点", life: "ライフ", time: "時間",
+      hint: "コウモリを100体倒せ！止まって超音波を出したら、1秒以内に倒そう",
+      startSub: "コウモリの群れが襲来！\nタップして討伐しよう。\n黒10・青20・緑30点\n白50・赤80・金150点\n高得点ほど速く、すぐ逃げる。\n止まって超音波を出したら要注意！\n1秒で5段階になりライフが減る。\nライフ3つで100体倒せばクリア！",
+      miss: "はずれ", head: "100体討伐！", lose: "超音波にやられた…", ouch: "ライフ -1", unit: "点",
+      names: { black: "黒", blue: "青", green: "緑", white: "白", red: "赤", gold: "金" },
+      detail: (n, g, s, l) => "討伐 " + n + " 体 ／ ゴールデンバット " + g + " 体<br>タイム " + s + " 秒" + (l >= 0 ? " ／ 残りライフ " + l + "（+" + l * 500 + "点）" : ""),
+      ranks: ["コウモリに追われる者", "見習いハンター", "夜の狩人", "コウモリ退治の名人", "伝説のバットハンター"] },
+    en: { best: "High score", kills: "Defeated", score: "Score", life: "Life", time: "Time",
+      hint: "Defeat 100 bats! When one stops to fire ultrasound, take it out within a second",
+      startSub: "A swarm of bat monsters attacks!\nTap the bats to defeat them.\nBlack 10 · Blue 20 · Green 30\nWhite 50 · Red 80 · Gold 150\nHigher-value bats are faster and escape sooner.\nWatch out when one stops to fire ultrasound!\nIt hits level 5 in 1 second and costs a life.\n3 lives. Defeat 100 bats to clear!",
+      miss: "Miss", head: "100 bats defeated!", lose: "Knocked out by ultrasound…", ouch: "Life -1", unit: "pts",
+      names: { black: "Black", blue: "Blue", green: "Green", white: "White", red: "Red", gold: "Gold" },
+      detail: (n, g, s, l) => "Defeated " + n + " / Golden Bats " + g + "<br>Time " + s + " s" + (l >= 0 ? " / Lives left " + l + " (+" + l * 500 + " pts)" : ""),
+      ranks: ["Bat Bait", "Apprentice Hunter", "Night Hunter", "Bat-Busting Master", "Legendary Bat Hunter"] }
+  };
+  let best = Number(store.get(KEY + "-best")) || 0;
+  const F = $("field"), cv = $("cv"); let ctx = cv.getContext("2d"), FW = 300, FH = 400, U = 1;
+  function fit() {
+    FW = Math.max(1, F.clientWidth); FH = Math.max(1, F.clientHeight); U = Math.min(FW, FH) / 330;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2); cv.width = Math.round(FW * dpr); cv.height = Math.round(FH * dpr);
+    cv.style.width = FW + "px"; cv.style.height = FH + "px"; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  fit(); new ResizeObserver(fit).observe(F);
+  const STARS = Array.from({ length: 40 }, () => ({ x: Math.random(), y: Math.random() * 0.7, r: Math.random() * 1.3 + 0.4, p: Math.random() * 6 }));
+  let lives = LIVES, flash = 0, bats = [], falls = [], pops = [], kills = 0, golds = 0, score = 0, spawnT = 0, raf = 0, lastT = 0, elapsed = 0;
+  const rand = (a, b) => a + Math.random() * (b - a);
+  function drawBest() { $("best").textContent = best || "--"; }
+  function drawStats() { $("lf").textContent = "♥".repeat(Math.max(0, lives)) + "♡".repeat(Math.max(0, LIVES - lives)); $("kl").textContent = kills + "/" + GOAL; $("sc").textContent = score; $("tm").textContent = Math.floor(elapsed); }
+  function pickKind() { const tot = KINDS.reduce((a, k) => a + k.w, 0); let r = Math.random() * tot; for (const k of KINDS) { r -= k.w; if (r < 0) return k; } return KINDS[0]; }
+  function spawn() {
+    const k = pickKind(), side = rnd(4), m = 30 * U;
+    let x, y; if (side === 0) { x = -m; y = rand(0.1, 0.7) * FH; } else if (side === 1) { x = FW + m; y = rand(0.1, 0.7) * FH; } else if (side === 2) { x = rand(0.1, 0.9) * FW; y = -m; } else { x = rand(0.1, 0.9) * FW; y = FH * 0.5 + rand(-0.2, 0.2) * FH; x = side === 3 ? (Math.random() < 0.5 ? -m : FW + m) : x; }
+    const tx = rand(0.2, 0.8) * FW, ty = rand(0.15, 0.75) * FH, a = Math.atan2(ty - y, tx - x);
+    bats.push({ k, x, y, a, sp: 105 * U * k.sp * rand(0.9, 1.1), sonic: 0, sT: 0, sonicCD: rand(1.2, 2.6), r: (k.id === "gold" ? 21 : 24) * U, life: rand(k.life[0], k.life[1]), age: 0, flap: Math.random() * 6, turn: rand(-2, 2), esc: false });
+  }
+  function hurt(b) {
+    lives--; flash = 0.4; bump($("arena"), "shake");
+    pops.push({ x: b.x, y: b.y + b.r * 2, s: t().ouch, c: "#ff6a6a", t: 0.9 });
+    drawStats();
+  }
+  function update(dt) {
+    elapsed += dt;
+    const want = Math.min(7, 3 + Math.floor(kills / 15));
+    spawnT -= dt; if (state === "play" && spawnT <= 0 && bats.filter((b) => !b.esc).length < want) { spawn(); spawnT = rand(0.35, 0.7); }
+    const sonicNow = bats.filter((b) => b.sonic > 0).length;
+    for (const b of bats) {
+      b.flap += dt * (12 + b.k.sp * 6);
+      if (b.sonic > 0) {
+        b.sT += dt; b.y += Math.sin(b.flap * 0.5) * 8 * U * dt;
+        if (b.sT >= SONIC_STEP) { b.sT = 0; b.sonic++; if (b.sonic > 5) { b.sonic = 0; b.blast = 0.35; hurt(b); b.esc = true; const ex = b.x < FW / 2 ? -1 : 1; b.a = Math.atan2(rand(-0.6, -0.2), ex); b.sp *= 2.2; } }
+        continue;
+      }
+      b.age += dt;
+      if (!b.esc && b.age > 0.9 && sonicNow < (kills < 25 ? 1 : kills < 60 ? 2 : 3) && b.x > b.r * 2 && b.x < FW - b.r * 2 && b.y > b.r * 2 && b.y < FH * 0.8) { b.sonicCD -= dt; if (b.sonicCD <= 0) { b.sonicCD = rand(2.5, 4.5); if (Math.random() < 0.3 + kills / 300) { b.sonic = 1; b.sT = 0; continue; } } }
+      if (!b.esc && b.age > b.life) { b.esc = true; const ex = b.x < FW / 2 ? -1 : 1; b.a = Math.atan2(rand(-0.6, -0.2), ex); b.sp *= 2.2; }
+      if (!b.esc) {
+        if (Math.random() < dt * 1.2) b.turn = rand(-3, 3) * b.k.sp;
+        b.a += b.turn * dt;
+        const m = b.r + 4, inside = b.x > m && b.x < FW - m && b.y > m && b.y < FH * 0.85 - m;
+        if (b.age > 0.8 || inside) {
+          if (b.x < m) b.a = Math.atan2(Math.sin(b.a), Math.abs(Math.cos(b.a)));
+          if (b.x > FW - m) b.a = Math.atan2(Math.sin(b.a), -Math.abs(Math.cos(b.a)));
+          if (b.y < m) b.a = Math.atan2(Math.abs(Math.sin(b.a)), Math.cos(b.a));
+          if (b.y > FH * 0.85 - m) b.a = Math.atan2(-Math.abs(Math.sin(b.a)), Math.cos(b.a));
+        }
+      }
+      const bob = Math.sin(b.flap * 0.5) * 30 * U;
+      b.x += Math.cos(b.a) * b.sp * dt; b.y += (Math.sin(b.a) * b.sp + bob) * dt;
+      if (b.esc && (b.x < -60 || b.x > FW + 60 || b.y < -60 || b.y > FH + 60)) b.gone = true;
+    }
+    bats = bats.filter((b) => !b.gone);
+    falls.forEach((f) => { f.vy += 600 * dt; f.y += f.vy * dt; f.x += f.vx * dt; f.rot += f.vr * dt; f.t -= dt; }); falls = falls.filter((f) => f.t > 0);
+    pops.forEach((p) => p.t -= dt); pops = pops.filter((p) => p.t > 0);
+    bats.forEach((b) => { if (b.blast > 0) b.blast -= dt; }); if (flash > 0) flash -= dt;
+    if (lives <= 0) { drawStats(); finish(); return; }
+    drawStats();
+  }
+  function drawBat(b, x, y, flap, rot, alpha) {
+    const k = b.k, r = b.r, w = Math.sin(flap) * 0.6;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.globalAlpha = alpha;
+    if (k.id === "gold") { ctx.shadowColor = "#ffe27a"; ctx.shadowBlur = 16; }
+    else if (k.id === "black") { ctx.shadowColor = "rgba(200,170,255,0.7)"; ctx.shadowBlur = 8; }
+    ctx.fillStyle = k.wing;
+    [-1, 1].forEach((d) => {
+      ctx.beginPath(); ctx.moveTo(d * r * 0.3, -r * 0.15);
+      ctx.quadraticCurveTo(d * r * 1.1, -r * (0.9 + w), d * r * 1.9, -r * (0.35 + w));
+      ctx.quadraticCurveTo(d * r * 1.55, r * 0.05, d * r * 1.35, r * 0.25);
+      ctx.quadraticCurveTo(d * r * 1.1, r * 0.05, d * r * 0.95, r * 0.35);
+      ctx.quadraticCurveTo(d * r * 0.7, r * 0.15, d * r * 0.5, r * 0.4);
+      ctx.quadraticCurveTo(d * r * 0.35, r * 0.2, d * r * 0.25, r * 0.3); ctx.closePath(); ctx.fill();
+    });
+    ctx.shadowBlur = 0; ctx.fillStyle = k.body;
+    ctx.beginPath(); ctx.ellipse(0, r * 0.05, r * 0.45, r * 0.55, 0, 0, 7); ctx.fill();
+    [-1, 1].forEach((d) => { ctx.beginPath(); ctx.moveTo(d * r * 0.12, -r * 0.4); ctx.lineTo(d * r * 0.38, -r * 0.85); ctx.lineTo(d * r * 0.4, -r * 0.3); ctx.closePath(); ctx.fill(); });
+    ctx.fillStyle = k.eye; [-1, 1].forEach((d) => { ctx.beginPath(); ctx.ellipse(d * r * 0.17, -r * 0.08, r * 0.1, r * 0.08, d * 0.4, 0, 7); ctx.fill(); });
+    ctx.fillStyle = "#fff"; [-1, 1].forEach((d) => { ctx.beginPath(); ctx.moveTo(d * r * 0.1, r * 0.18); ctx.lineTo(d * r * 0.04, r * 0.18); ctx.lineTo(d * r * 0.07, r * 0.3); ctx.closePath(); ctx.fill(); });
+    ctx.restore();
+  }
+  function drawSonic(b, now) {
+    const lv = b.blast > 0 ? 6 : b.sonic, frac = b.blast > 0 ? 1 : b.sT / SONIC_STEP;
+    const cols = ["#ffe27a", "#ffc04a", "#ff8a3a", "#ff4a3a", "#ff1a4a", "#ff0040"];
+    ctx.save(); ctx.translate(b.x, b.y);
+    for (let i = 0; i < lv; i++) {
+      const rr = b.r * (0.9 + i * 0.55 + frac * 0.4), amp = 2 + i * 1.2 + (b.blast > 0 ? 3 : 0);
+      ctx.strokeStyle = cols[Math.min(5, lv - 1)]; ctx.globalAlpha = 0.95 - i * 0.12; ctx.lineWidth = 2 + (lv >= 5 ? 1.5 : 0);
+      ctx.shadowColor = cols[Math.min(5, lv - 1)]; ctx.shadowBlur = 6 + lv * 2;
+      ctx.beginPath();
+      for (let j = 0; j <= 72; j++) { const an = j / 72 * Math.PI * 2, w = Math.sin(j * 1.5 + now / 60 + i) * amp; ctx.lineTo(Math.cos(an) * (rr + w), Math.sin(an) * (rr + w)); }
+      ctx.closePath(); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function draw(now) {
+    const g = ctx.createLinearGradient(0, 0, 0, FH); g.addColorStop(0, "#120a24"); g.addColorStop(0.6, "#2a1a46"); g.addColorStop(1, "#3a2a2a");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, FW, FH);
+    STARS.forEach((s) => { ctx.globalAlpha = 0.3 + 0.6 * Math.abs(Math.sin(now / 900 + s.p)); ctx.fillStyle = "#fff"; ctx.fillRect(s.x * FW, s.y * FH, s.r, s.r); }); ctx.globalAlpha = 1;
+    ctx.save(); ctx.shadowColor = "#fff6c8"; ctx.shadowBlur = 30; ctx.fillStyle = "#fff4c0"; ctx.beginPath(); ctx.arc(FW * 0.78, FH * 0.16, 26 * U, 0, 7); ctx.fill(); ctx.restore();
+    ctx.fillStyle = "#1a1020"; ctx.beginPath(); ctx.moveTo(0, FH);
+    for (let i = 0; i <= 12; i++) { const x = i / 12 * FW; ctx.lineTo(x, FH * (0.86 + ((i * 37) % 5) / 60) - (i % 3 === 1 ? 40 * U : 0)); } ctx.lineTo(FW, FH); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#24162a"; ctx.fillRect(FW * 0.12, FH * 0.72, 14 * U, FH * 0.3); ctx.beginPath(); ctx.moveTo(FW * 0.12 - 8 * U, FH * 0.72); ctx.lineTo(FW * 0.12 + 7 * U, FH * 0.62); ctx.lineTo(FW * 0.12 + 22 * U, FH * 0.72); ctx.fill();
+    bats.forEach((b) => { if (b.sonic > 0 || b.blast > 0) drawSonic(b, now); });
+    bats.forEach((b) => drawBat(b, b.x, b.y, b.sonic > 0 ? b.flap * 1.6 : b.flap, b.sonic > 0 ? 0 : Math.max(-0.4, Math.min(0.4, Math.cos(b.a) * 0.15)), 1));
+    bats.forEach((b) => { if (b.sonic > 0) { const c = ["#ffe27a", "#ffc04a", "#ff8a3a", "#ff4a3a", "#ff1a4a"][b.sonic - 1]; ctx.fillStyle = c; ctx.font = "900 " + Math.round(14 * Math.max(0.9, U)) + "px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.strokeStyle = "rgba(0,0,0,0.75)"; ctx.lineWidth = 3; const s = "!".repeat(Math.min(3, Math.ceil(b.sonic / 2))) + " " + b.sonic + "/5"; ctx.strokeText(s, b.x, b.y - b.r * 1.35); ctx.fillText(s, b.x, b.y - b.r * 1.35); } });
+    if (flash > 0) { ctx.fillStyle = "rgba(255,40,60," + flash * 0.8 + ")"; ctx.fillRect(0, 0, FW, FH); }
+    falls.forEach((f) => drawBat(f.b, f.x, f.y, 0.5, f.rot, Math.min(1, f.t * 2)));
+    pops.forEach((p) => { ctx.globalAlpha = Math.min(1, p.t * 2); ctx.fillStyle = p.c; ctx.font = "900 " + Math.round(20 * Math.max(0.8, U)) + "px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.strokeStyle = "rgba(0,0,0,0.7)"; ctx.lineWidth = 4; ctx.strokeText(p.s, p.x, p.y - (0.9 - p.t) * 40); ctx.fillText(p.s, p.x, p.y - (0.9 - p.t) * 40); }); ctx.globalAlpha = 1;
+    if (state === "play") { ctx.fillStyle = "rgba(0,0,0,0.45)"; ctx.fillRect(10, 8, FW - 20, 6); ctx.fillStyle = "#ffd23a"; ctx.fillRect(11, 9, (FW - 22) * Math.min(1, kills / GOAL), 4); }
+  }
+  function loop(now) {
+    raf = requestAnimationFrame(loop);
+    const dt = Math.min(0.04, (now - lastT) / 1000); lastT = now;
+    if (state === "play" || state === "clear") update(dt);
+    draw(now);
+  }
+  function shoot(x, y) {
+    let hit = null, hd = 1e9;
+    for (const b of bats) { const d = Math.hypot(x - b.x, (y - b.y) * 1.3); if (d < b.r * 1.5 && d < hd) { hd = d; hit = b; } }
+    if (!hit) { pops.push({ x, y, s: t().miss, c: "#c8b8e8", t: 0.6 }); return; }
+    hit.gone = true; bats = bats.filter((b) => b !== hit);
+    kills++; score += hit.k.pts; if (hit.k.id === "gold") golds++;
+    falls.push({ b: hit, x: hit.x, y: hit.y, vx: rand(-40, 40), vy: -120, rot: 0, vr: rand(-8, 8), t: 0.9 });
+    pops.push({ x: hit.x, y: hit.y - hit.r, s: "+" + hit.k.pts, c: hit.k.id === "gold" ? "#ffe27a" : hit.k.id === "black" ? "#d8c8ff" : hit.k.body, t: 0.9 });
+    drawStats();
+    if (kills >= GOAL) { score += lives * 500; drawStats(); bats.forEach((b) => { b.esc = true; b.sonic = 0; }); setTimeout(finish, 700); state = "clear"; }
+  }
+  F.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    if (state !== "play") return;
+    const b = F.getBoundingClientRect(); shoot(e.clientX - b.left, e.clientY - b.top);
+  });
+  function rankOf() { return t().ranks[kills >= GOAL ? 4 : Math.min(3, Math.floor(kills / 25))]; }
+  function resultInfo() { const ok = kills >= GOAL; return { head: ok ? t().head : t().lose, bad: !ok, score, unit: t().unit, rank: rankOf(), detail: t().detail(kills, golds, Math.floor(elapsed), ok ? lives : -1) }; }
+  function finish() {
+    state = "done";
+    const nb = score > best;
+    if (nb) { best = score; store.set(KEY + "-best", String(best)); }
+    openResult(nb, 500);
+  }
+  function startGame() { countdown(() => { bats = []; falls = []; pops = []; kills = 0; golds = 0; score = 0; elapsed = 0; lives = LIVES; flash = 0; spawnT = 0; for (let i = 0; i < 3; i++) spawn(); state = "play"; drawStats(); }); }
+  function gameReset() { lives = LIVES; flash = 0; bats = []; falls = []; pops = []; kills = 0; golds = 0; score = 0; elapsed = 0; drawStats(); cancelAnimationFrame(raf); lastT = performance.now(); raf = requestAnimationFrame(loop); }
+  function gameLang() {}
+
+  /* ===== ランキング（上位10名）・セーブ／ロード（1つ） ===== */
+  const __rawST = window.setTimeout.bind(window), __rawCT = window.clearTimeout.bind(window), __gt = new Set();
+  window.setTimeout = function (f, ms, ...a) { const id = __rawST(function () { __gt.delete(id); if (typeof f === "function") f.apply(this, a); }, ms); __gt.add(id); return id; };
+  window.clearTimeout = function (id) { __gt.delete(id); __rawCT(id); };
+  function __clearGT() { __gt.forEach((id) => __rawCT(id)); __gt.clear(); }
+  let __capCD = null, __tsPend = null;
+  const RK_MAX = 10;
+  const RK_TXT = {
+    ja: { rkMenu: "🏆 ランキング", rkCap: "RANKING", rkNo: "順位", rkName: "名前", rkScore: "スコア", rkTitle: "称号", rkNone: "まだ記録がありません",
+      rkIn: (n) => "ランクイン！ 第" + n + "位　名前を入力", rkReg: "登録", rkDone: (n) => "第" + n + "位に登録しました", rkAnon: "名無し", rkClose: "閉じる",
+      rkPos: (n) => n + "位", rkLoading: "読み込み中…", rk_online: "みんなの記録", rk_offline: "つながらないので この端末の記録", rk_local: "この端末の記録", rk_loading: "",
+      rkMiss: "惜しくも10位に届きませんでした", rkOff: "つながらないので この端末に保存しました", svSaved: (d) => "セーブしました（" + d + "）", svLoaded: (d) => "ロードしました（" + d + "）", noSave: "セーブデータがありません",
+      notPlay: "プレイ中にセーブできます", wait: "少し待ってからもう一度", saveFail: "セーブできませんでした", saving: "セーブ中…", loadFail: "ロードできませんでした" },
+    en: { rkMenu: "🏆 Ranking", rkCap: "RANKING", rkNo: "Rank", rkName: "Name", rkScore: "Score", rkTitle: "Title", rkNone: "No records yet",
+      rkIn: (n) => "You made it! No." + n + " — enter your name", rkReg: "Save", rkDone: (n) => "Saved as No." + n, rkAnon: "Nameless", rkClose: "Close",
+      rkLoading: "Loading…", rk_online: "Everyone", rk_offline: "Offline – this device only", rk_local: "This device", rk_loading: "",
+      rkMiss: "Just missed the top 10", rkOff: "Offline – saved on this device only",
+      rkPos: (n) => n + (n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th"),
+      svSaved: (d) => "Saved (" + d + ")", svLoaded: (d) => "Loaded (" + d + ")", noSave: "No save data", notPlay: "You can save while playing", wait: "Wait a moment and try again", saveFail: "Could not save", saving: "Saving…", loadFail: "Could not load" }
+  };
+  Object.assign(COMMON.ja, RK_TXT.ja); Object.assign(COMMON.en, RK_TXT.en);
+  const RK_URL = "https://script.google.com/macros/s/AKfycbzjp_dkUqmjuYGs3VXFRKa39E8oJuBLQnbkzFXqwtxWs0kxfXE72tnavL5GiNZZ4p6T/exec", RK_GAME = "031", RK_LOW = false;
+  const rkBetter = (a, b) => RK_LOW ? a < b : a > b;
+  const rkLoad = () => { try { const a = JSON.parse(store.get(KEY + "-rank") || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+  const rkStore = (a) => store.set(KEY + "-rank", JSON.stringify(a));
+  let rkPending = null, rkMine = -1, rkList = [], rkMode = "local", rkTok = 0, rkBusy = false;
+  function rkTitles() {
+    const keep = lang, r = {}, f = {};
+    ["ja", "en"].forEach((l) => { lang = l; try { const ri = resultInfo(); r[l] = String(ri.rank == null ? "" : ri.rank); f[l] = String(ri.score) + (ri.unit ? (l === "en" ? " " : "") + ri.unit : ""); } catch (e) { r[l] = ""; f[l] = ""; } });
+    lang = keep; return { r, f };
+  }
+  function rkNet(opt) {
+    const ctl = window.AbortController ? new AbortController() : null, to = __rawST(() => ctl && ctl.abort(), 8000);
+    const url = RK_URL + (opt ? "" : "?game=" + RK_GAME + (RK_LOW ? "&low=1" : "") + "&_=" + Date.now());
+    return fetch(url, Object.assign({ signal: ctl ? ctl.signal : undefined, redirect: "follow" }, opt || {}))
+      .then((r) => r.json()).then((j) => { __rawCT(to); if (!j || !Array.isArray(j.list)) throw new Error("bad"); return j; })
+      .catch((e) => { __rawCT(to); throw e; });
+  }
+  function rkGet() {
+    if (!/^https:/.test(RK_URL)) return Promise.resolve({ list: rkLoad(), mode: "local" });
+    return rkNet().then((j) => ({ list: j.list, mode: "online" })).catch(() => ({ list: rkLoad(), mode: "offline" }));
+  }
+  function rkTable(el, list, mine, mode) {
+    const tt = t();
+    let h = "<caption>" + tt.rkCap + '<span class="rkst">' + (tt["rk_" + mode] || "") + "</span></caption><tr><th>" + tt.rkNo + "</th><th>" + tt.rkName + "</th><th>" + tt.rkScore + "</th><th>" + tt.rkTitle + "</th></tr>";
+    if (mode === "loading") h += '<tr class="none"><td colspan="4">' + tt.rkLoading + "</td></tr>";
+    else if (!list.length) h += '<tr class="none"><td colspan="4">' + tt.rkNone + "</td></tr>";
+    if (mode !== "loading") list.forEach((r, i) => { h += '<tr class="' + (i < 3 ? "g" + (i + 1) : "") + (i === mine ? " me" : "") + '"><td>' + tt.rkPos(i + 1) + "</td><td>" + esc(r.n) + "</td><td>" + esc((r.f && (r.f[lang] || r.f.ja)) || r.s) + "</td><td>" + esc((r.r && (r.r[lang] || r.r.ja)) || "") + "</td></tr>"; });
+    el.innerHTML = h;
+  }
+  function rkPlace(list, s) { let i = 0; while (i < list.length && !rkBetter(s, Number(list[i].s))) i++; return i; }
+  function rkOnResult() {
+    let ri = {}; try { ri = resultInfo(); } catch (e) {}
+    const s = Number(typeof __rkScore === "function" ? __rkScore(ri) : ri.score), ok = isFinite(s) && (RK_LOW ? s >= 0 : s > 0) && !(RK_LOW && ri.bad) && !ri.noRank, tok = ++rkTok, titles = rkTitles();
+    rkMine = -1; rkPending = null; rkList = []; rkMode = "loading"; rkBusy = false;
+    rkGet().then((g) => {
+      if (tok !== rkTok) return;
+      rkList = g.list; rkMode = g.mode;
+      const pos = rkPlace(rkList, s);
+      if (ok && pos < RK_MAX) {
+        rkPending = { s, r: titles.r, f: titles.f, pos };
+        $("rkname").value = store.get("fusan-name") || "";
+        if (window.matchMedia && matchMedia("(pointer: fine)").matches) setTimeout(() => { try { $("rkname").focus(); } catch (e) {} }, 300);
+      }
+      rkFill();
+    });
+    rkFill();
+  }
+  function rkFill() {
+    const tt = t();
+    $("rkin").classList.toggle("show", !!rkPending);
+    if (rkPending) { $("rkmsg").textContent = tt.rkIn(rkPending.pos + 1); $("rkname").placeholder = tt.rkAnon; $("rksave").textContent = rkBusy ? "…" : tt.rkReg; $("rksave").disabled = rkBusy; }
+    rkTable($("rkres"), rkList, rkMine, rkMode);
+  }
+  function rkLocalAdd(e) {
+    const list = rkLoad(), pos = rkPlace(list, e.s);
+    if (pos >= RK_MAX) return -1;
+    list.splice(pos, 0, e); list.length = Math.min(list.length, RK_MAX); rkStore(list); return pos;
+  }
+  function rkRegister() {
+    if (!rkPending || rkBusy) return;
+    const raw = ($("rkname").value || "").replace(/\s+/g, " ").trim().slice(0, 10), name = raw || t().rkAnon;
+    if (raw) store.set("fusan-name", raw);
+    const e = { n: name, s: rkPending.s, r: rkPending.r, f: rkPending.f, d: new Date().toISOString().slice(0, 10) };
+    try { $("rkname").blur(); } catch (er) {}
+    const localPos = rkLocalAdd(e);
+    const done = (pos, list, mode) => { rkBusy = false; rkPending = null; rkMine = pos; rkList = list; rkMode = mode; rkFill(); toast(pos >= 0 ? t().rkDone(pos + 1) : t().rkMiss); };
+    if (rkMode !== "online") { done(localPos, rkLoad(), rkMode); return; }
+    rkBusy = true; rkFill();
+    rkNet({ method: "POST", body: JSON.stringify({ game: RK_GAME, name, score: e.s, ja: e.r.ja, en: e.r.en, fja: e.f.ja, fen: e.f.en, low: RK_LOW }) })
+      .then((j) => { if (j.error === "wait") { rkBusy = false; rkFill(); toast(t().wait); return; } done(typeof j.pos === "number" ? j.pos : -1, j.list, "online"); })
+      .catch(() => { done(localPos, rkLoad(), "offline"); toast(t().rkOff); });
+  }
+  let rkPrev = null, rkMTok = 0, rkMList = [], rkMMode = "loading";
+  function rkModalFill() { rkTable($("rkall"), rkMList, -1, rkMMode); $("rkClose").textContent = t().rkClose; }
+  function rkOpen() {
+    rkPrev = state; if (state === "play") { state = "pause"; __tsPend = __tsOff(); }
+    const tok = ++rkMTok; rkMList = []; rkMMode = "loading"; rkModalFill();
+    $("rkmodal").classList.add("show");
+    rkGet().then((g) => { if (tok !== rkMTok) return; rkMList = g.list; rkMMode = g.mode; rkModalFill(); });
+  }
+  function rkCloseModal() {
+    if (!$("rkmodal").classList.contains("show")) return;
+    $("rkmodal").classList.remove("show");
+    if (rkPrev === "play" && state === "pause") countdown(() => { state = "play"; __tsApply(__tsPend); __tsPend = null; });
+    rkPrev = null;
+  }
+  let toastT = 0;
+  function toast(s) { const el = $("toast"); el.textContent = s; el.classList.add("show"); __rawCT(toastT); toastT = __rawST(() => el.classList.remove("show"), 1800); }
+  const stamp = (ms) => { const d = new Date(ms), p = (n) => String(n).padStart(2, "0"); return (d.getMonth() + 1) + "/" + d.getDate() + " " + p(d.getHours()) + ":" + p(d.getMinutes()); };
+  /* ----- 状態の保存・復元（共通の仕組み） ----- */
+  const __isHost = (o) => {
+    const C = (n) => typeof window[n] === "function" && o instanceof window[n];
+    return C("Node") || C("Window") || C("CanvasRenderingContext2D") || C("CanvasGradient") || C("CanvasPattern") || C("Path2D") || C("ImageBitmap") ||
+      C("BaseAudioContext") || C("AudioNode") || C("AudioBuffer") || C("AudioParam") || C("ResizeObserver") || C("Event") || C("DOMRect") || C("OffscreenCanvas") ||
+      C("Promise") || C("WeakMap") || C("WeakSet") || C("Image");
+  };
+  const __nowOf = (k) => k === "date" ? Date.now() : performance.now();
+  function __tsOff() { const g = __snapTsGet(), o = {}; Object.keys(g).forEach((k) => { const v = g[k]; o[k] = typeof v === "number" && isFinite(v) && v !== 0 ? { o: __nowOf(__snapTsKind[k]) - v } : { r: v }; }); return o; }
+  function __tsApply(o) { if (!o) return; const g = {}; Object.keys(o).forEach((k) => { const e = o[k]; g[k] = e && "o" in e ? __nowOf(__snapTsKind[k]) - e.o : e && e.r; }); __snapTsSet(g); }
+  function __hasHost(v, seen, d) {
+    if (!v || typeof v !== "object") return typeof v === "function" && d === 0;
+    if (seen.has(v) || d > 12) return false; seen.add(v);
+    if (__isHost(v)) return true;
+    if (Array.isArray(v)) return v.some((x) => __hasHost(x, seen, d + 1));
+    if (v instanceof Map) { for (const [a, b] of v) if (__hasHost(a, seen, d + 1) || __hasHost(b, seen, d + 1)) return true; return false; }
+    if (v instanceof Set) { for (const a of v) if (__hasHost(a, seen, d + 1)) return true; return false; }
+    if (ArrayBuffer.isView(v) || v instanceof Date || v instanceof RegExp) return false;
+    return Object.keys(v).some((k) => __hasHost(v[k], seen, d + 1));
+  }
+  function __snapTake() {
+    const reg = __snapReg(), mut = __snapMut(), cls = __snapCls(), regMap = new Map(), clsName = new Map();
+    Object.keys(cls).forEach((k) => clsName.set(cls[k], k));
+    const visit = (o, path, d) => {
+      if (!o || typeof o !== "object" || d > 3 || regMap.has(o) || __isHost(o)) return;
+      regMap.set(o, path);
+      if (Array.isArray(o)) o.forEach((v, i) => visit(v, path + "\u0001" + i, d + 1));
+      else if (Object.getPrototypeOf(o) === Object.prototype) Object.keys(o).forEach((k) => visit(o[k], path + "\u0001" + k, d + 1));
+    };
+    Object.keys(mut).forEach((k) => { if (mut[k] && typeof mut[k] === "object") regMap.set(mut[k], "\u0002" + k); });
+    Object.keys(reg).forEach((k) => visit(reg[k], k, 0));
+    const seen = new Map(); let n = 0;
+    const enc = (v, root) => {
+      if (v === undefined) return { $u: 1 };
+      if (typeof v === "number") return isFinite(v) ? v : { $n: String(v) };
+      if (typeof v === "bigint") return { $b: String(v) };
+      if (v === null || typeof v !== "object") return typeof v === "function" ? { $x: 1 } : v;
+      if (!root && regMap.has(v)) return { $r: regMap.get(v) };
+      if (seen.has(v)) return { $s: seen.get(v) };
+      if (__isHost(v)) return { $x: 1 };
+      const id = ++n; seen.set(v, id);
+      if (Array.isArray(v)) return { $a: id, v: v.map((x) => enc(x)) };
+      if (v instanceof Map) return { $m: id, v: [...v].map(([a, b]) => [enc(a), enc(b)]) };
+      if (v instanceof Set) return { $S: id, v: [...v].map((a) => enc(a)) };
+      if (v instanceof Date) return { $D: v.getTime() };
+      if (ArrayBuffer.isView(v)) return { $T: v.constructor.name, v: Array.from(v) };
+      const p = Object.getPrototypeOf(v), o = {};
+      Object.keys(v).forEach((k) => { o[k] = enc(v[k]); });
+      const out = { $o: id, v: o };
+      if (p && p !== Object.prototype && clsName.has(p.constructor)) out.p = clsName.get(p.constructor);
+      return out;
+    };
+    const vals = __snapVars(), v = {}, m = {};
+    Object.keys(vals).forEach((k) => { if (__snapDeep.indexOf(k) >= 0 ? typeof vals[k] !== "function" : !__hasHost(vals[k], new Set(), 0)) v[k] = enc(vals[k]); });
+    Object.keys(mut).forEach((k) => { if (mut[k] && typeof mut[k] === "object" && !__hasHost(mut[k], new Set(), 1)) m[k] = enc(mut[k], true); });
+    return { v, m, ts: __tsOff() };
+  }
+  function __snapPut(d) {
+    const reg = __snapReg(), mut = __snapMut(), cls = __snapCls(), objs = {};
+    const res = (path) => {
+      if (path[0] === "\u0002") return mut[path.slice(1)];
+      const parts = path.split("\u0001"); let o = reg[parts[0]];
+      for (let i = 1; i < parts.length && o != null; i++) o = o[parts[i]];
+      return o;
+    };
+    const dec = (e) => {
+      if (e === null || typeof e !== "object") return e;
+      if ("$u" in e) return undefined;
+      if ("$n" in e) return Number(e.$n);
+      if ("$b" in e) return BigInt(e.$b);
+      if ("$x" in e) return undefined;
+      if ("$r" in e) return res(e.$r);
+      if ("$s" in e) return objs[e.$s];
+      if ("$D" in e) return new Date(e.$D);
+      if ("$T" in e) return new window[e.$T](e.v);
+      if ("$a" in e) { const a = []; objs[e.$a] = a; e.v.forEach((x) => a.push(dec(x))); return a; }
+      if ("$m" in e) { const a = new Map(); objs[e.$m] = a; e.v.forEach(([x, y]) => a.set(dec(x), dec(y))); return a; }
+      if ("$S" in e) { const a = new Set(); objs[e.$S] = a; e.v.forEach((x) => a.add(dec(x))); return a; }
+      if ("$o" in e) { const o = e.p && cls[e.p] ? Object.create(cls[e.p].prototype) : {}; objs[e.$o] = o; Object.keys(e.v).forEach((k) => { o[k] = dec(e.v[k]); }); return o; }
+      return e;
+    };
+    const vals = {};
+    Object.keys(d.v || {}).forEach((k) => { vals[k] = dec(d.v[k]); });
+    Object.keys(d.m || {}).forEach((k) => {
+      const cur = mut[k], val = dec(d.m[k]);
+      if (!cur || val == null) return;
+      if (Array.isArray(cur)) { cur.length = 0; val.forEach((x) => cur.push(x)); }
+      else if (cur instanceof Map) { cur.clear(); val.forEach((y, x) => cur.set(x, y)); }
+      else if (cur instanceof Set) { cur.clear(); val.forEach((x) => cur.add(x)); }
+      else if (ArrayBuffer.isView(cur)) { cur.set(val); }
+      else { Object.keys(cur).forEach((x) => { if (!(x in val)) delete cur[x]; }); Object.assign(cur, val); }
+    });
+    __snapRestore(vals);
+    __tsApply(d.ts);
+  }
+  const __refresh = () => { try { if (typeof __snapRefresh === "function") __snapRefresh(); } catch (e) {} try { drawStats(); } catch (e) {} };
+  const __playing = () => typeof __snapIsPlay === "function" ? __snapIsPlay() : state === "play";
+  function doSave() {
+    if (state === "count" || state === "end") { toast(t().wait); return; }
+    if (!__playing()) { toast(t().notPlay); return; }
+    const go = () => {
+      let data; try { data = __snapTake(); } catch (e) { console.error(e); toast(t().saveFail); return; }
+      const at = Date.now();
+      try { store.set(KEY + "-save", JSON.stringify({ v: 2, at, data })); } catch (e) {}
+      if (!store.get(KEY + "-save")) { toast(t().saveFail); return; }
+      toast(t().svSaved(stamp(at)));
+    };
+    if (!__gt.size || typeof __snapNoWait === "function") { go(); return; }
+    toast(t().saving);
+    let n = 0;
+    const iv = setInterval(() => {
+      if (__playing() && !__gt.size) { clearInterval(iv); go(); }
+      else if (++n > 40 || !__playing()) { clearInterval(iv); toast(t().wait); }
+    }, 100);
+  }
+  function doLoad() {
+    let sv = null; try { sv = JSON.parse(store.get(KEY + "-save") || "null"); } catch (e) {}
+    if (!sv || !sv.data || sv.v !== 2) { toast(t().noSave); return; }
+    if (state === "count" || state === "end") { toast(t().wait); return; }
+    $("result").classList.remove("show"); $("rkmodal").classList.remove("show"); rkPrev = null; rkPending = null; __tsPend = null;
+    __clearGT();
+    try { if (state !== "ready") reset(); } catch (e) {}
+    let cb = null;
+    if (typeof __snapStart === "function") cb = __snapStart;
+    else { __capCD = (f) => { cb = f; }; try { startGame(); } catch (e) { console.error(e); } __capCD = null; }
+    try { __snapPut(sv.data); } catch (e) { console.error(e); toast(t().loadFail); try { reset(); } catch (er) {} return; }
+    __refresh();
+    const fin = () => { try { if (cb) cb(); } catch (e) { console.error(e); } __clearGT(); __snapPut(sv.data); state = "play"; __refresh(); try { if (typeof __snapResume === "function") __snapResume(); } catch (e) { console.error(e); } };
+    toast(t().svLoaded(stamp(sv.at)));
+    if (cb) countdown(fin); else fin();
+  }
+  function fitTitle() {
+    const h = document.querySelector("header h1"); if (!h) return;
+    h.style.fontSize = ""; h.style.whiteSpace = "nowrap";
+    let fs = parseFloat(getComputedStyle(h).fontSize) || 16;
+    while (h.scrollWidth > h.clientWidth + 1 && fs > 11) { fs -= 0.5; h.style.fontSize = fs + "px"; }
+  }
+  window.addEventListener("resize", fitTitle);
+  $("lang").addEventListener("change", () => __rawST(fitTitle, 0));
+  __rawST(fitTitle, 0); window.addEventListener("load", fitTitle);
+  $("bSave").addEventListener("click", (e) => { e.currentTarget.blur(); doSave(); });
+  $("bLoad").addEventListener("click", (e) => { e.currentTarget.blur(); doLoad(); });
+  $("rksave").addEventListener("click", rkRegister);
+  $("rkname").addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); rkRegister(); } });
+  $("rkClose").addEventListener("click", rkCloseModal);
+  $("rkmodal").addEventListener("pointerdown", (e) => { if (e.target === $("rkmodal")) rkCloseModal(); });
+  document.addEventListener("keydown", (e) => { if ($("rkmodal").classList.contains("show") && (e.code === "Escape" || e.code === "Enter" || e.code === "Space")) { e.preventDefault(); e.stopImmediatePropagation(); rkCloseModal(); } }, true);
+  document.addEventListener("change", (e) => { if (e.target && e.target.id === "lang" && e.target.value === "ranking") { e.stopImmediatePropagation(); e.target.value = lang; e.target.blur(); rkOpen(); } }, true);
+  $("lang").addEventListener("change", () => { if ($("rkmodal").classList.contains("show")) rkModalFill(); });
+
+  /* ===== セーブ／ロード用（自動生成） ===== */
+  function __snapVars() { return { FW: FW, FH: FH, U: U, lives: lives, flash: flash, bats: bats, falls: falls, pops: pops, kills: kills, golds: golds, score: score, spawnT: spawnT, elapsed: elapsed }; }
+  function __snapRestore(o) { if ("FW" in o) FW = o.FW; if ("FH" in o) FH = o.FH; if ("U" in o) U = o.U; if ("lives" in o) lives = o.lives; if ("flash" in o) flash = o.flash; if ("bats" in o) bats = o.bats; if ("falls" in o) falls = o.falls; if ("pops" in o) pops = o.pops; if ("kills" in o) kills = o.kills; if ("golds" in o) golds = o.golds; if ("score" in o) score = o.score; if ("spawnT" in o) spawnT = o.spawnT; if ("elapsed" in o) elapsed = o.elapsed; }
+  function __snapReg() { const r = {}; try { r["rnd"] = rnd; } catch (e) {} try { r["shuffle"] = shuffle; } catch (e) {} try { r["esc"] = esc; } catch (e) {} try { r["t"] = t; } catch (e) {} try { r["GOAL"] = GOAL; } catch (e) {} try { r["LIVES"] = LIVES; } catch (e) {} try { r["SONIC_STEP"] = SONIC_STEP; } catch (e) {} try { r["KINDS"] = KINDS; } catch (e) {} try { r["F"] = F; } catch (e) {} try { r["STARS"] = STARS; } catch (e) {} try { r["rand"] = rand; } catch (e) {} try { r["stamp"] = stamp; } catch (e) {} return r; }
+  function __snapMut() { const r = {};  return r; }
+  function __snapCls() { return {  }; }
+  const __snapTsKind = {};
+  function __snapTsGet() { const o = {};  return o; }
+  function __snapTsSet(o) {  }
+  const __snapDeep = [];
+  /* ===== 起動と操作 ===== */
+  lang = store.get(KEY + "-lang") || ((navigator.language || "ja").startsWith("ja") ? "ja" : "en");
+  $("overlay").addEventListener("pointerdown", (e) => { e.preventDefault(); if (state === "ready") startGame(); });
+  $("again").addEventListener("click", reset);
+  document.addEventListener("keydown", (e) => {
+    if (e.target && (e.target.id === "lang" || e.target.tagName === "INPUT")) return;
+    if (e.repeat) return;
+    const go = e.code === "Space" || e.code === "Enter";
+    if (go && $("result").classList.contains("show")) { e.preventDefault(); reset(); return; }
+    if ((go || e.code.startsWith("Arrow")) && state === "ready") { e.preventDefault(); startGame(); return; }
+    if (typeof gameKey === "function") gameKey(e);
+  });
+  $("lang").addEventListener("change", (e) => {
+    lang = e.target.value;
+    store.set(KEY + "-lang", lang);
+    applyLang();
+    e.target.blur();
+  });
+  document.addEventListener("contextmenu", (e) => e.preventDefault());
+  reset();
+  applyLang();
+}
+</script>
+<script data-goatcounter="https://fusan365.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script>
+/* 言語メニューのブログリンク（遊び方・更新履歴） */
+(function () {
+  var BLOG = { ja: "https://fusan365games.wordpress.com/2026/12/30/game031/", en: "https://fusan365games.wordpress.com/2026/12/30/game031-en/" };
+  document.addEventListener("change", function (e) {
+    var s = e.target;
+    if (!s || s.id !== "lang") return;
+    var v = s.value;
+    if (v !== "blog-ja" && v !== "blog-en" && v !== "top") return;
+    e.stopImmediatePropagation();
+    s.value = document.documentElement.lang === "en" ? "en" : "ja";
+    if (v === "top") { location.href = "https://fusan365.github.io/games/"; return; }
+    var a = document.createElement("a");
+    a.href = BLOG[v.slice(5)];
+    a.target = "_blank";
+    a.rel = "noopener";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    s.blur();
+  }, true);
+})();
+</script>
+<script>
+/* キー入力の安定化：クリック・タップでこのページにキー入力を集める（埋め込み表示でも効くように） */
+(function () {
+  function grab(e) {
+    try {
+      if (e.target && e.target.closest && e.target.closest("select, input, .rkin")) return;
+      var a = document.activeElement;
+      if (a && a !== document.body && a.blur) a.blur();
+      window.focus();
+    } catch (err) {}
+  }
+  window.addEventListener("pointerdown", grab, true);
+  window.addEventListener("load", function () { try { window.focus(); } catch (err) {} });
+})();
+</script>
+</body>
+</html>
