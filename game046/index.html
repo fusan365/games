@@ -421,27 +421,27 @@
   const HPAL = { h: "#d8a030", f: "#f2c9a0", e: "#201010", a: "#c0c8d8", b: "#2f6fd6", y: "#f0d050", k: "#6a3a1a", n: "#5a3414" };
   const KEY = "slimecross";
   const TITLE = { ja: "スライムの<span>川わたり</span>", en: "Slime <span>Crossing</span>" };
-  const RANKS = [80, 180, 320, 500];
+  const RANKS = [60, 140, 240, 360];
   const T = {
     ja: { best: "ハイスコア", l1: "スコア", l2: "進んだ列", l3: "金貨",
       hint: "スワイプ・▲▼◀▶ボタン・矢印キーで1マスずつ進む。タップでも前へ",
-      startSub: "スライムが魔物の森を北へ進む！\n街道の馬車にひかれないように、川は丸太に乗ってわたろう。\n1列進むごとに 1点、金貨は 10点。\n後ろから闇の霧が追ってくるので、立ち止まりすぎに注意！",
-      head: "スライムの冒険おしまい", unit: "点", row: "列",
+      startSub: "スライムが魔物の森を北へ進む！\n街道の馬車にひかれないように、川は丸太に乗ってわたろう。\n1列進むごとに 1点、金貨は 10点。\n後ろから闇の霧が追ってくるので、立ち止まりすぎに注意！\n100列目で待つ赤いスライムに会えばクリア！",
+      head: "スライムの冒険おしまい", headWin: "赤いスライムに会えた！", unit: "点", row: "列", goal: "ゴール", meet: "会えた！",
       why: { car: "馬車にひかれた", water: "川に落ちた", fog: "闇の霧に飲まれた" },
-      detail: (r, c, w) => w + "（" + r + " 列・金貨 " + c + " 枚）",
+      detail: (r, c, w) => w + "（" + r + " 列・金貨 " + c + " 枚）", winDetail: (c) => "100 列・金貨 " + c + " 枚",
       ranks: ["ちびスライム", "草原のスライム", "街道こえのスライム", "大河をわたるスライム", "伝説のキングスライム"] },
     en: { best: "High score", l1: "Score", l2: "Rows", l3: "Coins",
       hint: "Swipe, ▲▼◀▶ buttons or arrow keys to hop one square. Tap also hops forward",
-      startSub: "A slime heads north through the monster forest!\nDon't get hit by wagons on the roads; ride the logs across rivers.\n1 pt per row, coins are 10 pts.\nDark fog creeps up from behind — don't stop for too long!",
-      head: "The slime's journey ends", unit: "pts", row: "",
+      startSub: "A slime heads north through the monster forest!\nDon't get hit by wagons on the roads; ride the logs across rivers.\n1 pt per row, coins are 10 pts.\nDark fog creeps up from behind — don't stop for too long!\nMeet the red slime waiting on row 100 to clear!",
+      head: "The slime's journey ends", headWin: "You met the red slime!", unit: "pts", row: "", goal: "GOAL", meet: "Together!",
       why: { car: "Hit by a wagon", water: "Fell into the river", fog: "Swallowed by the fog" },
-      detail: (r, c, w) => w + " (" + r + " rows · " + c + " coins)",
+      detail: (r, c, w) => w + " (" + r + " rows · " + c + " coins)", winDetail: (c) => "100 rows · " + c + " coins",
       ranks: ["Tiny Slime", "Meadow Slime", "Road-crossing Slime", "River-crossing Slime", "Legendary King Slime"] }
   };
-  const C = 30, COLS = 10, PY0 = H - 45;
+  const C = 30, COLS = 10, PY0 = H - 45, GOAL_R = 100, GOAL_C = 4; // 100列目の中央で赤いスライムが待つ
   const SLIME = ["....bbbb....", "..bbbbbbbb..", ".bbwbbbbwbb.", ".bbkbbbbkbb.", "bbbbbbbbbbbb", "bbbbbrrbbbbb", "bbbbbbbbbbbb", ".bbbbbbbbbb."];
   let best = Number(store.get(KEY + "-best")) || 0;
-  let lastType = "grass", rows = {}, pr = 0, px = 0, hop = 0, camR = 0, maxR = 0, coinN = 0, score = 0, why = "", dead = false, genR = 0, face = 1;
+  let lastType = "grass", rows = {}, pr = 0, px = 0, hop = 0, camR = 0, maxR = 0, coinN = 0, score = 0, why = "", dead = false, genR = 0, face = 1, won = false, wonAt = 0;
   function makeRow(r) {
     if (r < 4) return { type: "grass", trees: r === 0 ? [] : treesFor(r), coins: [] };
     return rows[r] || null;
@@ -451,11 +451,12 @@
     while (genR <= upTo) {
       const lvl = Math.min(1, genR / 150), pick = Math.random();
       if (genR < 4) { rows[genR] = { type: "grass", trees: genR === 0 ? [] : treesFor(genR), coins: [] }; genR++; continue; }
+      if (genR >= GOAL_R - 1) { rows[genR] = { type: "grass", trees: [], coins: [], goal: genR === GOAL_R }; genR++; continue; }
       const type = lastType !== "grass" && Math.random() < 0.7 ? "grass" : pick < 0.55 ? "road" : "river"; lastType = type;
       const n = type === "grass" ? 1 + rnd(2) : 1 + rnd(lvl > 0.3 ? 3 : 2);
-      for (let k = 0; k < n; k++, genR++) {
+      for (let k = 0; k < n && genR < GOAL_R - 1; k++, genR++) {
         const dir = Math.random() < 0.5 ? -1 : 1;
-        if (type === "grass") { const co = []; if (Math.random() < 0.35) co.push(rnd(COLS)); rows[genR] = { type, trees: treesFor(genR), coins: co }; }
+        if (type === "grass") { const tr = treesFor(genR), co = [], free = [...Array(COLS).keys()].filter((c) => !tr.includes(c)); if (Math.random() < 0.35) co.push(free[rnd(free.length)]); rows[genR] = { type, trees: tr, coins: co }; } // 金貨は木のないマスだけ
         else if (type === "road") {
           const sp = (45 + Math.random() * 45) * (1 + lvl * 0.9), objs = [], len = Math.random() < 0.3 ? 2 : 1.4; let x = Math.random() * 80;
           while (x < W + 200) { objs.push({ x, len: len * C }); x += len * C + 70 + Math.random() * 110 - lvl * 30; }
@@ -468,14 +469,14 @@
       }
     }
   }
-  function init() { rows = {}; genR = 0; lastType = "grass"; gen(20); pr = 0; px = 4.5 * C; hop = 0; camR = -1; maxR = 0; coinN = 0; score = 0; why = ""; dead = false; face = 1; sparks = []; texts = []; }
-  function drawStats() { stat(score, maxR + t().row, coinN); }
+  function init() { rows = {}; genR = 0; lastType = "grass"; gen(20); pr = 0; px = 4.5 * C; hop = 0; camR = -1; maxR = 0; coinN = 0; score = 0; why = ""; dead = false; face = 1; won = false; wonAt = 0; sparks = []; texts = []; }
+  function drawStats() { stat(score, Math.min(maxR, GOAL_R) + "/" + GOAL_R, coinN); }
   function span() { return COLS * C; }
   function onLog(r, x) { const row = rows[r]; return row.objs.some((o) => x > o.x + 4 && x < o.x + o.len - 4); }
   function die(w) { if (dead) return; dead = true; why = w; puff(px, scrY(pr), w === "water" ? "#5ad0ff" : "#4ac0e0", 18); drawStats(); over(900); }
   function move(dx, dr) {
-    if (state !== "play" || dead || hop > 0.05) return;
-    const nr = pr + dr; if (nr < camR - 0.5) return;
+    if (state !== "play" || dead || won || hop > 0.05) return;
+    const nr = pr + dr; if (nr < camR - 0.5 || nr > GOAL_R) return;
     let nx = px + dx * C; if (nx < C / 2 - 1 || nx > span() - C / 2 + 1) return;
     gen(nr + 20); const row = rows[nr];
     if (row.type !== "river") nx = (Math.round((nx - C / 2) / C)) * C + C / 2;
@@ -483,11 +484,17 @@
     pr = nr; px = clamp(nx, C / 2, span() - C / 2); hop = 0.14; if (dx) face = dx;
     if (pr > maxR) { maxR = pr; score += 1; }
     if (row.type === "grass") { const ci = row.coins.indexOf(Math.round((px - C / 2) / C)); if (ci >= 0) { row.coins.splice(ci, 1); coinN++; score += 10; pop(px, scrY(pr) - 14, "+10", "#ffd23a"); puff(px, scrY(pr), "#ffd23a", 8, 70); } }
+    if (pr === GOAL_R && Math.abs(px - (GOAL_C * C + C / 2)) <= C + 1) { meet(); return; }
     drawStats();
   }
+  function meet() { // 赤いスライムにくっついたらクリア
+    won = true; wonAt = performance.now(); score += 100; const gx = GOAL_C * C + C / 2; if (px > gx) px = gx + C * 0.55; else px = gx - C * 0.55; face = px < gx ? 1 : -1;
+    pop(gx, scrY(pr) - 30, "+100", "#ff8ab0"); puff(gx, scrY(pr) - 6, "#ff8ab0", 20, 90); drawStats(); over(2200);
+  }
+  function heart(x, y, s, c) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(0, 4); ctx.bezierCurveTo(-8, -2, -6, -9, 0, -5); ctx.bezierCurveTo(6, -9, 8, -2, 0, 4); ctx.fill(); ctx.restore(); }
   function scrY(r) { return PY0 - (r - camR - 1) * C; }
   function update(dt) {
-    if (dead) return;
+    if (dead || won) return;
     if (hop > 0) hop -= dt;
     const lvl = Math.min(1, maxR / 150);
     camR += dt * (0.22 + lvl * 0.35); if (pr - camR > 5) camR += (pr - 5 - camR) * Math.min(1, dt * 3);
@@ -505,8 +512,8 @@
     ctx.fillStyle = "rgba(0,0,0,0.3)"; ctx.beginPath(); ctx.ellipse(x + 3, y + 26, 11, 3, 0, 0, 7); ctx.fill();
     ctx.strokeStyle = "#2a1c12"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x, y + 26); ctx.quadraticCurveTo(x - 3, y + 14, x + 2, y + 4); ctx.stroke();
     ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + 1, y + 10); ctx.lineTo(x + 9, y + 3); ctx.moveTo(x, y + 14); ctx.lineTo(x - 8, y + 6); ctx.stroke();
-    ctx.fillStyle = (r * 7) % 2 ? "#3a4a22" : "#2e4020"; ctx.beginPath(); ctx.arc(x, y + 4, 11, 0, 7); ctx.arc(x - 7, y + 8, 7, 0, 7); ctx.arc(x + 8, y + 7, 7, 0, 7); ctx.fill();
-    ctx.fillStyle = "rgba(230,180,90,0.35)"; ctx.beginPath(); ctx.arc(x + 4, y + 1, 6, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y + 4, 11, 0, 7); ctx.arc(x - 7, y + 8, 7, 0, 7); ctx.arc(x + 8, y + 7, 7, 0, 7); ctx.strokeStyle = "rgba(0,0,0,0.75)"; ctx.lineWidth = 3; ctx.stroke(); ctx.fillStyle = (r * 7) % 2 ? "#14260c" : "#0e1e08"; ctx.fill(); // 草より濃い深緑
+    ctx.fillStyle = "rgba(90,150,60,0.45)"; ctx.beginPath(); ctx.arc(x + 3, y, 5, 0, 7); ctx.arc(x - 5, y + 6, 3, 0, 7); ctx.fill();
   }
   function wagon(x, y, w, f) {
     // 馬と幌馬車
@@ -526,6 +533,7 @@
     if (row.type === "grass") {
       ctx.fillStyle = r % 2 ? "#3a4220" : "#424a24"; ctx.fillRect(0, y, W, C);
       for (let x = (r * 13) % 11; x < W; x += 11) { ctx.fillStyle = (x + r) % 3 ? "rgba(90,100,40,0.6)" : "rgba(180,150,70,0.35)"; ctx.fillRect(x, y + (x * 3 + r * 5) % (C - 4), 3, 3); }
+      if (row.goal) { ctx.fillStyle = "rgba(255,170,200,0.18)"; ctx.fillRect(0, y, W, C); for (let i = 0; i < 12; i++) { const fx = (i * 53 + 11) % W, fy = y + 6 + (i * 7) % (C - 10); ctx.fillStyle = ["#ffd0e0", "#fff0a0", "#ffffff"][i % 3]; ctx.beginPath(); ctx.arc(fx, fy, 2, 0, 7); ctx.fill(); } txt(t().goal, W / 2, y - 6, 11, "#ffd0e0"); }
       row.trees.forEach((c) => tree(c * C + C / 2, y, r + c));
       row.coins.forEach((c) => { const x = c * C + C / 2; glow(x, y + C / 2, 14, "rgba(255,210,80,0.7)", 0.6); ctx.fillStyle = lg(x - 6, y + 9, x + 6, y + 21, ["#fff0a0", "#c89010"]); ctx.beginPath(); ctx.arc(x, y + C / 2, 6, 0, 7); ctx.fill(); });
     } else if (row.type === "road") {
@@ -538,14 +546,15 @@
       row.objs.forEach((o) => { ctx.fillStyle = "rgba(0,0,0,0.3)"; ctx.fillRect(o.x + 2, y + C - 6, o.len - 2, 3); ctx.fillStyle = lg(0, y + 5, 0, y + C - 5, ["#7a5a3a", "#3a2818"]); ctx.beginPath(); ctx.roundRect(o.x, y + 5, o.len, C - 10, 8); ctx.fill(); ctx.strokeStyle = "rgba(30,18,10,0.5)"; ctx.lineWidth = 1; for (let k = 8; k < o.len - 6; k += 9) { ctx.beginPath(); ctx.moveTo(o.x + k, y + 8); ctx.lineTo(o.x + k + 6, y + 9); ctx.stroke(); } ctx.fillStyle = "#a88a5a"; ctx.beginPath(); ctx.ellipse(o.x + o.len - 3, y + C / 2, 3, (C - 10) / 2, 0, 0, 7); ctx.fill(); ctx.fillStyle = "rgba(255,200,120,0.25)"; ctx.fillRect(o.x + 4, y + 6, o.len - 10, 2); });
     }
   }
-  function slime(x, y, now) {
-    ctx.save(); ctx.translate(x, y + 9);
-    glow(0, -7, 26, "rgba(90,170,255,0.6)", 0.55);
-    const w = Math.sin(now / 160) * 1.2;
-    ctx.fillStyle = lg(0, -20, 0, 0, ["rgba(170,220,255,0.95)", "rgba(40,110,220,0.9)"]); ctx.beginPath(); ctx.moveTo(-12, 0); ctx.quadraticCurveTo(-13 - w, -11, -3, -17 + w); ctx.quadraticCurveTo(5, -19, 10, -11); ctx.quadraticCurveTo(13 + w, -4, 12, 0); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = "rgba(200,240,255,0.5)"; ctx.beginPath(); ctx.arc(1, -8, 4, 0, 7); ctx.fill();
+  function slime(x, y, now, red, fl) {
+    ctx.save(); ctx.translate(x, y + 9); if (fl) ctx.scale(-1, 1);
+    glow(0, -7, 26, red ? "rgba(255,90,120,0.6)" : "rgba(90,170,255,0.6)", 0.55);
+    const w = Math.sin(now / 160 + (red ? 1.5 : 0)) * 1.2;
+    ctx.fillStyle = lg(0, -20, 0, 0, red ? ["rgba(255,200,210,0.95)", "rgba(220,40,70,0.92)"] : ["rgba(170,220,255,0.95)", "rgba(40,110,220,0.9)"]); ctx.beginPath(); ctx.moveTo(-12, 0); ctx.quadraticCurveTo(-13 - w, -11, -3, -17 + w); ctx.quadraticCurveTo(5, -19, 10, -11); ctx.quadraticCurveTo(13 + w, -4, 12, 0); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = red ? "rgba(255,220,230,0.5)" : "rgba(200,240,255,0.5)"; ctx.beginPath(); ctx.arc(1, -8, 4, 0, 7); ctx.fill();
     ctx.fillStyle = "rgba(255,255,255,0.7)"; ctx.beginPath(); ctx.ellipse(-4, -13, 3.5, 1.8, -0.4, 0, 7); ctx.fill();
-    ctx.fillStyle = "#0a2040"; ctx.beginPath(); ctx.arc(-3, -8, 1.5, 0, 7); ctx.arc(4, -8, 1.5, 0, 7); ctx.fill();
+    ctx.fillStyle = red ? "#40101e" : "#0a2040"; ctx.beginPath(); ctx.arc(-3, -8, 1.5, 0, 7); ctx.arc(4, -8, 1.5, 0, 7); ctx.fill();
+    if (red) { ctx.fillStyle = "rgba(255,120,150,0.7)"; ctx.beginPath(); ctx.ellipse(-6, -5, 2.5, 1.5, 0, 0, 7); ctx.ellipse(7, -5, 2.5, 1.5, 0, 0, 7); ctx.fill(); }
     ctx.restore();
   }
   function draw(now) {
@@ -555,19 +564,25 @@
     // 朝の光（上の方＝北から差す）
     glow(W * 0.8, -20, 260, "rgba(255,200,120,0.55)", 0.6);
     rays(W * 0.8, -30, 7, 520, "rgba(255,210,140,1)", 0.07, now, 1.0, Math.PI * 0.62);
+    if (rows[GOAL_R] && scrY(GOAL_R) > -20) { const gx = won ? GOAL_C * C + C / 2 + (px < GOAL_C * C + C / 2 ? C * 0.45 : -C * 0.45) : GOAL_C * C + C / 2, gyy = scrY(GOAL_R) + 2 - (won ? Math.abs(Math.sin(now / 180)) * 4 : Math.abs(Math.sin(now / 400)) * 2); slime(gx, gyy, now, true, won ? px > gx : px > gx ? false : true); }
     if (!dead || why !== "water") { const jy = hop > 0 ? Math.sin(hop / 0.14 * Math.PI) * 8 : 0; slime(px, scrY(pr) - jy + 2, now); }
     // 迫る闇の霧（黒い煙）
     const fy = scrY(camR - 0.3) + C / 2 - 4;
     ctx.fillStyle = lg(0, fy - 50, 0, H, ["rgba(10,8,10,0)", "rgba(14,10,14,0.8)", "rgba(6,4,6,0.97)"]); ctx.fillRect(0, fy - 50, W, H);
     for (let i = 0; i < 9; i++) { const x = (i * 41 + Math.sin(now / 900 + i) * 12) % (W + 40) - 20, yy = fy - 30 + Math.sin(now / 700 + i * 2) * 8; ctx.fillStyle = "rgba(12,10,12,0.55)"; ctx.beginPath(); ctx.arc(x, yy, 22 + (i % 3) * 6, 0, 7); ctx.fill(); }
     vignette(0.45);
+    if (won) { // ハートのエフェクト
+      const e = (now - wonAt) / 1000, gx = GOAL_C * C + C / 2, gy = scrY(GOAL_R) - 14;
+      for (let i = 0; i < 14; i++) { const k = (e * 0.8 + i / 14) % 1, a = Math.sin(k * Math.PI); heart(gx + Math.sin(i * 2.3 + e * 2) * (18 + i * 2), gy - k * 90, 1.2 + (i % 3) * 0.4, "rgba(255," + (90 + (i % 3) * 50) + "," + (140 + (i % 2) * 40) + "," + a + ")"); }
+      heart(gx, gy - 8 - Math.min(1, e * 2) * 10, 2.4 + Math.sin(now / 150) * 0.3, "#ff4a7a"); txt(t().meet, W / 2, gy - 110, 22, "#ffd0e0");
+    }
   }
   let sx = 0, sy = 0;
   function onDown(p) { sx = p.x; sy = p.y; }
   function onUp(e) { const p = toLogical(cv, e, W, H), dx = p.x - sx, dy = p.y - sy; if (Math.hypot(dx, dy) < 18) move(0, 1); else if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 1 : -1, 0); else move(0, dy < 0 ? 1 : -1); }
   function onPad(d) { if (d.d === "u") move(0, 1); if (d.d === "d") move(0, -1); if (d.d === "l") move(-1, 0); if (d.d === "r") move(1, 0); }
   function gameKey(e) { const m = { ArrowUp: [0, 1], KeyW: [0, 1], ArrowDown: [0, -1], KeyS: [0, -1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0] }[e.code]; if (m) { e.preventDefault(); move(m[0], m[1]); } }
-  function resultInfo() { return { head: t().head, bad: true, score, unit: t().unit, rank: rankOf(score), detail: t().detail(maxR, coinN, t().why[why] || t().why.fog) }; }
+  function resultInfo() { return won ? { head: t().headWin, score, unit: t().unit, rank: rankOf(score), detail: t().winDetail(coinN) } : { head: t().head, bad: true, score, unit: t().unit, rank: rankOf(score), detail: t().detail(maxR, coinN, t().why[why] || t().why.fog) }; }
 
 
   /* ===== ランキング（上位10名）・セーブ／ロード（1つ） ===== */
@@ -831,14 +846,14 @@
   $("lang").addEventListener("change", () => { if ($("rkmodal").classList.contains("show")) rkModalFill(); });
 
   /* ===== セーブ／ロード用（自動生成） ===== */
-  function __snapVars() { return { sparks: sparks, texts: texts, quake: quake, lastType: lastType, rows: rows, pr: pr, px: px, hop: hop, camR: camR, maxR: maxR, coinN: coinN, score: score, why: why, dead: dead, genR: genR, face: face, sx: sx, sy: sy }; }
-  function __snapRestore(o) { if ("sparks" in o) sparks = o.sparks; if ("texts" in o) texts = o.texts; if ("quake" in o) quake = o.quake; if ("lastType" in o) lastType = o.lastType; if ("rows" in o) rows = o.rows; if ("pr" in o) pr = o.pr; if ("px" in o) px = o.px; if ("hop" in o) hop = o.hop; if ("camR" in o) camR = o.camR; if ("maxR" in o) maxR = o.maxR; if ("coinN" in o) coinN = o.coinN; if ("score" in o) score = o.score; if ("why" in o) why = o.why; if ("dead" in o) dead = o.dead; if ("genR" in o) genR = o.genR; if ("face" in o) face = o.face; if ("sx" in o) sx = o.sx; if ("sy" in o) sy = o.sy; }
-  function __snapReg() { const r = {}; try { r["rnd"] = rnd; } catch (e) {} try { r["shuffle"] = shuffle; } catch (e) {} try { r["esc"] = esc; } catch (e) {} try { r["t"] = t; } catch (e) {} try { r["clamp"] = clamp; } catch (e) {} try { r["endDrag"] = endDrag; } catch (e) {} try { r["RANKS"] = RANKS; } catch (e) {} try { r["C"] = C; } catch (e) {} try { r["COLS"] = COLS; } catch (e) {} try { r["PY0"] = PY0; } catch (e) {} try { r["SLIME"] = SLIME; } catch (e) {} try { r["stamp"] = stamp; } catch (e) {} return r; }
+  function __snapVars() { return { sparks: sparks, texts: texts, quake: quake, lastType: lastType, rows: rows, pr: pr, px: px, hop: hop, camR: camR, maxR: maxR, coinN: coinN, score: score, why: why, dead: dead, genR: genR, face: face, won: won, wonAt: wonAt, sx: sx, sy: sy }; }
+  function __snapRestore(o) { if ("sparks" in o) sparks = o.sparks; if ("texts" in o) texts = o.texts; if ("quake" in o) quake = o.quake; if ("lastType" in o) lastType = o.lastType; if ("rows" in o) rows = o.rows; if ("pr" in o) pr = o.pr; if ("px" in o) px = o.px; if ("hop" in o) hop = o.hop; if ("camR" in o) camR = o.camR; if ("maxR" in o) maxR = o.maxR; if ("coinN" in o) coinN = o.coinN; if ("score" in o) score = o.score; if ("why" in o) why = o.why; if ("dead" in o) dead = o.dead; if ("genR" in o) genR = o.genR; if ("face" in o) face = o.face; if ("won" in o) won = o.won; if ("wonAt" in o) wonAt = o.wonAt; if ("sx" in o) sx = o.sx; if ("sy" in o) sy = o.sy; }
+  function __snapReg() { const r = {}; try { r["rnd"] = rnd; } catch (e) {} try { r["shuffle"] = shuffle; } catch (e) {} try { r["esc"] = esc; } catch (e) {} try { r["t"] = t; } catch (e) {} try { r["clamp"] = clamp; } catch (e) {} try { r["endDrag"] = endDrag; } catch (e) {} try { r["RANKS"] = RANKS; } catch (e) {} try { r["C"] = C; } catch (e) {} try { r["COLS"] = COLS; } catch (e) {} try { r["PY0"] = PY0; } catch (e) {} try { r["GOAL_R"] = GOAL_R; } catch (e) {} try { r["GOAL_C"] = GOAL_C; } catch (e) {} try { r["SLIME"] = SLIME; } catch (e) {} try { r["stamp"] = stamp; } catch (e) {} return r; }
   function __snapMut() { const r = {};  return r; }
   function __snapCls() { return {  }; }
-  const __snapTsKind = {};
-  function __snapTsGet() { const o = {};  return o; }
-  function __snapTsSet(o) {  }
+  const __snapTsKind = {"wonAt":"perf"};
+  function __snapTsGet() { const o = {}; o.wonAt = wonAt; return o; }
+  function __snapTsSet(o) { if ("wonAt" in o) wonAt = o.wonAt; }
   const __snapDeep = [];
   /* ===== 起動と操作 ===== */
   lang = store.get(KEY + "-lang") || ((navigator.language || "ja").startsWith("ja") ? "ja" : "en");

@@ -425,19 +425,19 @@
   const T = {
     ja: { best: "ハイスコア", l1: "スコア", l2: "残り時間", l3: "ライフ",
       hint: "ドラッグ・◀▶ボタン・←→キーでかごを動かす。毒リンゴはよけよう",
-      startSub: "世界樹から落ちてくる果実をかごで受けよう！\n赤リンゴ 10点・月光ベリー 20点・黄金リンゴ 50点\n紫の毒リンゴを取るとライフ−1（ライフ3つ）。\n5回続けて取ると得点アップ。60秒勝負！",
+      startSub: "世界樹から落ちてくる果実をかごで受けよう！\n赤リンゴ 10点・ミカン 20点・黄金リンゴ 50点\n紫の毒リンゴを取るとライフ−1（ライフ3つ）。\n5回続けて取ると得点アップ。60秒勝負！",
       head: "収穫おしまい！", headBad: "毒にやられた…", unit: "点",
       detail: (c, g) => "取った果実 " + c + " 個（黄金リンゴ " + g + " 個）",
       ranks: ["見習い農夫", "果樹園の働き手", "森の収穫名人", "世界樹の守り手", "黄金の収穫王"] },
     en: { best: "High score", l1: "Score", l2: "Time", l3: "Life",
       hint: "Drag, ◀ ▶ buttons or ← → keys to move the basket. Avoid the poison apples!",
-      startSub: "Catch the fruit falling from the World Tree!\nRed apple 10 · Moonberry 20 · Golden apple 50\nA purple poison apple costs a life (3 lives).\nCatch 5 in a row for bonus points. 60 seconds!",
+      startSub: "Catch the fruit falling from the World Tree!\nRed apple 10 · Orange 20 · Golden apple 50\nA purple poison apple costs a life (3 lives).\nCatch 5 in a row for bonus points. 60 seconds!",
       head: "Harvest over!", headBad: "Poisoned…", unit: "pts",
       detail: (c, g) => "Fruit caught: " + c + " (golden apples: " + g + ")",
       ranks: ["Farmhand", "Orchard Worker", "Forest Harvester", "World Tree Keeper", "Golden Harvest King"] }
   };
   const KINDS = [
-    { k: "red", p: 10, c: "#e8402a", w: 60 }, { k: "berry", p: 20, c: "#5a8aff", w: 22 },
+    { k: "red", p: 10, c: "#e8402a", w: 60 }, { k: "berry", p: 20, c: "#ff9a1e", w: 22 },
     { k: "gold", p: 50, c: "#ffd23a", w: 8 }, { k: "poison", p: 0, c: "#8a3ac8", w: 20 }];
   let best = Number(store.get(KEY + "-best")) || 0;
   let bx = W / 2, score = 0, timeL = TIME, lives = LIVES, items = [], spawnT = 0, elapsed = 0, combo = 0, caught = 0, golds = 0, hurt = 0, poisoned = false;
@@ -468,7 +468,13 @@
   function fruit(it) {
     const x = it.x, y = it.y, k = it.k.k;
     ctx.save(); ctx.translate(x, y);
-    if (k === "berry") { glow(0, 0, 18, "rgba(120,160,255,0.7)", 0.5); ctx.fillStyle = "#3a5ae0"; [[-5, 2], [5, 2], [0, -5], [0, 6]].forEach(([a, b]) => { ctx.beginPath(); ctx.arc(a, b, 6, 0, 7); ctx.fill(); }); ctx.fillStyle = "#cfe0ff"; ctx.fillRect(-6, -2, 2, 2); ctx.fillRect(4, 0, 2, 2); }
+    if (k === "berry") { // オレンジ色のミカン
+      glow(0, 2, 18, "rgba(255,170,60,0.55)", 0.5);
+      ctx.fillStyle = rg(-4, -2, 1, 14, ["#ffd9a0", "#ff9a1e", "#d9600a"]); ctx.beginPath(); ctx.ellipse(0, 2, 12, 10.5, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = "rgba(170,70,0,0.35)"; [[-5, 5], [4, 7], [6, 0], [-2, 9], [-7, 0], [1, 3]].forEach(([a, b]) => ctx.fillRect(a, b, 1.5, 1.5));
+      ctx.fillStyle = "rgba(255,255,255,0.45)"; ctx.beginPath(); ctx.ellipse(-4, -2, 3, 2, -0.6, 0, 7); ctx.fill();
+      ctx.fillStyle = "#6a4a20"; ctx.fillRect(-1, -10, 2, 4);
+      ctx.fillStyle = "#3aa040"; ctx.beginPath(); ctx.ellipse(5, -9, 5, 2.4, -0.5, 0, 7); ctx.fill(); ctx.fillStyle = "#7ad070"; ctx.fillRect(3, -10, 4, 1); }
     else {
       const g = ctx.createRadialGradient(-4, -4, 2, 0, 0, 12);
       const col = k === "gold" ? ["#fff2b0", "#c88a10"] : k === "poison" ? ["#8a5ab0", "#1e0a2e"] : ["#ff9a7a", "#a8180e"]; if (k === "gold") glow(0, 2, 26, "rgba(255,210,90,0.8)", 0.6); if (k === "poison") { for (let i = 0; i < 3; i++) { ctx.fillStyle = "rgba(90,60,110," + (0.25 - i * 0.06) + ")"; ctx.beginPath(); ctx.arc(Math.sin(it.r * 2 + i) * 4, -14 - i * 7, 5 + i * 2, 0, 7); ctx.fill(); } }

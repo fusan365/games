@@ -420,53 +420,80 @@
   const HPAL = { h: "#d8a030", f: "#f2c9a0", e: "#201010", a: "#c0c8d8", b: "#2f6fd6", y: "#f0d050", k: "#6a3a1a", n: "#5a3414" };
   const KEY = "dragonflap";
   const TITLE = { ja: "子竜の<span>はばたき</span>", en: "Dragon <span>Flap</span>" };
-  const RANKS = [60, 160, 320, 520];
+  const RANKS = [100, 250, 450, 650];
   const T = {
     ja: { best: "ハイスコア", l1: "スコア", l2: "くぐった塔", l3: "宝石",
       hint: "タップ・スペース・↑キーではばたく。塔のすき間をくぐり抜けよう",
-      startSub: "子どものドラゴンが空を飛ぶ練習中！\nタップするたびにはばたいて上がる。\n石の塔のすき間をくぐると 10点、宝石は 5点。\n塔や地面にぶつかったらおしまい。",
-      head: "墜落…", unit: "点",
+      startSub: "子どものドラゴンが空を飛ぶ練習中！\nタップするたびにはばたいて上がる。\n石の塔のすき間をくぐると 10点、宝石は 5点。\n10本ごとに 朝→昼→夕方→夜→朝 と時間が進む。\n50本くぐると竜の巣にゴール！ぶつかったらおしまい。",
+      head: "墜落…", headWin: "竜の巣にゴール！", unit: "点", goal: "ゴール", phases: ["朝", "昼", "夕方", "夜", "朝"], msgs: ["", "昼になった！", "夕方になった…", "夜になった", "また朝が来た！ゴールは近い"], nest: "竜の巣が見えた！",
       detail: (n, g) => "くぐった塔 " + n + " 本・宝石 " + g + " 個",
       ranks: ["よちよち子竜", "見習い飛竜", "空の散歩竜", "雲をこえる竜", "天空の覇竜"] },
     en: { best: "High score", l1: "Score", l2: "Towers", l3: "Gems",
       hint: "Tap, Space or ↑ to flap. Fly through the gaps between the towers!",
-      startSub: "A baby dragon is learning to fly!\nEach tap makes it flap upward.\nFly through a tower gap for 10 pts, gems are 5 pts.\nHit a tower or the ground and it's over.",
-      head: "Crash!", unit: "pts",
+      startSub: "A baby dragon is learning to fly!\nEach tap makes it flap upward.\nFly through a tower gap for 10 pts, gems are 5 pts.\nEvery 10 towers: morning → noon → evening → night → morning.\nPass 50 to reach the dragon nest! Crash and it's over.",
+      head: "Crash!", headWin: "Made it to the nest!", unit: "pts", goal: "GOAL", phases: ["Morning", "Noon", "Evening", "Night", "Morning"], msgs: ["", "It's noon!", "Evening falls…", "Night has come", "Morning again! The goal is near"], nest: "The dragon nest is in sight!",
       detail: (n, g) => "Towers passed: " + n + " · Gems: " + g,
       ranks: ["Hatchling", "Fledgling Wyvern", "Sky Stroller", "Cloud Rider", "Lord of the Skies"] }
   };
   const DRAG = ["......ww....", ".....wwwg...", "..gggwwgggg.", ".gggggggeggg", "gggyyggggggr", ".ggyyyygg...", "..gyyyyg....", "...g..g....."];
   const DRAG2 = ["............", "......gg....", "..ggg.gggggg", ".gggggggeggg", "gggyyggggggr", ".ggwwyygg...", "..wwwyyg....", "...g..g....."];
   const DPAL = { g: "#3cbf5a", y: "#f3d26a", e: "#101010", w: "#8ef0a0", r: "#ff5a3a" };
-  const GROUND = H - 24, DX = 90;
+  const GROUND = H - 24, DX = 90, GOAL = 50;
+  // 時間帯（朝・昼・夕方・夜・朝）の空の色など
+  const PH = [
+    { sky: ["#5a86c8", "#9cc0e4", "#f0dcc6", "#f8e4bc", "#f2c090"], sun: [0.22, 0.6], sc: "#fff0c8", moon: 0, tint: "#fff2d8", ta: 0.04, cl: "#fff6ee", cs: "#e8c8c0" },
+    { sky: ["#2474d6", "#3e92e6", "#6cb2f0", "#9ccef8", "#c8e6ff"], sun: [0.68, 0.16], sc: "#fffbe8", moon: 0, tint: "#ffffff", ta: 0, cl: "#ffffff", cs: "#c4d4e8" },
+    { sky: ["#3a3a7a", "#8a5a8a", "#e87a5a", "#f8a860", "#ffc070"], sun: [0.74, 0.66], sc: "#ff9a50", moon: 0, tint: "#ff8a50", ta: 0.12, cl: "#ffe0c8", cs: "#d88a80" },
+    { sky: ["#04081a", "#0a1232", "#14204a", "#1e2c58", "#283662"], sun: [0.76, 0.18], sc: "#dce6ff", moon: 1, tint: "#0a1440", ta: 0.42, cl: "#a8b4d8", cs: "#5a6488" },
+    { sky: ["#5a86c8", "#9cc0e4", "#f0dcc6", "#f8e4bc", "#f2c090"], sun: [0.22, 0.6], sc: "#fff0c8", moon: 0, tint: "#fff2d8", ta: 0.04, cl: "#fff6ee", cs: "#e8c8c0" }];
+  const hexv = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const mix = (a, b, f) => { const A = hexv(a), B = hexv(b); return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * f).toString(16).padStart(2, "0")).join(""); };
+  const rgbaOf = (h, a) => { const v = hexv(h); return "rgba(" + v[0] + "," + v[1] + "," + v[2] + "," + a + ")"; };
+  const STARS = Array.from({ length: 40 }, (_, i) => [(i * 73) % 300, (i * 47) % 240 + 8, (i % 3) * 0.5 + 0.8]);
   let best = Number(store.get(KEY + "-best")) || 0;
-  let started = false, dy = H / 2, vy = 0, towers = [], gems = [], score = 0, passed = 0, gemN = 0, spawnX = 0, speed = 110, flapT = 0, dist = 0, dead = false;
+  let started = false, dy = H / 2, vy = 0, towers = [], gems = [], score = 0, passed = 0, gemN = 0, spawnX = 0, speed = 110, flapT = 0, dist = 0, dead = false, tod = 0, spawned = 0, goalX = -9999, won = false, msgT = 0, msgI = 0;
   const CLOUDS = Array.from({ length: 7 }, (_, i) => ({ x: i * 50, y: 30 + (i * 53) % 220, w: 40 + (i * 17) % 40 }));
-  function init() { started = false; dy = H / 2 - 30; vy = 0; towers = []; gems = []; score = 0; passed = 0; gemN = 0; spawnX = 220; speed = 110; flapT = 0; dist = 0; dead = false; sparks = []; texts = []; }
-  function drawStats() { stat(score, passed, gemN); }
+  function init() { started = false; dy = H / 2 - 30; vy = 0; towers = []; gems = []; score = 0; passed = 0; gemN = 0; spawnX = 220; speed = 110; flapT = 0; dist = 0; dead = false; tod = 0; spawned = 0; goalX = -9999; won = false; msgT = 0; msgI = 0; sparks = []; texts = []; }
+  function drawStats() { stat(score, passed + "/" + GOAL, gemN); }
   function flap() { if (state !== "play" || dead) return; started = true; vy = -265; flapT = 0.18; puff(DX - 10, dy + 6, "rgba(255,255,255,0.6)", 3, 40); }
   function update(dt) {
     if (flapT > 0) flapT -= dt;
+    if (msgT > 0) msgT -= dt;
+    { const tg = Math.min(4, Math.floor(passed / 10)); tod += (tg - tod) * Math.min(1, dt * 1.2); if (Math.abs(tg - tod) < 0.001) tod = tg; }
+    if (won) { vy = 0; dy += (GROUND - 96 - dy) * Math.min(1, dt * 3); goalX += (DX + 4 - goalX) * Math.min(1, dt * 3); return; }
     if (!started) { dy = H / 2 - 30 + Math.sin(performance.now() / 250) * 6; return; }
     vy = Math.min(420, vy + 820 * dt); dy += vy * dt;
     if (dead) { if (dy > GROUND - 8) { dy = GROUND - 8; } return; }
     speed = Math.min(175, 110 + passed * 2.2); dist += speed * dt;
     spawnX -= speed * dt;
-    if (spawnX <= 0) {
+    if (spawnX <= 0 && spawned < GOAL) {
       const gap = Math.max(98, 135 - passed * 1.2), top = 50 + Math.random() * (GROUND - 100 - gap);
-      towers.push({ x: W + 30, top, gap, done: false }); spawnX = Math.max(150, 185 - passed);
+      towers.push({ x: W + 30, top, gap, done: false }); spawnX = Math.max(150, 185 - passed); spawned++;
+      if (spawned === GOAL) goalX = W + 30 + spawnX + 40;
       if (Math.random() < 0.45) gems.push({ x: W + 30, y: top + gap / 2, t: 0 });
     }
+    if (goalX > -9999) { const was = goalX; goalX -= speed * dt; if (was > W + 40 && goalX <= W + 40) { msgI = -1; msgT = 2.2; } if (passed >= GOAL && goalX <= DX + 28) { win(); return; } }
     towers.forEach((tw) => tw.x -= speed * dt); towers = towers.filter((tw) => tw.x > -40);
     gems.forEach((g) => { g.x -= speed * dt; g.t += dt; }); 
     for (const g of gems) if (!g.got && Math.hypot(g.x - DX, g.y - dy) < 16) { g.got = true; gemN++; score += 5; puff(g.x, g.y, "#7fd8ff", 10, 80); pop(g.x, g.y - 10, "+5", "#7fd8ff"); }
     gems = gems.filter((g) => g.x > -20 && !g.got);
     for (const tw of towers) {
-      if (!tw.done && tw.x + 18 < DX) { tw.done = true; passed++; score += 10; pop(DX, dy - 20, "+10", "#ffd36a"); }
+      if (!tw.done && tw.x + 18 < DX) { tw.done = true; passed++; score += 10; pop(DX, dy - 20, "+10", "#ffd36a"); if (passed % 10 === 0 && passed < GOAL) { msgI = passed / 10; msgT = 2.4; } }
       if (DX + 11 > tw.x - 18 && DX - 11 < tw.x + 18 && (dy - 8 < tw.top || dy + 8 > tw.top + tw.gap)) { crash(); return; }
     }
     if (dy > GROUND - 8 || dy < -30) { crash(); return; }
     drawStats();
+  }
+  function win() { won = true; score += 200; puff(DX, dy, "#ffd36a", 24, 120); pop(DX, dy - 30, "+200", "#ffd36a"); drawStats(); over(1800); }
+  function nest(x, now) { // ゴールの竜の巣（岩の上の大きな巣）
+    const y = GROUND - 70; glow(x, y - 10, 90, "rgba(255,220,140,0.9)", 0.5 + 0.15 * Math.sin(now / 300));
+    rockCol(x - 34, y, 68, GROUND - y + 30, false);
+    ctx.fillStyle = "#6a4422"; ctx.beginPath(); ctx.ellipse(x, y - 4, 40, 13, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = "#a8743a"; ctx.lineWidth = 2; for (let i = 0; i < 9; i++) { ctx.beginPath(); ctx.moveTo(x - 38 + i * 9, y - 12 + (i % 2) * 4); ctx.lineTo(x - 30 + i * 9, y + 4 - (i % 3) * 3); ctx.stroke(); }
+    ctx.fillStyle = "#3a2410"; ctx.beginPath(); ctx.ellipse(x, y - 9, 30, 6, 0, 0, 7); ctx.fill();
+    [[-10, "#f4ead0"], [2, "#e8f0d8"], [13, "#f8e0c0"]].forEach(([dx, c]) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x + dx, y - 13, 5, 7, 0, 0, 7); ctx.fill(); });
+    ctx.fillStyle = "#5a3a1a"; ctx.fillRect(x + 26, y - 60, 3, 52); ctx.fillStyle = "#ff5a4a"; ctx.beginPath(); ctx.moveTo(x + 29, y - 60); ctx.lineTo(x + 58, y - 52 + Math.sin(now / 200) * 2); ctx.lineTo(x + 29, y - 44); ctx.fill();
+    txt(t().goal, x + 40, y - 52, 10, "#fff");
   }
   function crash() { dead = true; vy = -120; puff(DX, dy, "#ff8a3a", 18); drawStats(); over(900); }
   function rockCol(x, y, w, h, hang) {
@@ -502,25 +529,34 @@
     ctx.globalCompositeOperation = "lighter"; ctx.strokeStyle = "rgba(255,200,120,0.5)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(-2, 1, 11, 6.5, 0, -1.2, 0.4); ctx.stroke(); ctx.globalCompositeOperation = "source-over";
   }
   function draw(now) {
-    sky(["#4a6a9a", "#9aa8c0", "#e8c8a0", "#f8d898", "#e8a868"]);
-    glow(W * 0.72, H * 0.62, 220, "rgba(255,226,160,0.95)", 0.9);
-    rays(W * 0.72, H * 0.62, 10, 420, "rgba(255,230,170,1)", 0.08, now, 2.4, -Math.PI / 2);
-    CLOUDS.forEach((c, i) => { const x = ((c.x - dist * 0.15) % (W + 120) + W + 120) % (W + 120) - 60; cloud(x, c.y * 0.6 + 20, c.w * 1.6, "rgba(255,240,225,0.9)", "rgba(220,180,170,0.6)", 0.55); });
+    const pi = Math.min(3, Math.floor(tod)), pf = tod - pi, A = PH[pi], B = PH[pi + 1], mv = A.moon + (B.moon - A.moon) * pf;
+    sky(A.sky.map((c, i) => mix(c, B.sky[i], pf)));
+    if (mv > 0) STARS.forEach(([sx, sy, r], i) => { ctx.fillStyle = "rgba(255,255,240," + (mv * (0.5 + 0.5 * Math.sin(now / 500 + i))) + ")"; ctx.fillRect(sx, sy, r, r); });
+    const sx = W * (A.sun[0] + (B.sun[0] - A.sun[0]) * pf), sy = H * (A.sun[1] + (B.sun[1] - A.sun[1]) * pf), sc = mix(A.sc, B.sc, pf);
+    glow(sx, sy, 220 - mv * 120, rgbaOf(sc, 0.95), 0.9 - mv * 0.5);
+    if (mv > 0.05) { ctx.fillStyle = rgbaOf("#f4f6ff", mv); ctx.beginPath(); ctx.arc(sx, sy, 16, 0, 7); ctx.fill(); ctx.fillStyle = rgbaOf(mix(A.sky[0], B.sky[0], pf), mv); ctx.beginPath(); ctx.arc(sx + 7, sy - 4, 14, 0, 7); ctx.fill(); }
+    else rays(sx, sy, 10, 420, rgbaOf(sc, 1), 0.08 * (1 - mv), now, 2.4, -Math.PI / 2);
+    const C1 = mix(A.cl, B.cl, pf), C2 = mix(A.cs, B.cs, pf);
+    CLOUDS.forEach((c, i) => { const x = ((c.x - dist * 0.15) % (W + 120) + W + 120) % (W + 120) - 60; cloud(x, c.y * 0.6 + 20, c.w * 1.6, rgbaOf(C1, 0.9), rgbaOf(C2, 0.6), 0.55); });
     // 雲海と遠い岩山
     for (let i = 0; i < 6; i++) { const x = ((i * 70 - dist * 0.3) % (W + 80) + W + 80) % (W + 80) - 40; ctx.fillStyle = lg(x - 14, 0, x + 16, 0, ["rgba(70,72,90,0.6)", "rgba(150,130,120,0.55)", "rgba(90,86,96,0.6)"]); ctx.beginPath(); ctx.moveTo(x - 14, GROUND - 40); ctx.lineTo(x - 6, GROUND - 120 - (i % 3) * 30); ctx.lineTo(x + 8, GROUND - 110 - (i % 2) * 40); ctx.lineTo(x + 16, GROUND - 40); ctx.fill(); }
-    for (let i = 0; i < 9; i++) { const x = ((i * 48 - dist * 0.5) % (W + 60) + W + 60) % (W + 60) - 30; cloud(x, GROUND - 6 + (i % 3) * 5, 90, "rgba(255,236,210,0.95)", "rgba(200,170,160,0.9)", 0.95); }
+    for (let i = 0; i < 9; i++) { const x = ((i * 48 - dist * 0.5) % (W + 60) + W + 60) % (W + 60) - 30; cloud(x, GROUND - 6 + (i % 3) * 5, 90, rgbaOf(C1, 0.95), rgbaOf(C2, 0.9), 0.95); }
     towers.forEach(tower);
-    for (let i = 0; i < 8; i++) { const x = ((i * 55 + 20 - dist * 0.9) % (W + 70) + W + 70) % (W + 70) - 35; cloud(x, GROUND + 10 + (i % 2) * 4, 80, "rgba(255,240,222,0.95)", "rgba(220,190,180,0.95)", 0.9); }
+    if (goalX > -9999 && goalX < W + 80) nest(goalX, now);
+    for (let i = 0; i < 8; i++) { const x = ((i * 55 + 20 - dist * 0.9) % (W + 70) + W + 70) % (W + 70) - 35; cloud(x, GROUND + 10 + (i % 2) * 4, 80, rgbaOf(C1, 0.95), rgbaOf(C2, 0.95), 0.9); }
     gems.forEach((gm, i) => gem(gm.x, gm.y + Math.sin(gm.t * 5) * 3, 6.5, ["#7fd8ff", "#ff8ab0", "#b08aff", "#ffcf5a"][Math.floor(gm.x / 1000 + gm.y) & 3], now));
     motes(10, now, "rgba(255,240,200,1)", 0, GROUND);
-    ctx.fillStyle = lg(0, GROUND, 0, H, ["rgba(255,236,214,0.95)", "rgba(210,180,170,1)"]); ctx.fillRect(0, GROUND, W, H - GROUND);
+    ctx.fillStyle = lg(0, GROUND, 0, H, [rgbaOf(C1, 0.95), rgbaOf(C2, 1)]); ctx.fillRect(0, GROUND, W, H - GROUND);
+    { const ta = A.ta + (B.ta - A.ta) * pf; if (ta > 0) { ctx.fillStyle = rgbaOf(mix(A.tint, B.tint, pf), ta); ctx.fillRect(0, 0, W, H); } } // 時間帯の色合い
+    txt(t().phases[Math.round(tod)] + "　" + Math.min(passed, GOAL) + "/" + GOAL, W / 2, 16, 13, "rgba(255,255,255,0.85)");
+    if (msgT > 0) { ctx.globalAlpha = Math.min(1, msgT * 1.5); txt(msgI < 0 ? t().nest : t().msgs[msgI], W / 2, H * 0.3, 20, mv > 0.5 ? "#dfe6ff" : "#fff3c8"); ctx.globalAlpha = 1; }
     if (state === "play" && !started) txt(lang === "ja" ? "タップではばたく！" : "Tap to flap!", W / 2, H / 2 + 40, 18, "#fff");
     ctx.save(); ctx.translate(DX, dy); ctx.rotate(clamp(vy / 600, -0.5, dead ? 1.4 : 0.8)); ctx.scale(1.35, 1.35); dragon(now); ctx.restore();
     vignette(0.35);
   }
   function onDown() { flap(); }
   function gameKey(e) { if (["Space", "ArrowUp", "KeyW", "Enter"].includes(e.code)) { e.preventDefault(); flap(); } }
-  function resultInfo() { return { head: t().head, bad: true, score, unit: t().unit, rank: rankOf(score), detail: t().detail(passed, gemN) }; }
+  function resultInfo() { return { head: won ? t().headWin : t().head, bad: !won, score, unit: t().unit, rank: rankOf(score), detail: t().detail(passed, gemN) }; }
 
 
   /* ===== ランキング（上位10名）・セーブ／ロード（1つ） ===== */
@@ -784,9 +820,9 @@
   $("lang").addEventListener("change", () => { if ($("rkmodal").classList.contains("show")) rkModalFill(); });
 
   /* ===== セーブ／ロード用（自動生成） ===== */
-  function __snapVars() { return { sparks: sparks, texts: texts, quake: quake, started: started, dy: dy, vy: vy, towers: towers, gems: gems, score: score, passed: passed, gemN: gemN, spawnX: spawnX, speed: speed, flapT: flapT, dist: dist, dead: dead }; }
-  function __snapRestore(o) { if ("sparks" in o) sparks = o.sparks; if ("texts" in o) texts = o.texts; if ("quake" in o) quake = o.quake; if ("started" in o) started = o.started; if ("dy" in o) dy = o.dy; if ("vy" in o) vy = o.vy; if ("towers" in o) towers = o.towers; if ("gems" in o) gems = o.gems; if ("score" in o) score = o.score; if ("passed" in o) passed = o.passed; if ("gemN" in o) gemN = o.gemN; if ("spawnX" in o) spawnX = o.spawnX; if ("speed" in o) speed = o.speed; if ("flapT" in o) flapT = o.flapT; if ("dist" in o) dist = o.dist; if ("dead" in o) dead = o.dead; }
-  function __snapReg() { const r = {}; try { r["rnd"] = rnd; } catch (e) {} try { r["shuffle"] = shuffle; } catch (e) {} try { r["esc"] = esc; } catch (e) {} try { r["t"] = t; } catch (e) {} try { r["clamp"] = clamp; } catch (e) {} try { r["endDrag"] = endDrag; } catch (e) {} try { r["RANKS"] = RANKS; } catch (e) {} try { r["DRAG"] = DRAG; } catch (e) {} try { r["DRAG2"] = DRAG2; } catch (e) {} try { r["DPAL"] = DPAL; } catch (e) {} try { r["GROUND"] = GROUND; } catch (e) {} try { r["DX"] = DX; } catch (e) {} try { r["CLOUDS"] = CLOUDS; } catch (e) {} try { r["stamp"] = stamp; } catch (e) {} return r; }
+  function __snapVars() { return { sparks: sparks, texts: texts, quake: quake, started: started, dy: dy, vy: vy, towers: towers, gems: gems, score: score, passed: passed, gemN: gemN, spawnX: spawnX, speed: speed, flapT: flapT, dist: dist, dead: dead, tod: tod, spawned: spawned, goalX: goalX, won: won, msgT: msgT, msgI: msgI }; }
+  function __snapRestore(o) { if ("sparks" in o) sparks = o.sparks; if ("texts" in o) texts = o.texts; if ("quake" in o) quake = o.quake; if ("started" in o) started = o.started; if ("dy" in o) dy = o.dy; if ("vy" in o) vy = o.vy; if ("towers" in o) towers = o.towers; if ("gems" in o) gems = o.gems; if ("score" in o) score = o.score; if ("passed" in o) passed = o.passed; if ("gemN" in o) gemN = o.gemN; if ("spawnX" in o) spawnX = o.spawnX; if ("speed" in o) speed = o.speed; if ("flapT" in o) flapT = o.flapT; if ("dist" in o) dist = o.dist; if ("dead" in o) dead = o.dead; if ("tod" in o) tod = o.tod; if ("spawned" in o) spawned = o.spawned; if ("goalX" in o) goalX = o.goalX; if ("won" in o) won = o.won; if ("msgT" in o) msgT = o.msgT; if ("msgI" in o) msgI = o.msgI; }
+  function __snapReg() { const r = {}; try { r["rnd"] = rnd; } catch (e) {} try { r["shuffle"] = shuffle; } catch (e) {} try { r["esc"] = esc; } catch (e) {} try { r["t"] = t; } catch (e) {} try { r["clamp"] = clamp; } catch (e) {} try { r["endDrag"] = endDrag; } catch (e) {} try { r["RANKS"] = RANKS; } catch (e) {} try { r["DRAG"] = DRAG; } catch (e) {} try { r["DRAG2"] = DRAG2; } catch (e) {} try { r["DPAL"] = DPAL; } catch (e) {} try { r["GROUND"] = GROUND; } catch (e) {} try { r["DX"] = DX; } catch (e) {} try { r["GOAL"] = GOAL; } catch (e) {} try { r["PH"] = PH; } catch (e) {} try { r["hexv"] = hexv; } catch (e) {} try { r["mix"] = mix; } catch (e) {} try { r["rgbaOf"] = rgbaOf; } catch (e) {} try { r["STARS"] = STARS; } catch (e) {} try { r["CLOUDS"] = CLOUDS; } catch (e) {} try { r["stamp"] = stamp; } catch (e) {} return r; }
   function __snapMut() { const r = {};  return r; }
   function __snapCls() { return {  }; }
   const __snapTsKind = {};

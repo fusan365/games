@@ -420,18 +420,18 @@
   const HPAL = { h: "#d8a030", f: "#f2c9a0", e: "#201010", a: "#c0c8d8", b: "#2f6fd6", y: "#f0d050", k: "#6a3a1a", n: "#5a3414" };
   const KEY = "herodash";
   const TITLE = { ja: "勇者の<span>疾走</span>", en: "Hero <span>Dash</span>" };
-  const RANKS = [250, 600, 1100, 1800];
+  const RANKS = [400, 1200, 2500, 4500];
   const T = {
     ja: { best: "ハイスコア", l1: "スコア", l2: "距離", l3: "金貨",
       hint: "タップ・スペース・↑キーでジャンプ。長押しで高く跳ぶ",
-      startSub: "勇者が魔王の城へ走り続ける！\nタップでジャンプ、長押しすると高く跳べる。\nスライム・岩・低く飛ぶコウモリをよけよう。\n高く飛ぶコウモリは、跳ばずにくぐり抜けよう。\n金貨は10点。だんだん速くなる！",
-      head: "勇者は転んだ…", unit: "点", m: "m",
+      startSub: "勇者が魔王の城へ走り続ける！\nタップでジャンプ、長押しすると高く跳べる。\nスライム・岩・低く飛ぶコウモリをよけよう。\n高く飛ぶコウモリは、跳ばずにくぐり抜けよう。\n金貨は10点。500mごとに景色が変わり、5000mで魔王城に到着！",
+      head: "勇者は転んだ…", headWin: "魔王城に到着！", unit: "点", m: "m", areas: ["のどかな田舎道", "林", "川", "森", "砂漠", "灼熱地帯", "海", "氷に閉ざされた世界", "闇の森", "魔王城"], enter: (n) => n + "に入った！", arrive: "魔王城に到着！",
       detail: (d, c) => "走った距離 " + d + "m・金貨 " + c + " 枚",
       ranks: ["駆け出し勇者", "街道の旅人", "荒野の走者", "疾風の勇者", "光速の英雄"] },
     en: { best: "High score", l1: "Score", l2: "Distance", l3: "Coins",
       hint: "Tap, Space or ↑ to jump. Hold for a higher jump",
-      startSub: "The hero races toward the Demon Lord's castle!\nTap to jump, hold to jump higher.\nAvoid slimes, rocks and low-flying bats.\nRun under the high-flying bats — don't jump!\nCoins are 10 pts. It keeps getting faster!",
-      head: "The hero tripped…", unit: "pts", m: "m",
+      startSub: "The hero races toward the Demon Lord's castle!\nTap to jump, hold to jump higher.\nAvoid slimes, rocks and low-flying bats.\nRun under the high-flying bats — don't jump!\nCoins are 10 pts. The scenery changes every 500 m — reach the castle at 5000 m!",
+      head: "The hero tripped…", headWin: "Reached the Demon Lord's castle!", unit: "pts", m: "m", areas: ["Countryside Road", "Woods", "River", "Forest", "Desert", "Scorched Lands", "Seaside", "Frozen World", "Dark Forest", "Demon Lord's Castle"], enter: (n) => n, arrive: "Castle reached!",
       detail: (d, c) => "Distance " + d + "m · Coins " + c,
       ranks: ["Rookie Hero", "Road Traveler", "Wasteland Runner", "Hero of the Gale", "Lightspeed Legend"] }
   };
@@ -440,10 +440,10 @@
   const RPAL = Object.assign({ s: "#e0e8f0" }, HPAL);
   const SLIME = ["...ggggg...", "..ggggggg..", ".ggwgggwgg.", ".gggggggggg", "ggggggggggg", "ggggggggggg"];
   const BAT = ["k.........k", "kk..kkk..kk", "kkkkkrkrkkk", ".kkkkkkkkk.", "...k...k..."];
-  const GROUND = H - 70, HX = 70;
+  const GROUND = H - 70, HX = 70, AREA_M = 500, GOAL_M = 5000;
   let best = Number(store.get(KEY + "-best")) || 0;
-  let hy = 0, vy = 0, onG = true, hold = false, obs = [], coins = [], speed = 170, dist = 0, spawnD = 0, coinN = 0, score = 0, dead = false, runT = 0;
-  function init() { hy = 0; vy = 0; onG = true; hold = false; obs = []; coins = []; speed = 170; dist = 0; spawnD = 260; coinN = 0; score = 0; dead = false; runT = 0; sparks = []; texts = []; }
+  let hy = 0, vy = 0, onG = true, hold = false, obs = [], coins = [], speed = 170, dist = 0, spawnD = 0, coinN = 0, score = 0, dead = false, runT = 0, won = false, area = 0, msgT = 0, openK = 0, wonAt = 0;
+  function init() { hy = 0; vy = 0; onG = true; hold = false; obs = []; coins = []; speed = 170; dist = 0; spawnD = 260; coinN = 0; score = 0; dead = false; runT = 0; won = false; area = 0; msgT = 0; openK = 0; sparks = []; texts = []; }
   function meters() { return Math.floor(dist / 12); }
   function drawStats() { stat(score, meters() + t().m, coinN); }
   function jump() { if (state !== "play" || dead) return; hold = true; if (onG) { vy = -330; onG = false; puff(HX, GROUND, "#c8a070", 5, 60); } }
@@ -452,15 +452,16 @@
     if (r < 0.38) obs.push({ k: "slime", x: W + 20, y: 0, w: 22, h: 14 });
     else if (r < 0.62) obs.push({ k: "rock", x: W + 20, y: 0, w: 22 + (Math.random() < lvl ? 18 : 0), h: 22 });
     else if (r < 0.82) obs.push({ k: "bat", x: W + 20, y: 26, w: 22, h: 12, ph: Math.random() * 6 });
-    else obs.push({ k: "bat", x: W + 20, y: 70, w: 22, h: 12, ph: Math.random() * 6, high: true });
+    else obs.push({ k: "bat", x: W + 20, y: 86, w: 22, h: 12, ph: Math.random() * 6, high: true });
     if (Math.random() < 0.5) { const n = 3, y0 = 60 + Math.random() * 40; for (let i = 0; i < n; i++) coins.push({ x: W + 90 + i * 20, y: y0 }); }
     spawnD = 190 + Math.random() * 170 + speed * 0.35 - lvl * 40;
   }
   function update(dt) {
-    runT += dt;
+    runT += dt; if (msgT > 0) msgT -= dt;
+    if (won) return;
     if (dead) { vy += 900 * dt; hy -= vy * dt; return; }
     speed = Math.min(340, 170 + dist / 60); dist += speed * dt;
-    spawnD -= speed * dt; if (spawnD <= 0) spawn();
+    spawnD -= speed * dt; if (spawnD <= 0 && meters() < GOAL_M - 120) spawn();
     const g = hold && vy < 0 ? 520 : 1250; vy += g * dt; hy -= vy * dt; if (hy <= 0) { hy = 0; vy = 0; onG = true; }
     obs.forEach((o) => o.x -= speed * dt * (o.k === "bat" ? 1.15 : 1)); obs = obs.filter((o) => o.x > -40);
     coins.forEach((c) => c.x -= speed * dt); 
@@ -472,6 +473,8 @@
       if (hb.x < o.x + o.w / 2 - 3 && hb.x + hb.w > o.x - o.w / 2 + 3 && hb.y < oy + o.h - 2 && hb.y + hb.h > oy + 3) { dead = true; vy = -260; puff(HX, hb.y + 10, "#ff6f7d", 16); drawStats(); over(900); return; }
     }
     score = meters() + coinN * 10;
+    { const a = Math.min(9, Math.floor(meters() / AREA_M)); if (a !== area) { area = a; msgT = 2.4; } }
+    if (meters() >= GOAL_M) { won = true; wonAt = performance.now(); score += 500; obs = []; puff(HX, GROUND - 20, "#ffd36a", 24, 120); pop(HX + 40, GROUND - 80, "+500", "#ffd36a"); drawStats(); over(1800); return; }
     drawStats();
   }
   function castle(cx, base) {
@@ -485,9 +488,9 @@
     const wob = Math.sin(now / 120 + x) * 1.5;
     ctx.save(); ctx.translate(x, y + 7);
     ctx.fillStyle = "rgba(0,0,0,0.3)"; ctx.beginPath(); ctx.ellipse(0, 0, 14, 3, 0, 0, 7); ctx.fill();
-    ctx.fillStyle = lg(0, -18, 0, 0, ["rgba(190,255,140,0.95)", "rgba(80,170,40,0.92)"]); ctx.beginPath(); ctx.moveTo(-14, 0); ctx.quadraticCurveTo(-14 - wob, -12, -4, -17 + wob); ctx.quadraticCurveTo(4, -20, 10, -12); ctx.quadraticCurveTo(15 + wob, -4, 14, 0); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = lg(0, -18, 0, 0, ["rgba(170,215,255,0.96)", "rgba(40,100,225,0.94)"]); ctx.beginPath(); ctx.moveTo(-14, 0); ctx.quadraticCurveTo(-14 - wob, -12, -4, -17 + wob); ctx.quadraticCurveTo(4, -20, 10, -12); ctx.quadraticCurveTo(15 + wob, -4, 14, 0); ctx.closePath(); ctx.fill();
     ctx.fillStyle = "rgba(255,255,255,0.55)"; ctx.beginPath(); ctx.ellipse(-4, -12, 4, 2.2, -0.4, 0, 7); ctx.fill();
-    ctx.fillStyle = "rgba(30,60,10,0.8)"; ctx.beginPath(); ctx.arc(-3, -7, 1.5, 0, 7); ctx.arc(5, -7, 1.5, 0, 7); ctx.fill();
+    ctx.fillStyle = "rgba(10,25,70,0.85)"; ctx.beginPath(); ctx.arc(-3, -7, 1.5, 0, 7); ctx.arc(5, -7, 1.5, 0, 7); ctx.fill();
     ctx.restore();
   }
   function bat(x, y, now, high) {
@@ -500,20 +503,124 @@
     ctx.fillStyle = "#ff5030"; ctx.fillRect(-3, -3, 2, 1.5); ctx.fillRect(1, -3, 2, 1.5); glow(0, -2, 8, "rgba(255,80,40,0.6)", 0.5);
     ctx.restore();
   }
+  // ===== エリアごとの背景（500mごと） =====
+  const wrap = (x, span) => ((x % span) + span) % span;
+  function tree(x, b, h, kind, c1, c2) {
+    if (kind === "round") { ctx.fillStyle = "#5a4028"; ctx.fillRect(x - 2, b - h * 0.45, 4, h * 0.45); ctx.fillStyle = c1; ctx.beginPath(); ctx.arc(x, b - h * 0.62, h * 0.32, 0, 7); ctx.arc(x - h * 0.2, b - h * 0.5, h * 0.22, 0, 7); ctx.arc(x + h * 0.2, b - h * 0.52, h * 0.22, 0, 7); ctx.fill(); ctx.fillStyle = c2; ctx.beginPath(); ctx.arc(x - h * 0.08, b - h * 0.72, h * 0.13, 0, 7); ctx.fill(); }
+    else if (kind === "birch") { ctx.fillStyle = "#e8e4d8"; ctx.fillRect(x - 1.5, b - h, 3, h); ctx.fillStyle = "#3a3a30"; for (let i = 1; i < 5; i++) ctx.fillRect(x - 1.5, b - h * i / 5, 2, 1.5); ctx.fillStyle = c1; ctx.beginPath(); ctx.ellipse(x, b - h * 0.8, h * 0.16, h * 0.3, 0, 0, 7); ctx.fill(); ctx.fillStyle = c2; ctx.beginPath(); ctx.ellipse(x + 3, b - h * 0.9, h * 0.08, h * 0.14, 0, 0, 7); ctx.fill(); }
+    else if (kind === "pine") { ctx.fillStyle = "#3a2a1a"; ctx.fillRect(x - 2, b - h * 0.25, 4, h * 0.25); for (let i = 0; i < 3; i++) { ctx.fillStyle = i % 2 ? c2 : c1; ctx.beginPath(); ctx.moveTo(x - h * (0.32 - i * 0.07), b - h * (0.18 + i * 0.24)); ctx.lineTo(x, b - h * (0.6 + i * 0.2)); ctx.lineTo(x + h * (0.32 - i * 0.07), b - h * (0.18 + i * 0.24)); ctx.fill(); } }
+    else if (kind === "dead") { ctx.strokeStyle = c1; ctx.lineCap = "round"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x, b); ctx.quadraticCurveTo(x - 4, b - h * 0.5, x + 2, b - h); ctx.stroke(); ctx.lineWidth = 2; [[0.55, -1], [0.7, 1], [0.85, -1]].forEach(([k, d]) => { ctx.beginPath(); ctx.moveTo(x, b - h * k); ctx.quadraticCurveTo(x + d * h * 0.2, b - h * (k + 0.05), x + d * h * 0.3, b - h * (k + 0.15)); ctx.stroke(); }); ctx.lineCap = "butt"; }
+    else if (kind === "cactus") { ctx.fillStyle = c1; ctx.fillRect(x - 3, b - h, 6, h); ctx.fillRect(x - 10, b - h * 0.6, 4, h * 0.3); ctx.fillRect(x - 10, b - h * 0.36, 8, 4); ctx.fillRect(x + 6, b - h * 0.75, 4, h * 0.35); ctx.fillRect(x + 2, b - h * 0.44, 8, 4); ctx.fillStyle = c2; ctx.fillRect(x - 1, b - h, 1.5, h); }
+  }
+  function rowOf(n, span, off, fn) { for (let i = 0; i < n; i++) { const x = wrap(i * span / n * 1.0 + (i * 37) % 13 - off, span) - 30; fn(x, i); } }
+  function ground(c1, c2, speck, edge) {
+    ctx.fillStyle = lg(0, GROUND, 0, H, [c1, c2]); ctx.fillRect(0, GROUND, W, H - GROUND);
+    for (let i = 0; i < 18; i++) { const x = wrap(i * 37 - dist, W + 40) - 20, y = GROUND + 6 + (i * 13) % (H - GROUND - 10); ctx.fillStyle = i % 3 ? speck[0] : speck[1]; ctx.beginPath(); ctx.ellipse(x, y, 4 + (i % 4) * 3, 2 + (i % 3), 0, 0, 7); ctx.fill(); }
+    ctx.fillStyle = edge; ctx.fillRect(0, GROUND, W, 3);
+  }
+  function bigCastle(p, now) { // 魔王城：近づくほど大きくなる
+    const s = 0.7 + p * 1.0, cx = W + 40 - p * 150;
+    ctx.save(); ctx.translate(cx, GROUND - 26); ctx.scale(s, s); castle(0, 0); ctx.restore();
+    glow(cx, GROUND - 60 * s, 120 * s, "rgba(255,60,40,0.45)", 0.5 + 0.2 * Math.sin(now / 400));
+  }
+  function bgArea(a, p, now) {
+    const far = dist * 0.05, mid = dist * 0.18, near = dist * 0.6;
+    switch (a) {
+      case 0: // のどかな田舎道
+        sky(["#5aa0e8", "#8cc4f0", "#c4e2f8", "#e8f4fc"], 0, GROUND + 10); glow(W * 0.78, 60, 120, "rgba(255,250,210,0.9)", 0.8);
+        [[40, 50, 110], [180, 30, 130], [250, 80, 90]].forEach(([x, y, w], i) => cloud(wrap(x - dist * 0.02 * (i + 1), W + 140) - 70, y, w, "rgba(255,255,255,0.95)", "rgba(200,214,232,0.8)", 0.8));
+        ridge(GROUND - 60, 16, 0.012, "#9cc89a", far, 1); ridge(GROUND - 34, 14, 0.02, "#7ab46a", mid, 3);
+        rowOf(5, W + 60, near, (x, i) => tree(x, GROUND - 20, 34 + (i % 3) * 6, "round", "#4a9a40", "#7ac860"));
+        rowOf(10, W + 60, dist * 0.9, (x) => { ctx.fillStyle = "#c8a070"; ctx.fillRect(x, GROUND - 14, 3, 14); ctx.fillRect(x - 12, GROUND - 10, 30, 2.5); });
+        ground("#c8a46a", "#7a5a34", ["rgba(120,90,50,0.45)", "rgba(240,220,170,0.4)"], "#5aa040"); break;
+      case 1: // 林
+        sky(["#6aa8d8", "#9ccbe4", "#d4ecd8", "#eef6e0"], 0, GROUND + 10); glow(W * 0.3, 70, 140, "rgba(255,250,200,0.8)", 0.6);
+        ridge(GROUND - 56, 12, 0.014, "#8ab894", far, 2);
+        rowOf(9, W + 60, mid, (x, i) => tree(x, GROUND - 18, 60 + (i % 4) * 8, "birch", "rgba(120,180,90,0.9)", "#a8d878"));
+        rowOf(6, W + 60, near, (x, i) => tree(x, GROUND, 80 + (i % 3) * 10, "birch", "#5a9a48", "#8ac860"));
+        ground("#6a9a48", "#34501e", ["rgba(30,60,20,0.45)", "rgba(180,220,120,0.35)"], "#8ac860"); break;
+      case 2: // 川
+        sky(["#4a90e0", "#7ab4ec", "#b4d8f4", "#e0f0fa"], 0, GROUND + 10); glow(W * 0.6, 60, 130, "rgba(255,250,220,0.85)", 0.7);
+        ridge(GROUND - 80, 30, 0.01, "#8aa0b8", far, 4, false); ridge(GROUND - 56, 16, 0.018, "#6a9a74", mid * 0.7, 5);
+        ctx.fillStyle = lg(0, GROUND - 40, 0, GROUND - 6, ["#3a7ac8", "#5aa8e8", "#2a6ab0"]); ctx.fillRect(0, GROUND - 40, W, 34);
+        ctx.fillStyle = "rgba(255,255,255,0.5)"; for (let i = 0; i < 14; i++) { const x = wrap(i * 41 - dist * 0.4 + Math.sin(now / 400 + i) * 4, W + 40) - 20; ctx.fillRect(x, GROUND - 36 + (i * 7) % 26, 10, 1.5); }
+        ground("#9a8a6a", "#5a4a34", ["rgba(80,70,60,0.5)", "rgba(220,210,190,0.45)"], "#b8b0a0"); break;
+      case 3: // 森
+        sky(["#2a5a3a", "#4a7a4a", "#7aa070", "#a8c088"], 0, GROUND + 10); rays(W * 0.6, -20, 7, 400, "rgba(240,255,200,1)", 0.06, now, 1.2, Math.PI / 2);
+        rowOf(10, W + 60, far * 2, (x, i) => tree(x, GROUND - 30, 70 + (i % 3) * 10, "pine", "#2a5a34", "#346a3e"));
+        rowOf(7, W + 60, near, (x, i) => tree(x, GROUND, 100 + (i % 3) * 12, "pine", "#1a3e22", "#22502c"));
+        ctx.fillStyle = "rgba(10,30,14,0.25)"; ctx.fillRect(0, 0, W, GROUND);
+        ground("#3a5a2a", "#1a2a12", ["rgba(10,20,6,0.5)", "rgba(120,160,80,0.3)"], "#5a8a3a"); break;
+      case 4: // 砂漠
+        sky(["#e8c070", "#f4d89a", "#fae8c0", "#fff4dc"], 0, GROUND + 10); glow(W * 0.7, 70, 160, "rgba(255,250,220,1)", 0.95);
+        ridge(GROUND - 50, 22, 0.009, "#e8b870", far, 6); ridge(GROUND - 28, 14, 0.016, "#d8a058", mid, 7);
+        rowOf(4, W + 80, near, (x, i) => tree(x, GROUND - 8, 34 + (i % 2) * 12, "cactus", "#4a8a3a", "#7ab85a"));
+        ground("#e0b070", "#a87840", ["rgba(160,110,50,0.4)", "rgba(255,240,200,0.45)"], "#f4d090"); break;
+      case 5: // 灼熱地帯
+        sky(["#3a0a08", "#7a1a0a", "#c8400e", "#f07a20"], 0, GROUND + 10);
+        { const ox = wrap(200 - far, W + 160) - 80; ctx.fillStyle = "#2a1410"; ctx.beginPath(); ctx.moveTo(ox - 90, GROUND - 20); ctx.lineTo(ox - 18, GROUND - 130); ctx.lineTo(ox + 18, GROUND - 130); ctx.lineTo(ox + 90, GROUND - 20); ctx.fill(); glow(ox, GROUND - 135, 50, "rgba(255,140,40,0.9)", 0.7 + 0.3 * Math.sin(now / 200)); ctx.fillStyle = "#ff7a20"; ctx.fillRect(ox - 3, GROUND - 128, 6, 50); }
+        ridge(GROUND - 30, 18, 0.02, "#3a1a12", mid, 8);
+        motes(14, now, "rgba(255,150,60,1)", 0, GROUND);
+        ground("#3a1a14", "#1a0a08", ["rgba(10,4,2,0.6)", "rgba(255,110,30,0.55)"], "#ff6a1a"); break;
+      case 6: // 海
+        sky(["#3a8ae0", "#6ab0ec", "#a8d4f4", "#dceffa"], 0, GROUND + 10); glow(W * 0.35, 60, 130, "rgba(255,255,230,0.9)", 0.8);
+        [[60, 50, 100], [220, 70, 120]].forEach(([x, y, w], i) => cloud(wrap(x - dist * 0.02 * (i + 1), W + 140) - 70, y, w, "rgba(255,255,255,0.95)", "rgba(200,220,240,0.8)", 0.8));
+        ctx.fillStyle = lg(0, GROUND - 110, 0, GROUND, ["#2a6ac8", "#3a9ae0", "#6ac0ec"]); ctx.fillRect(0, GROUND - 110, W, 110);
+        ctx.fillStyle = "rgba(255,255,255,0.6)"; for (let i = 0; i < 18; i++) { const x = wrap(i * 29 - dist * 0.15, W + 30) - 15, y = GROUND - 100 + (i * 17) % 90; ctx.fillRect(x, y + Math.sin(now / 300 + i) * 1.5, 8 + (i % 3) * 4, 1.5); }
+        ctx.fillStyle = "rgba(255,255,255,0.75)"; ctx.beginPath(); ctx.moveTo(0, GROUND - 6); for (let x = 0; x <= W; x += 10) ctx.lineTo(x, GROUND - 6 + Math.sin(x / 18 + now / 300 - dist / 60) * 3); ctx.lineTo(W, GROUND); ctx.lineTo(0, GROUND); ctx.fill();
+        ground("#f0dca8", "#c8a870", ["rgba(180,150,100,0.4)", "rgba(255,255,240,0.5)"], "#fff4d8"); break;
+      case 7: // 氷に閉ざされた世界
+        sky(["#7aa8d0", "#a8c8e4", "#d4e6f4", "#f0f8ff"], 0, GROUND + 10);
+        ctx.fillStyle = "#c8dcf0"; for (let i = 0; i < 5; i++) { const x = wrap(i * 80 - far, W + 120) - 60, h = 90 + (i % 3) * 30; ctx.beginPath(); ctx.moveTo(x - 36, GROUND - 30); ctx.lineTo(x, GROUND - 30 - h); ctx.lineTo(x + 36, GROUND - 30); ctx.fill(); ctx.fillStyle = "#f4faff"; ctx.beginPath(); ctx.moveTo(x - 10, GROUND - 30 - h * 0.72); ctx.lineTo(x, GROUND - 30 - h); ctx.lineTo(x + 10, GROUND - 30 - h * 0.72); ctx.fill(); ctx.fillStyle = "#c8dcf0"; }
+        ridge(GROUND - 26, 12, 0.02, "#e0ecf8", mid, 9);
+        ctx.fillStyle = "rgba(255,255,255,0.85)"; for (let i = 0; i < 30; i++) { const x = wrap(i * 53 - now / 30 - dist * 0.3, W), y = wrap(i * 37 + now / 20, GROUND); ctx.fillRect(x, y, 2, 2); }
+        ground("#e8f2fc", "#a8c4e0", ["rgba(150,180,210,0.45)", "rgba(255,255,255,0.7)"], "#ffffff"); break;
+      case 8: // 闇の森
+        sky(["#0a0612", "#1a1028", "#2a1a3a", "#3a2848"], 0, GROUND + 10); glow(W * 0.7, 50, 50, "rgba(220,210,255,0.7)", 0.7);
+        rowOf(8, W + 60, far * 2, (x, i) => tree(x, GROUND - 24, 70 + (i % 3) * 12, "dead", "#1a1222"));
+        ctx.fillStyle = "rgba(140,110,180,0.18)"; ctx.fillRect(0, GROUND - 50, W, 50);
+        rowOf(5, W + 60, near, (x, i) => { tree(x, GROUND, 110 + (i % 2) * 20, "dead", "#0a0610"); if (Math.sin(now / 700 + i * 2) > 0.3) { ctx.fillStyle = "#ffd040"; ctx.fillRect(x - 6, GROUND - 60 - i * 6, 3, 2); ctx.fillRect(x + 2, GROUND - 60 - i * 6, 3, 2); } });
+        ground("#2a1a30", "#0a0610", ["rgba(0,0,0,0.5)", "rgba(140,110,180,0.25)"], "#5a3a6a"); break;
+      default: // 魔王城
+        sky(["#1a0206", "#3a060c", "#6a0e12", "#8a2a1a"], 0, GROUND + 10);
+        if (Math.sin(now / 900) > 0.96) { ctx.fillStyle = "rgba(255,230,255,0.35)"; ctx.fillRect(0, 0, W, GROUND); }
+        bigCastle(p, now);
+        ridge(GROUND - 26, 14, 0.02, "#1a0a0c", mid, 10);
+        ground("#2a1a1a", "#0a0404", ["rgba(0,0,0,0.5)", "rgba(200,60,40,0.3)"], "#6a2a2a");
+    }
+  }
+  function gate(now) { // ゴールの魔王城の城門
+    const gx = HX + 4 + (GOAL_M * 12 - dist), b = GROUND; if (gx > W + 100) return;
+    openK = won ? Math.min(1, (now - wonAt) / 1100) : 0;
+    const stone = (x, y, w, h) => { ctx.fillStyle = lg(x, 0, x + w, 0, ["#2a2026", "#4a3a40", "#3a2c32", "#1e161a"]); ctx.fillRect(x, y, w, h); ctx.strokeStyle = "rgba(0,0,0,0.35)"; ctx.lineWidth = 1; for (let yy = y + 9; yy < y + h; yy += 9) { ctx.beginPath(); ctx.moveTo(x, yy); ctx.lineTo(x + w, yy); ctx.stroke(); for (let xx = x + ((yy / 9) % 2) * 7; xx < x + w; xx += 14) { ctx.beginPath(); ctx.moveTo(xx, yy - 9); ctx.lineTo(xx, yy); ctx.stroke(); } } };
+    const merlons = (x, y, w) => { ctx.fillStyle = "#2e2228"; for (let xx = x; xx < x + w - 4; xx += 10) ctx.fillRect(xx, y - 7, 6, 7); };
+    // 左右の塔
+    [-1, 1].forEach((sd) => { const tx = gx + sd * 54 - 18; stone(tx, b - 158, 36, 158); merlons(tx - 2, b - 158, 40); ctx.fillStyle = "#3a0a10"; ctx.beginPath(); ctx.moveTo(tx - 4, b - 162); ctx.lineTo(tx + 18, b - 210); ctx.lineTo(tx + 40, b - 162); ctx.fill(); ctx.fillStyle = "#ff6a3a"; ctx.fillRect(tx + 15, b - 120, 6, 12); glow(tx + 18, b - 114, 14, "rgba(255,120,60,0.7)", 0.6); });
+    // 真ん中の城壁
+    stone(gx - 36, b - 124, 72, 124); merlons(gx - 38, b - 124, 76);
+    // アーチの奥（開くと赤い光）
+    const aw = 23, ah = 70;
+    ctx.save(); ctx.beginPath(); ctx.moveTo(gx - aw, b); ctx.lineTo(gx - aw, b - ah + aw); ctx.arc(gx, b - ah + aw, aw, Math.PI, 0); ctx.lineTo(gx + aw, b); ctx.closePath(); ctx.clip();
+    ctx.fillStyle = lg(0, b - ah, 0, b, ["#ff7a3a", "#c81a10", "#3a0404"]); ctx.fillRect(gx - aw, b - ah, aw * 2, ah);
+    // 扉（左右に開く）
+    const dw = aw * (1 - openK * 0.85);
+    [-1, 1].forEach((sd) => { const x0 = sd < 0 ? gx - aw : gx + aw - dw; ctx.fillStyle = lg(x0, 0, x0 + dw, 0, ["#3a2414", "#5a3a20", "#3a2414"]); ctx.fillRect(x0, b - ah, dw, ah); ctx.fillStyle = "#1a1a1e"; for (let i = 0; i < 3; i++) ctx.fillRect(x0, b - ah + 20 + i * 18, dw, 3); ctx.fillStyle = "#c8a040"; ctx.beginPath(); ctx.arc(sd < 0 ? x0 + dw - 4 : x0 + 4, b - 34, 2, 0, 7); ctx.fill(); });
+    ctx.restore();
+    if (openK > 0) glow(gx, b - 30, 90, "rgba(255,90,40,0.9)", openK * 0.8);
+    ctx.strokeStyle = "#1a1216"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(gx - aw - 2, b); ctx.lineTo(gx - aw - 2, b - ah + aw); ctx.arc(gx, b - ah + aw, aw + 2, Math.PI, 0); ctx.lineTo(gx + aw + 2, b); ctx.stroke();
+    // 魔王の紋章（角と赤い目）
+    const ey = b - ah - 22; ctx.fillStyle = "#5a5058"; ctx.beginPath(); ctx.arc(gx, ey, 11, 0, 7); ctx.fill(); ctx.fillStyle = "#3a3038"; ctx.beginPath(); ctx.moveTo(gx - 9, ey - 6); ctx.quadraticCurveTo(gx - 22, ey - 12, gx - 18, ey - 26); ctx.quadraticCurveTo(gx - 14, ey - 14, gx - 4, ey - 10); ctx.moveTo(gx + 9, ey - 6); ctx.quadraticCurveTo(gx + 22, ey - 12, gx + 18, ey - 26); ctx.quadraticCurveTo(gx + 14, ey - 14, gx + 4, ey - 10); ctx.fill();
+    const eg = 0.7 + 0.3 * Math.sin(now / 250); ctx.fillStyle = "#ff2a1a"; ctx.fillRect(gx - 6, ey - 2, 4, 3); ctx.fillRect(gx + 2, ey - 2, 4, 3); glow(gx, ey, 18, "rgba(255,40,20,0.8)", eg * 0.7);
+    // 松明
+    [-1, 1].forEach((sd) => { const fx = gx + sd * 31, fy = b - 52, fl = Math.sin(now / 70 + sd) * 1.5; ctx.fillStyle = "#3a2a1a"; ctx.fillRect(fx - 1.5, fy, 3, 12); ctx.fillStyle = "#ffb040"; ctx.beginPath(); ctx.moveTo(fx - 4, fy); ctx.quadraticCurveTo(fx + fl, fy - 14, fx + 4, fy); ctx.fill(); ctx.fillStyle = "#fff0a0"; ctx.beginPath(); ctx.ellipse(fx, fy - 3, 1.5, 3, 0, 0, 7); ctx.fill(); glow(fx, fy - 4, 26, "rgba(255,160,60,0.8)", 0.6 + 0.2 * Math.sin(now / 90 + sd)); });
+  }
+  function bgAll(now) {
+    const m = meters(), a = Math.min(9, Math.floor(m / AREA_M)), fm = m - a * AREA_M, p = Math.min(1, fm / AREA_M);
+    bgArea(a, p, now);
+    if (a < 9 && fm > AREA_M - 30) { ctx.save(); ctx.globalAlpha = (fm - (AREA_M - 30)) / 30; bgArea(a + 1, 0, now); ctx.restore(); }
+  }
   function draw(now) {
-    sky(["#5a5a78", "#a8889a", "#e8b088", "#f0c890", "#c8905a"], 0, GROUND + 10);
-    glow(W * 0.55, GROUND - 70, 200, "rgba(255,220,150,0.95)", 0.95);
-    rays(W * 0.55, GROUND - 70, 8, 400, "rgba(255,210,150,1)", 0.08, now, 2.6, -Math.PI / 2);
-    [[40, 50, 110], [180, 30, 130], [250, 80, 90]].forEach(([x, y, w], i) => { const xx = ((x - dist * 0.02 * (i + 1)) % (W + 140) + W + 140) % (W + 140) - 70; cloud(xx, y, w, "rgba(250,210,180,0.8)", "rgba(150,110,120,0.6)", 0.6); });
-    const cx = ((230 - dist * 0.03) % (W + 200) + W + 200) % (W + 200) - 80;
-    castle(cx, GROUND - 26); glow(cx, GROUND - 50, 90, "rgba(255,200,150,0.5)", 0.5);
-    ridge(GROUND - 46, 12, 0.018, "#7e6466", dist * 0.05, 1);
-    ridge(GROUND - 24, 16, 0.03, "#6a4e3a", dist * 0.18, 4);
-    ctx.fillStyle = "rgba(255,200,140,0.15)"; ctx.fillRect(0, GROUND - 40, W, 40);
-    // 荒れ地の地面
-    ctx.fillStyle = lg(0, GROUND, 0, H, ["#7a5a3e", "#3a2818"]); ctx.fillRect(0, GROUND, W, H - GROUND);
-    for (let i = 0; i < 18; i++) { const x = ((i * 37 - dist) % (W + 40) + W + 40) % (W + 40) - 20, y = GROUND + 6 + (i * 13) % (H - GROUND - 10); ctx.fillStyle = i % 3 ? "rgba(40,26,14,0.5)" : "rgba(190,150,100,0.35)"; ctx.beginPath(); ctx.ellipse(x, y, 4 + (i % 4) * 3, 2 + (i % 3), 0, 0, 7); ctx.fill(); }
-    ctx.fillStyle = "rgba(255,210,150,0.35)"; ctx.fillRect(0, GROUND, W, 2);
+    bgAll(now);
     coins.forEach((c) => { const y = GROUND - c.y, s = Math.abs(Math.sin(now / 150 + c.x / 30)); glow(c.x, y, 14, "rgba(255,210,80,0.7)", 0.5); ctx.fillStyle = lg(c.x - 6, y - 6, c.x + 6, y + 6, ["#fff0a0", "#c89010"]); ctx.beginPath(); ctx.ellipse(c.x, y, 6 * s + 1, 6, 0, 0, 7); ctx.fill(); });
     obs.forEach((o) => {
       const y = GROUND - o.y - o.h / 2;
@@ -521,16 +628,20 @@
       else if (o.k === "rock") { ctx.fillStyle = lg(o.x - o.w / 2, GROUND - o.h, o.x + o.w / 2, GROUND, ["#a8988a", "#5a4e48", "#3a302c"]); ctx.beginPath(); ctx.moveTo(o.x - o.w / 2, GROUND); ctx.lineTo(o.x - o.w / 2 + 3, GROUND - o.h * 0.7); ctx.quadraticCurveTo(o.x - 2, GROUND - o.h - 3, o.x + o.w / 2 - 4, GROUND - o.h + 2); ctx.lineTo(o.x + o.w / 2, GROUND); ctx.closePath(); ctx.fill(); ctx.fillStyle = "rgba(255,200,140,0.3)"; ctx.fillRect(o.x + o.w / 2 - 6, GROUND - o.h + 4, 3, o.h - 6); }
       else bat(o.x, y + Math.sin(now / 90 + o.ph) * 3, now, o.high);
     });
+    gate(now);
     // 赤いマントの騎士
     if (!dead || Math.floor(now / 80) % 2) person(HX, GROUND - hy - 22 * 1.25, 1.25, { pose: onG ? "run" : "jump", t: runT * 1000, armor: true, cape: "#9a2a22", hs: "short", hair: "#c89850", skin: "#e8b48a", legs: "#5a5e68", boots: "#3a3030", sword: true, shield: true });
     if (onG && !dead && Math.floor(runT * 10) % 3 === 0) puff(HX - 6, GROUND - 2, "rgba(200,160,110,0.5)", 1, 30);
+    txt(t().areas[area] + "　" + Math.min(meters(), GOAL_M) + "/" + GOAL_M + "m", W / 2, 16, 12, "rgba(255,255,255,0.9)");
+    if (msgT > 0 && !won) { ctx.globalAlpha = Math.min(1, msgT * 1.5); txt(t().enter(t().areas[area]), W / 2, 110, 20, "#fff3c8"); ctx.globalAlpha = 1; }
+    if (won) txt(t().arrive, W / 2, 110, 24, "#ffd36a");
     vignette(0.4);
   }
   function onDown() { jump(); }
   function onUp() { hold = false; }
   function gameKey(e) { if (["Space", "ArrowUp", "KeyW", "Enter"].includes(e.code)) { e.preventDefault(); jump(); } }
   document.addEventListener("keyup", (e) => { if (["Space", "ArrowUp", "KeyW", "Enter"].includes(e.code)) hold = false; });
-  function resultInfo() { return { head: t().head, bad: true, score, unit: t().unit, rank: rankOf(score), detail: t().detail(meters(), coinN) }; }
+  function resultInfo() { return { head: won ? t().headWin : t().head, bad: !won, score, unit: t().unit, rank: rankOf(score), detail: t().detail(meters(), coinN) }; }
 
 
   /* ===== ランキング（上位10名）・セーブ／ロード（1つ） ===== */
@@ -794,14 +905,14 @@
   $("lang").addEventListener("change", () => { if ($("rkmodal").classList.contains("show")) rkModalFill(); });
 
   /* ===== セーブ／ロード用（自動生成） ===== */
-  function __snapVars() { return { sparks: sparks, texts: texts, quake: quake, hy: hy, vy: vy, onG: onG, hold: hold, obs: obs, coins: coins, speed: speed, dist: dist, spawnD: spawnD, coinN: coinN, score: score, dead: dead, runT: runT }; }
-  function __snapRestore(o) { if ("sparks" in o) sparks = o.sparks; if ("texts" in o) texts = o.texts; if ("quake" in o) quake = o.quake; if ("hy" in o) hy = o.hy; if ("vy" in o) vy = o.vy; if ("onG" in o) onG = o.onG; if ("hold" in o) hold = o.hold; if ("obs" in o) obs = o.obs; if ("coins" in o) coins = o.coins; if ("speed" in o) speed = o.speed; if ("dist" in o) dist = o.dist; if ("spawnD" in o) spawnD = o.spawnD; if ("coinN" in o) coinN = o.coinN; if ("score" in o) score = o.score; if ("dead" in o) dead = o.dead; if ("runT" in o) runT = o.runT; }
-  function __snapReg() { const r = {}; try { r["rnd"] = rnd; } catch (e) {} try { r["shuffle"] = shuffle; } catch (e) {} try { r["esc"] = esc; } catch (e) {} try { r["t"] = t; } catch (e) {} try { r["clamp"] = clamp; } catch (e) {} try { r["endDrag"] = endDrag; } catch (e) {} try { r["RANKS"] = RANKS; } catch (e) {} try { r["RUN1"] = RUN1; } catch (e) {} try { r["RUN2"] = RUN2; } catch (e) {} try { r["RPAL"] = RPAL; } catch (e) {} try { r["SLIME"] = SLIME; } catch (e) {} try { r["BAT"] = BAT; } catch (e) {} try { r["GROUND"] = GROUND; } catch (e) {} try { r["stamp"] = stamp; } catch (e) {} return r; }
+  function __snapVars() { return { sparks: sparks, texts: texts, quake: quake, hy: hy, vy: vy, onG: onG, hold: hold, obs: obs, coins: coins, speed: speed, dist: dist, spawnD: spawnD, coinN: coinN, score: score, dead: dead, runT: runT, won: won, area: area, msgT: msgT, openK: openK, wonAt: wonAt }; }
+  function __snapRestore(o) { if ("sparks" in o) sparks = o.sparks; if ("texts" in o) texts = o.texts; if ("quake" in o) quake = o.quake; if ("hy" in o) hy = o.hy; if ("vy" in o) vy = o.vy; if ("onG" in o) onG = o.onG; if ("hold" in o) hold = o.hold; if ("obs" in o) obs = o.obs; if ("coins" in o) coins = o.coins; if ("speed" in o) speed = o.speed; if ("dist" in o) dist = o.dist; if ("spawnD" in o) spawnD = o.spawnD; if ("coinN" in o) coinN = o.coinN; if ("score" in o) score = o.score; if ("dead" in o) dead = o.dead; if ("runT" in o) runT = o.runT; if ("won" in o) won = o.won; if ("area" in o) area = o.area; if ("msgT" in o) msgT = o.msgT; if ("openK" in o) openK = o.openK; if ("wonAt" in o) wonAt = o.wonAt; }
+  function __snapReg() { const r = {}; try { r["rnd"] = rnd; } catch (e) {} try { r["shuffle"] = shuffle; } catch (e) {} try { r["esc"] = esc; } catch (e) {} try { r["t"] = t; } catch (e) {} try { r["clamp"] = clamp; } catch (e) {} try { r["endDrag"] = endDrag; } catch (e) {} try { r["RANKS"] = RANKS; } catch (e) {} try { r["RUN1"] = RUN1; } catch (e) {} try { r["RUN2"] = RUN2; } catch (e) {} try { r["RPAL"] = RPAL; } catch (e) {} try { r["SLIME"] = SLIME; } catch (e) {} try { r["BAT"] = BAT; } catch (e) {} try { r["GROUND"] = GROUND; } catch (e) {} try { r["AREA_M"] = AREA_M; } catch (e) {} try { r["GOAL_M"] = GOAL_M; } catch (e) {} try { r["wrap"] = wrap; } catch (e) {} try { r["stamp"] = stamp; } catch (e) {} return r; }
   function __snapMut() { const r = {};  return r; }
   function __snapCls() { return {  }; }
-  const __snapTsKind = {};
-  function __snapTsGet() { const o = {};  return o; }
-  function __snapTsSet(o) {  }
+  const __snapTsKind = {"wonAt":"perf"};
+  function __snapTsGet() { const o = {}; o.wonAt = wonAt; return o; }
+  function __snapTsSet(o) { if ("wonAt" in o) wonAt = o.wonAt; }
   const __snapDeep = [];
   /* ===== 起動と操作 ===== */
   lang = store.get(KEY + "-lang") || ((navigator.language || "ja").startsWith("ja") ? "ja" : "en");
