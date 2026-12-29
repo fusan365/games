@@ -68,7 +68,7 @@
   .stage { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; touch-action: none; }
   #cv:focus, #cv:focus-visible { outline: none; }
   #cv { display: block; border-radius: 10px; touch-action: none; box-shadow: 0 0 0 3px var(--panel2), 0 0 20px rgba(0,0,0,0.6); }
-  .pads { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; width: 100%; flex: none; }
+  .pads { display: grid; grid-template-columns: repeat(5, 1fr) 1.3fr; gap: 10px; width: 100%; flex: none; }
   .pads .btn { height: 48px; font-size: 22px; }
   @media (max-height: 700px) {
     .hint { display: none; }
@@ -148,7 +148,7 @@
 
   <div class="arena" id="arena">
     <div class="stage" id="stg"><canvas id="cv" tabindex="-1"></canvas></div>
-    <div class="pads"><button class="btn" data-d="l" type="button" aria-label="left">◀</button><button class="btn" data-d="u" type="button" aria-label="up">▲</button><button class="btn" data-d="d" type="button" aria-label="down">▼</button><button class="btn" data-d="r" type="button" aria-label="right">▶</button><button class="btn" data-k="redo" type="button" aria-label="retry">⟲</button></div>
+    <div class="pads"><button class="btn" data-d="l" type="button" aria-label="left">◀</button><button class="btn" data-d="u" type="button" aria-label="up">▲</button><button class="btn" data-d="d" type="button" aria-label="down">▼</button><button class="btn" data-d="r" type="button" aria-label="right">▶</button><button class="btn" data-k="redo" type="button" aria-label="retry">⟲</button><button class="btn" data-k="end" data-i18n="endBtn" type="button" aria-label="end" style="font-size:15px">終了</button></div>
     <button class="overlay" id="overlay" type="button"><span class="big" id="ovBig"></span><span class="small" id="ovSmall"></span></button>
   </div>
   <p class="hint" id="hint" data-i18n="hint"></p>
@@ -421,63 +421,61 @@
   const HPAL = { h: "#d8a030", f: "#f2c9a0", e: "#201010", a: "#c0c8d8", b: "#2f6fd6", y: "#f0d050", k: "#6a3a1a", n: "#5a3414" };
   const KEY = "icecave";
   const TITLE = { ja: "氷の<span>洞窟</span>", en: "Ice <span>Cave</span>" };
-  const RANKS = [250, 400, 520, 600];
-  const GW = 8, GH = 10, STAGES = 5;
+  const RANKS = [1500, 4000, 7500, 10500];
+  const GW = 8, GH = 10, STAGES = 100;
+  // 全100ステージ（すべて解けることを最短手数で確認ずみ。後半ほど最短手数が多い）
+  const LEVELS = [["00000000001001000001000000000000000110000000000011100000001000100000000000000001",2,9,0,0,4],["00110000000000000001000000001000010000000011000000000000000000010000000000001000",2,9,7,0,3],["00001100000000000000100000000000001000010000000000000000000100000000000000101100",7,9,2,0,4],["00000000010000000000010000000010000000101000011000000000000000000010000000010000",0,9,3,0,4],["00001100000000000000100000000100110000000010000000000000100000000001000010000000",5,9,6,0,3],["00000011000001011000000000000000000001000000000000001100010000000000000000000000",6,9,4,0,5],["01000000100000000000001101000000000100000000001000000000101010000000010000000000",3,9,6,0,4],["00000000000000010000000000001010000000001001000000010000010000000000010000000000",5,9,7,0,5],["00000000000000000000000000000010000000010000000000100001000001100000000111000000",2,9,7,0,4],["01000001000001000000000101000000000000000000000100000010010000001000000000100100",4,9,0,0,5],["00100000000000100000010100000000000100001010000000000010000000000000011000000000",4,9,0,0,4],["00000000100000101100000000000000000000000010000000000101100000000100000000000000",2,9,0,0,4],["00000001000000000000100000000000010010100100000000000100000010000110000010000010",7,9,2,0,4],["10000000000010000010001101000010010000000001010000000001000000000000000001000010",5,9,1,0,5],["00000000011000010000001000000000010001000001000011000000000100000000000100001100",0,9,2,0,6],["00001000000001000000010000000010000000001110000100000000000100000110000000001000",7,9,2,0,5],["01000000000011000000100010000000100100001100000110000000000000000001010000100100",1,9,3,0,6],["10000010101000001100001001000000010000011100000000011000000000000000010000000000",1,9,5,0,5],["00010000000000000000000000000000000000010010000000101001000010010000001001110000",0,9,4,0,6],["00010001000000010000010000000000001000000000010000000000011010001000010000000001",6,9,1,0,6],["00000000110100000000000000000010101000000010000001001100000000010001010000010000",0,9,7,0,5],["01000100100000000001100001000000110010000001001000000000000000000100001100000000",3,9,3,0,5],["00001001010010001000000000010000000000100000000000000000000000110001010000000010",3,9,0,0,5],["00001100101000000000101000000000000000000000100000000000111000000100000000000100",4,9,1,0,6],["10000000001000000001010101000101001000000000000000001000010101000100000000100000",7,9,2,0,6],["01100000010000001000000000000001110000000000001010001000000100000000100000000010",7,9,4,0,6],["11100001010010000000000000000000000000000000110001000001000110000100100000000000",4,9,4,0,7],["00010000000000000010000010000010000000000000001100100010000010110010000000000101",0,9,0,0,6],["10100100000100000000000000000001000101000101000000000010000000000000000000100000",6,9,3,0,7],["10001100011000000001000000001000100000011001000000010010001000000000000001100000",3,9,6,0,6],["00001000000000100000010001000000001000100000000000100000000101010011010000100000",3,9,7,2,6],["00010000000001101010010000001100100000000010010101001001000000010000001000001000",5,6,3,3,6],["00001110000100000000000000000000001000101100100001000001000000100000000001000000",0,8,0,2,7],["01000010000000000100000000000001000001000100000000000001000000011001010000010100",0,9,1,1,7],["01011000000000000000100000101000000001000000001010001000001000000000000000101001",2,5,5,3,7],["11000000010110110100010000000000110001001000000100000001100010000000100000000010",0,8,7,3,7],["01010000000011110000010010010010000000001000000000100001000010010000001001010000",6,6,0,0,7],["00001000000000100010000000011001001100000110001011000010100000100000000001100000",6,9,6,2,7],["10000010000000011001000010000000001000100001000000011000000000000001001001000100",0,8,4,4,8],["11100000000000000000000000100000000100000000110100000010000000000001000001000000",7,6,7,3,7],["01111000100100000000010000000001010000000000011000100110000000000100100101000000",5,7,6,3,7],["01100001000000000000000000000000100000000011000100001000010100010001000001001010",5,9,4,3,8],["00000100000000001100000000100000010000101001000010100111000010000000010000010000",4,6,3,4,9],["00000100000000010100101000100001101000000110000100010000100001100000100000000100",1,8,2,1,9],["00010010100000010001001000010000100000001000000000001110010100000000100000000000",4,7,1,3,8],["11000000000100010000100000000000000001001011000001010100100001000000111000000010",1,5,6,2,8],["00001100000001000001000010000000000101000001110000100000100000111000000000000001",5,6,4,4,9],["00011000000000100000001000000110000000010001000001011000000001000110000000000010",4,9,1,2,9],["00100000101010000000001000100010011101000000000100001001000010000100000010010101",7,8,3,1,8],["00011000000010011110000100010000000000000000000010100010100000000010100101000001",1,5,5,4,8],["00100000010001100000101010000000000110000010000101100000010000000010000001001000",3,9,4,1,10],["00001000000010000010100101100110100001011010000100110000000011000000000000000001",2,9,2,0,9],["00001000100000010000010001000000100001000100101001001100000000010010000001010100",3,7,4,1,9],["00010010000111100000000000010001000001000001000010000011100000000000000101001011",1,7,4,2,9],["00001000101000100100000001100101000011010000000100100100100100100001000000011000",0,8,6,4,10],["10010010000000000000000100110000000000000100000000101000101000001110000101011000",7,9,6,2,10],["00000011000000011000000000001000010100000000000011001111010001000001000000001000",7,7,5,4,9],["00100001101001000001011010000000000000000010000000100000000000000010000000001110",1,9,4,2,10],["00001100000000000010000001000100100110001000001000111000000100010010000001000000",1,8,6,2,9],["00010000011000000000000101000101000000100000110001001000000001000000001100010000",7,9,4,4,10],["01011000010000100100011000101100111100010000001000001100000000000001000000000000",3,5,2,2,10],["01000000000001010100100001000100011010000110001001001000000010000000000000010000",5,7,2,1,11],["00100010000100001101010000010000010000000000010010001110000000011000000001001100",2,7,6,1,11],["01010100000010001001000100000000001101011000010000010000001000000010000000101100",4,6,1,2,11],["10000000000010101110000100000010000010000010010000000011100001011001000000011100",6,7,0,3,10],["11001001000100010001010001010000010001101001000000010001001000000000010000010000",7,5,2,4,10],["10101000000000000010000000010010001111001000010001000000000011001100100000110000",0,7,0,1,11],["00010110100011000000000100000001010000000000100101000100001101000011000100001000",1,8,2,4,10],["00001000000001000011000010101000010000011000000000000100101000000010110000010100",7,8,3,0,11],["00101100100000001000000100000000001001000110000001010110010100010000010000001101",2,6,3,4,11],["10001000000010000001001001000000010000000101100100000001100000110100000010101100",6,8,5,0,11],["10001000010001000001000101000000000110000001000110000000101000000000100111100000",4,9,6,3,11],["10100000000110011000100000000110100001000000100110000010010100000000010000001001",2,8,3,0,11],["00100000010010000000010001000010001100110000100111000010000001110000000100000000",3,9,6,0,11],["00000001000111000110000010001000000001001000000000101100010101010000000000001000",0,7,0,2,11],["10001110100010110000010000010000010000000000000000000000001000010101001101101001",0,7,1,1,12],["01000000001001010000000000010010000110000100001010100101000100000100001001101000",0,8,7,3,11],["00011001100000000010000000000001010010101100001000010000100001001010011000001010",3,9,7,1,12],["10110010100101010100010000100000100011100000100000010010100000010000000000000000",4,9,1,1,12],["10010100001000000000101100000000010011010001000100010110000101101001000010001000",4,7,6,0,12],["00010000001000000010000000100001100100001000010101000000100100100001000100100001",7,7,5,3,12],["01110100000110011000100100100100101000000010000001000000000101000000110001110000",3,8,6,0,12],["00001000100100001000100000100010111111001010010010000010000010100001100001000000",0,7,1,2,13],["11000001000000000001010001100010001001000000010011000100001001000001001101000010",0,7,0,1,12],["11001001000100001000000011000000000001000000010000101001001001000011000001110001",4,5,0,1,12],["00100010001001000000000000001000001101010100010001000001000000111100000001011000",4,5,0,3,13],["00011100110000001000000010000110001010000000101100010001000001001000111000010100",7,7,5,1,13],["10000000000001010000100110000110010100000001101100100001100001000001000000001000",7,9,5,4,14],["11000000000010100000010100100100010001010101100010010000100000000000010100000011",6,6,4,0,13],["01010000001001000001000000000101010010001011000100000011000100000000000100101001",1,9,2,3,13],["00110000000000001010000000111010010100001000000100000000011111001010000010000001",1,6,0,3,14],["10000000101101000000000100001010001110100001000010000100000000000010100000001100",4,5,0,4,13],["00100000001001010001000110000010001101001000000000001000000011100011110100000000",5,6,3,1,13],["10001010000010000100010100010000000001110100101001001000000100011000100010100000",7,5,4,4,13],["00010001010100000101001010110010011011001011000110000010000011010000000000000000",5,8,5,2,14],["01001001010000011010010000010000100000000011101000001001100000011000011010010000",1,5,3,0,15],["00011001000001100000000000010000001000110100100101000100000000000001010000110101",0,5,3,1,14],["00000100001111000001000100100011101000000001110001000010000011000000000010000001",5,6,7,1,14],["00010000000000001001000100000101010010011011000101001010110000001110000000001000",2,9,0,4,14],["00100011101010001001000100000011000001001100000111001000100100000000000100110000",6,9,7,1,15]];
   const T = {
     ja: { best: "ハイスコア", l1: "スコア", l2: "ステージ", l3: "手数",
       hint: "スワイプ・矢印キー・ボタンですべる。岩や壁にぶつかるまで止まれない",
-      startSub: "凍った洞窟の床はつるつる！ペンギン騎士を出口の階段へ導こう。\n一度すべり出すと、岩か壁にぶつかるまで止まれない。\n階段の上を通れば脱出。\n最短手数に近いほど高得点。⟲ でやり直し。全5ステージ。",
-      head: "氷の洞窟を脱出！", unit: "点", st: "面", clear: "脱出！", opt: "最短",
-      detail: (m) => "合計 " + m + " 手",
+      startSub: "凍った洞窟の床はつるつる！氷の妖精を出口の階段へ導こう。\n一度すべり出すと、岩か壁にぶつかるまで止まれない。\n階段の上を通れば脱出。\n最短手数に近いほど高得点。⟲ でやり直し。全100ステージ、だんだん難しくなる。\n「終了」でそこまでの得点で終われる。",
+      head: "氷の女王に会えた！", endSub: "全100ステージをこえて氷の神殿へ", headEnd: "ここで終了", endBtn: "終了", endAsk: "もう一度押すと終了", unit: "点", st: "面", clear: "脱出！", opt: "最短",
+      detail: (m, c) => c + " 面クリア・合計 " + m + " 手",
       ranks: ["すべって転ぶ見習い", "氷の上の旅人", "氷穴の探検家", "氷結の策士", "氷の洞窟の王"] },
     en: { best: "High score", l1: "Score", l2: "Stage", l3: "Moves",
       hint: "Swipe, arrow keys or buttons to slide. You can't stop until you hit a rock or wall",
-      startSub: "The frozen cave floor is slippery! Guide the penguin knight to the exit stairs.\nOnce you start sliding, you can't stop until you hit a rock or a wall.\nSlide over the stairs to escape.\nThe closer to the fewest moves, the higher your score. ⟲ restarts. 5 stages.",
-      head: "Escaped the ice cave!", unit: "pts", st: "", clear: "Escaped!", opt: "Best",
-      detail: (m) => m + " moves in total",
+      startSub: "The frozen cave floor is slippery! Guide the ice fairy to the exit stairs.\nOnce you start sliding, you can't stop until you hit a rock or a wall.\nSlide over the stairs to escape.\nThe closer to the fewest moves, the higher your score. ⟲ restarts. 100 stages that get harder.\n\"End\" finishes with the points you have so far.",
+      head: "You met the Ice Queen!", endSub: "Through all 100 stages to the Ice Temple", headEnd: "Game ended", endBtn: "End", endAsk: "Press again to end", unit: "pts", st: "", clear: "Escaped!", opt: "Best",
+      detail: (m, c) => c + " stages cleared · " + m + " moves in total",
       ranks: ["Slipping Apprentice", "Ice Traveler", "Cave Explorer", "Frost Tactician", "King of the Ice Cave"] }
   };
   const PENG = ["...kkkk...", "..kkkkkk..", ".kkwwwwkk.", ".kweweewk.", ".kwwyywwk.", "kkwwwwwwkk", "kkwwwwwwkk", ".kwwwwwwk.", "..yy..yy.."];
   let best = Number(store.get(KEY + "-best")) || 0;
-  let stg = 0, rock = [], sx0 = 0, sy0 = 0, gx = 0, gy = 0, px = 0, py = 0, opt = 0, moves = 0, total = 0, score = 0, anim = null, clearT = 0;
+  let stg = 0, rock = [], sx0 = 0, sy0 = 0, gx = 0, gy = 0, px = 0, py = 0, opt = 0, moves = 0, total = 0, score = 0, anim = null, clearT = 0, endT = 0, cleared = 0, endAt = 0;
   const isRock = (x, y) => x < 0 || y < 0 || x >= GW || y >= GH || rock[y * GW + x];
   function slideFrom(x, y, dx, dy) { const trail = []; while (!isRock(x + dx, y + dy)) { x += dx; y += dy; trail.push([x, y]); if (x === gx && y === gy) return { x, y, trail, goal: true }; } return { x, y, trail, goal: false }; }
   function bfs() { const D = Array(GW * GH).fill(-1), q = [[sx0, sy0]]; D[sy0 * GW + sx0] = 0; while (q.length) { const [x, y] = q.shift(), d = D[y * GW + x]; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const r = slideFrom(x, y, dx, dy); if (r.goal) return d + 1; if (!r.trail.length) continue; const k = r.y * GW + r.x; if (D[k] < 0) { D[k] = d + 1; q.push([r.x, r.y]); } } } return -1; }
-  function gen() {
-    const want = 3 + stg;
-    for (let tries = 0; tries < 4000; tries++) {
-      rock = Array(GW * GH).fill(false); const n = 9 + stg * 2 + rnd(5); for (let i = 0; i < n; i++) rock[rnd(GW * GH)] = true;
-      sx0 = rnd(GW); sy0 = GH - 1; gx = rnd(GW); gy = 0; rock[sy0 * GW + sx0] = false; rock[gy * GW + gx] = false;
-      const o = bfs(); if (o >= want && o <= want + 4) { opt = o; return; }
-    }
-    opt = bfs();
-  }
+  function gen() { const l = LEVELS[stg]; rock = l[0].split("").map((c) => c === "1"); sx0 = l[1]; sy0 = l[2]; gx = l[3]; gy = l[4]; opt = l[5]; }
+  function askEnd() { if (state !== "play") return; if (endT > 0) { endT = 0; over(200); return; } endT = 2.5; pop(W / 2, H / 2 + 40, t().endAsk, "#ffb4a0"); }
   function start() { px = sx0; py = sy0; moves = 0; anim = null; clearT = 0; }
-  function init() { stg = 0; total = 0; score = 0; gen(); start(); sparks = []; texts = []; }
-  function drawStats() { stat(score, (stg + 1) + t().st + " / " + STAGES, moves); }
+  function init() { stg = 0; total = 0; score = 0; endT = 0; cleared = 0; endAt = 0; gen(); start(); sparks = []; texts = []; }
+  function drawStats() { stat(score, (stg + 1) + "/" + STAGES, moves); }
   function go(dx, dy) {
     if (state !== "play" || anim || clearT > 0) return;
     const r = slideFrom(px, py, dx, dy); if (!r.trail.length) return;
     moves++; anim = { trail: r.trail, t: 0, goal: r.goal }; drawStats();
   }
   function update(dt) {
-    if (clearT > 0) { clearT -= dt; if (clearT <= 0) { stg++; if (stg >= STAGES) { stg = STAGES - 1; over(200); return; } gen(); start(); drawStats(); } return; }
-    if (anim) { anim.t += dt * 16; while (anim.t >= 1 && anim.trail.length) { anim.t -= 1; const [x, y] = anim.trail.shift(); px = x; py = y; } if (!anim.trail.length) { const g = anim.goal; anim = null; if (g) { const pts = Math.max(20, 120 - (moves - opt) * 20); score += pts; total += moves; clearT = 1.3; pop(W / 2, H / 2 - 40, t().clear + " +" + pts, "#ffd36a"); drawStats(); } } }
+    if (endT > 0) endT -= dt;
+    if (clearT > 0) { clearT -= dt; if (clearT <= 0) { stg++; if (stg >= STAGES) { stg = STAGES - 1; drawStats(); endAt = performance.now(); over(5400); return; } gen(); start(); drawStats(); } return; }
+    if (anim) { anim.t += dt * 16; while (anim.t >= 1 && anim.trail.length) { anim.t -= 1; const [x, y] = anim.trail.shift(); px = x; py = y; } if (!anim.trail.length) { const g = anim.goal; anim = null; if (g) { const pts = Math.max(20, 120 - (moves - opt) * 20); score += pts; total += moves; cleared++; clearT = 1.3; pop(W / 2, H / 2 - 40, t().clear + " +" + pts, "#ffd36a"); drawStats(); } } }
   }
   function retry() { if (state !== "play" || clearT > 0) return; start(); drawStats(); }
   function penguin(x, y, s, now) {
-    // ペンギン騎士（かぶと・よろい・赤いマント）
-    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
-    ctx.fillStyle = "rgba(0,0,0,0.25)"; ctx.beginPath(); ctx.ellipse(0, 13, 10, 3, 0, 0, 7); ctx.fill();
-    ctx.fillStyle = lg(-12, -4, 12, 12, ["#c02a22", "#5a0a08"]); ctx.beginPath(); ctx.moveTo(-6, -6); ctx.quadraticCurveTo(-16 + Math.sin(now / 120) * 2, 2, -14, 12); ctx.lineTo(-4, 10); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = "#1a2232"; ctx.beginPath(); ctx.ellipse(0, 2, 9, 11, 0, 0, 7); ctx.fill();
-    ctx.fillStyle = "#f4f6fa"; ctx.beginPath(); ctx.ellipse(1.5, 4, 6, 8, 0, 0, 7); ctx.fill();
-    ctx.fillStyle = lg(-7, -4, 7, 8, ["#e0e4ea", "#6a707a"]); ctx.beginPath(); ctx.ellipse(1, 2, 7, 6.5, 0, 0, 7); ctx.fill(); ctx.fillStyle = "#c8a040"; ctx.fillRect(-6, 7, 13, 1.6);
-    ctx.fillStyle = lg(-7, -16, 7, -4, ["#eef0f4", "#7a808a"]); ctx.beginPath(); ctx.arc(1, -8, 7, Math.PI, 0); ctx.lineTo(8, -4); ctx.lineTo(-6, -4); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = "#1a2232"; ctx.fillRect(1, -8, 6, 2.5); ctx.fillStyle = "#fff"; ctx.fillRect(4, -7.5, 1.2, 1.2);
-    ctx.fillStyle = "#ffb43a"; ctx.beginPath(); ctx.moveTo(6, -5); ctx.lineTo(11, -4); ctx.lineTo(6, -3); ctx.fill();
-    ctx.fillStyle = "#ffb43a"; ctx.fillRect(-4, 12, 4, 2); ctx.fillRect(2, 12, 4, 2);
-    ctx.fillStyle = lg(-14, -2, -8, 8, ["#c8ccd4", "#5a606a"]); ctx.beginPath(); ctx.arc(-9, 3, 4.5, 0, 7); ctx.fill();
+    // 氷の妖精（水色の髪・雪の結晶のドレス・すきとおった羽）
+    ctx.save(); ctx.translate(x, y + Math.sin(now / 260) * 1.2); ctx.scale(s, s);
+    ctx.fillStyle = "rgba(0,0,0,0.22)"; ctx.beginPath(); ctx.ellipse(0, 14, 8, 2.5, 0, 0, 7); ctx.fill();
+    glow(0, 0, 22, "rgba(170,230,255,0.9)", 0.6);
+    const fl = Math.sin(now / 70) * 0.25; ctx.fillStyle = "rgba(210,245,255,0.6)"; ctx.strokeStyle = "rgba(255,255,255,0.9)"; ctx.lineWidth = 0.8;
+    [-1, 1].forEach((d) => { ctx.save(); ctx.scale(d, 1); ctx.rotate(-fl * d * 0); ctx.beginPath(); ctx.ellipse(-8, -4, 8, 4 + fl * 4, -0.7, 0, 7); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.ellipse(-7, 3, 6, 3, 0.5, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore(); });
+    ctx.fillStyle = lg(0, -2, 0, 12, ["#f4fbff", "#8ad0f8"]); ctx.beginPath(); ctx.moveTo(-3, -2); ctx.lineTo(3, -2); ctx.lineTo(8, 11); ctx.quadraticCurveTo(0, 14, -8, 11); ctx.closePath(); ctx.fill(); ctx.strokeStyle = "rgba(30,70,130,0.75)"; ctx.lineWidth = 0.9; ctx.stroke();
+    ctx.strokeStyle = "rgba(255,255,255,0.95)"; ctx.lineWidth = 0.9; for (let k = 0; k < 3; k++) { const a = k * Math.PI / 3; ctx.beginPath(); ctx.moveTo(Math.cos(a) * 2.2, 6 + Math.sin(a) * 2.2); ctx.lineTo(-Math.cos(a) * 2.2, 6 - Math.sin(a) * 2.2); ctx.stroke(); }
+    ctx.fillStyle = "#f8e8e0"; ctx.fillRect(-1.2, 11, 1, 3); ctx.fillRect(0.6, 11, 1, 3);
+    ctx.fillStyle = "#ffeee6"; ctx.beginPath(); ctx.arc(0, -7, 5, 0, 7); ctx.fill();
+    ctx.fillStyle = lg(-6, -14, 6, -2, ["#e8fbff", "#7ac8f0"]); ctx.beginPath(); ctx.arc(0, -8, 5.8, Math.PI * 1.05, Math.PI * 1.95); ctx.lineTo(6, -3); ctx.quadraticCurveTo(7, 2, 5, 4); ctx.lineTo(4, -5); ctx.lineTo(-4, -5); ctx.lineTo(-5, 4); ctx.quadraticCurveTo(-7, 2, -6, -3); ctx.closePath(); ctx.fill(); ctx.strokeStyle = "rgba(30,70,130,0.75)"; ctx.lineWidth = 0.9; ctx.stroke();
+    ctx.fillStyle = "#2a6aa8"; ctx.fillRect(-2.6, -7, 1.4, 2); ctx.fillRect(1.2, -7, 1.4, 2); ctx.fillStyle = "rgba(255,150,170,0.6)"; ctx.fillRect(-3.8, -4.6, 1.6, 0.9); ctx.fillRect(2.2, -4.6, 1.6, 0.9);
+    ctx.fillStyle = "#ffffff"; ctx.save(); ctx.translate(3.5, -12); ctx.rotate(now / 900); for (let k = 0; k < 6; k++) { ctx.rotate(Math.PI / 3); ctx.fillRect(-0.5, 0, 1, 3); } ctx.restore();
+    ctx.save(); ctx.globalCompositeOperation = "lighter"; for (let k = 0; k < 4; k++) { const a = now / 500 + k * 1.57; ctx.fillStyle = "rgba(200,240,255," + (0.5 + 0.4 * Math.sin(now / 150 + k)) + ")"; ctx.fillRect(Math.cos(a) * 12 - 0.8, Math.sin(a) * 9 - 2 - 0.8, 1.6, 1.6); } ctx.restore();
     ctx.restore();
   }
   function draw(now) {
@@ -485,7 +483,7 @@
     sky(["#0c1a2a", "#1e3a5a", "#2a5a80"]);
     for (let i = 0; i < 12; i++) { const x = i * 27 + 6; ctx.fillStyle = lg(x, 0, x, 30, ["rgba(200,235,255,0.9)", "rgba(120,190,240,0.2)"]); ctx.beginPath(); ctx.moveTo(x - 5, 0); ctx.lineTo(x, 18 + (i * 37) % 24); ctx.lineTo(x + 5, 0); ctx.fill(); }
     const cs = Math.floor(Math.min((W - 16) / GW, (H - 60) / GH)), ox = (W - cs * GW) / 2, oy = 46 + (H - 50 - cs * GH) / 2;
-    txt((lang === "ja" ? "ステージ " : "Stage ") + (stg + 1), W / 2, 18, 16, "#bfefff"); txt(t().opt + " " + opt + (lang === "ja" ? " 手" : " moves"), W / 2, 38, 12, "#d0e8f8", 700);
+    txt((lang === "ja" ? "ステージ " : "Stage ") + (stg + 1) + "/" + STAGES, W / 2, 18, 16, "#bfefff"); txt(t().opt + " " + opt + (lang === "ja" ? " 手" : " moves"), W / 2, 38, 12, "#d0e8f8", 700);
     ctx.fillStyle = lg(ox - 6, oy - 6, ox + cs * GW, oy + cs * GH, ["#4a7aa0", "#1e3a5a"]); ctx.fillRect(ox - 6, oy - 6, cs * GW + 12, cs * GH + 12);
     for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
       const X = ox + x * cs, Y = oy + y * cs, v = (x * 7 + y * 13) % 4;
@@ -500,14 +498,54 @@
     if (anim) { ctx.fillStyle = "rgba(255,255,255,0.6)"; for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.arc(ox + dx * cs + cs / 2 + (Math.random() - 0.5) * cs * 0.6, oy + dy * cs + cs * 0.8, 1.5, 0, 7); ctx.fill(); } }
     penguin(ox + dx * cs + cs / 2, oy + dy * cs + cs / 2, cs / 30, now);
     vignette(0.35);
-    if (clearT > 0) txt(t().clear, W / 2, H / 2, 32, "#ffd36a");
+    if (clearT > 0 && !endAt) txt(t().clear, W / 2, H / 2, 32, "#ffd36a");
+    if (endAt) temple(now);
   }
+  // 氷の神殿：氷の玉座で待つ氷の女王のもとへ妖精が飛んでいく
+  function temple(now) {
+    const e = (performance.now() - endAt) / 1000; ctx.save(); ctx.globalAlpha = Math.min(1, e / 0.8);
+    ctx.fillStyle = lg(0, 0, 0, H, ["#0a1a3a", "#1a4a7a", "#7ac0e8"]); ctx.fillRect(0, 0, W, H);
+    for (let i = 0; i < 3; i++) { ctx.strokeStyle = "rgba(140,255,220," + (0.2 + 0.08 * Math.sin(now / 900 + i)) + ")"; ctx.lineWidth = 16; ctx.beginPath(); for (let x = 0; x <= W; x += 20) { const y = 40 + i * 18 + Math.sin(x * 0.02 + now / 1400 + i) * 12; x ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke(); }
+    const fy = H * 0.78;
+    // 氷の柱
+    [30, 80, W - 80, W - 30].forEach((x, i) => { const h = 240 - (i % 2) * 40; ctx.fillStyle = lg(x - 14, 0, x + 14, 0, ["rgba(150,210,250,0.9)", "rgba(240,252,255,0.95)", "rgba(110,180,230,0.9)"]); ctx.fillRect(x - 13, fy - h, 26, h); ctx.beginPath(); ctx.moveTo(x - 17, fy - h); ctx.lineTo(x, fy - h - 30); ctx.lineTo(x + 17, fy - h); ctx.fill(); glow(x, fy - h - 10, 20, "rgba(200,240,255,1)", 0.7); });
+    // 氷の玉座
+    ctx.fillStyle = lg(0, fy - 170, 0, fy, ["rgba(220,248,255,0.95)", "rgba(120,190,235,0.95)"]); ctx.beginPath(); ctx.moveTo(W / 2 - 46, fy); ctx.lineTo(W / 2 - 46, fy - 90); ctx.lineTo(W / 2 - 30, fy - 150); ctx.lineTo(W / 2 - 14, fy - 120); ctx.lineTo(W / 2, fy - 175); ctx.lineTo(W / 2 + 14, fy - 120); ctx.lineTo(W / 2 + 30, fy - 150); ctx.lineTo(W / 2 + 46, fy - 90); ctx.lineTo(W / 2 + 46, fy); ctx.fill(); ctx.strokeStyle = "rgba(255,255,255,0.8)"; ctx.lineWidth = 1.5; ctx.stroke();
+    glow(W / 2, fy - 80, 120, "rgba(190,235,255,1)", 0.6 + 0.15 * Math.sin(now / 400));
+    // 床
+    ctx.fillStyle = lg(0, fy, 0, H, ["#e8f8ff", "#8ac0e0"]); ctx.fillRect(0, fy, W, H - fy); ctx.fillStyle = "rgba(255,255,255,0.6)"; for (let i = 0; i < 6; i++) ctx.fillRect(i * 55 + 10, fy + 8 + (i % 2) * 10, 30, 1.5);
+    // 氷の女王
+    iceQueen(W / 2, fy, now, e);
+    // 妖精が女王のもとへ
+    const k = Math.min(1, e / 2), ez = k * k * (3 - 2 * k); penguin(30 + (W / 2 - 60) * ez, fy - 40 - Math.sin(k * Math.PI) * 50, 1.3, now);
+    ctx.fillStyle = "rgba(255,255,255,0.85)"; for (let i = 0; i < 30; i++) ctx.fillRect(((i * 47 + Math.sin(now / 700 + i) * 10) % W + W) % W, (i * 61 + now / 25) % H, 2, 2);
+    if (e > 2) { ctx.save(); ctx.globalCompositeOperation = "lighter"; for (let i = 0; i < 18; i++) { const q = ((e - 2) * 0.4 + i / 18) % 1; ctx.fillStyle = "rgba(190,240,255," + Math.sin(q * Math.PI) + ")"; ctx.beginPath(); ctx.arc(W / 2 + Math.sin(i * 2.2 + e) * 90, fy - 30 - q * 200, 2, 0, 7); ctx.fill(); } ctx.restore(); }
+    endTitle(e, t().head, t().endSub, "rgba(120,210,255,1)");
+    ctx.restore();
+  }
+  function iceQueen(cx, fy, now, e) {
+    const sw = Math.sin(now / 600) * 3;
+    ctx.fillStyle = "rgba(120,200,250,0.45)"; ctx.beginPath(); ctx.moveTo(cx - 14, fy - 96); ctx.quadraticCurveTo(cx - 60 + sw, fy - 40, cx - 56 + sw, fy); ctx.lineTo(cx + 56 - sw, fy); ctx.quadraticCurveTo(cx + 60 - sw, fy - 40, cx + 14, fy - 96); ctx.fill();
+    ctx.fillStyle = "#f0fbff"; ctx.beginPath(); ctx.moveTo(cx - 10, fy - 120); ctx.quadraticCurveTo(cx - 26, fy - 90, cx - 22 + sw * 0.5, fy - 58); ctx.lineTo(cx + 22 - sw * 0.5, fy - 58); ctx.quadraticCurveTo(cx + 26, fy - 90, cx + 10, fy - 120); ctx.fill();
+    ctx.fillStyle = lg(0, fy - 74, 0, fy, ["#ffffff", "#a8dcf8"]); ctx.beginPath(); ctx.moveTo(cx - 11, fy - 74); ctx.lineTo(cx + 11, fy - 74); ctx.quadraticCurveTo(cx + 30, fy - 30, cx + 40, fy); ctx.lineTo(cx - 40, fy); ctx.quadraticCurveTo(cx - 30, fy - 30, cx - 11, fy - 74); ctx.fill(); ctx.strokeStyle = "rgba(60,120,180,0.6)"; ctx.lineWidth = 1; ctx.stroke();
+    ctx.strokeStyle = "rgba(255,255,255,0.9)"; for (let i = -3; i <= 3; i++) { ctx.beginPath(); ctx.moveTo(cx + i * 9, fy - 2); ctx.quadraticCurveTo(cx + i * 6, fy - 30, cx + i * 2, fy - 70); ctx.stroke(); }
+    ctx.fillStyle = lg(0, fy - 100, 0, fy - 72, ["#c8ecff", "#7ac0ec"]); ctx.fillRect(cx - 10, fy - 98, 20, 26); ctx.fillStyle = "#e8f8ff"; ctx.fillRect(cx - 11, fy - 76, 22, 3);
+    const up = e > 2.2 ? Math.min(1, (e - 2.2) * 2) : 0;
+    ctx.strokeStyle = "#f8e8e0"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx - 9, fy - 94); ctx.lineTo(cx - 16, fy - 76); ctx.moveTo(cx + 9, fy - 94); ctx.lineTo(cx + 16 + up * 4, fy - 76 - up * 30); ctx.stroke();
+    ctx.strokeStyle = "#cfefff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx - 17, fy - 100); ctx.lineTo(cx - 17, fy - 30); ctx.stroke(); glow(cx - 17, fy - 104, 16, "rgba(200,245,255,1)", 0.9); ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.moveTo(cx - 17, fy - 114); ctx.lineTo(cx - 12, fy - 104); ctx.lineTo(cx - 17, fy - 96); ctx.lineTo(cx - 22, fy - 104); ctx.fill();
+    ctx.fillStyle = "#fde8e0"; ctx.beginPath(); ctx.arc(cx, fy - 108, 9, 0, 7); ctx.fill();
+    ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(cx, fy - 111, 9.5, Math.PI, 0); ctx.fill(); ctx.fillRect(cx - 9.5, fy - 111, 3, 12); ctx.fillRect(cx + 6.5, fy - 111, 3, 12);
+    ctx.fillStyle = "#2a7ac8"; ctx.fillRect(cx - 4.5, fy - 108, 2, 2.5); ctx.fillRect(cx + 2.5, fy - 108, 2, 2.5); ctx.strokeStyle = "#d88a8a"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, fy - 104, 2, 0.2, Math.PI - 0.2); ctx.stroke();
+    const cy = fy - 120; glow(cx, cy - 4, 16, "rgba(220,250,255,1)", 0.9); ctx.fillStyle = lg(0, cy - 12, 0, cy, ["#ffffff", "#8ad8ff"]); ctx.beginPath(); ctx.moveTo(cx - 9, cy); ctx.lineTo(cx - 10, cy - 8); ctx.lineTo(cx - 5, cy - 4); ctx.lineTo(cx, cy - 12); ctx.lineTo(cx + 5, cy - 4); ctx.lineTo(cx + 10, cy - 8); ctx.lineTo(cx + 9, cy); ctx.fill(); ctx.fillStyle = "#5ad0ff"; ctx.beginPath(); ctx.arc(cx, cy - 3, 1.6, 0, 7); ctx.fill();
+  }
+  function endTitle(e, a, b, col) { const sc = Math.min(1, Math.max(0, (e - 0.5) / 0.4)), bo = sc < 1 ? 1 + Math.sin(sc * Math.PI) * 0.2 : 1; ctx.save(); ctx.translate(W / 2, 64); ctx.scale(sc * bo, sc * bo); ctx.globalAlpha *= sc; ctx.font = "900 28px sans-serif"; const fs = Math.min(28, 28 * (W - 24) / ctx.measureText(a).width); ctx.shadowColor = col; ctx.shadowBlur = 18; txt(a, 0, 0, fs, "#fffbe0", 900); ctx.shadowBlur = 0; ctx.restore(); if (e > 1) { ctx.save(); ctx.globalAlpha *= Math.min(1, e - 1); txt(b, W / 2, 98, 14, "#ffffff", 700); ctx.restore(); } }
+
   let sx = 0, sy = 0;
   function onDown(p) { sx = p.x; sy = p.y; }
   function onUp(e) { const p = toLogical(cv, e, W, H), dx = p.x - sx, dy = p.y - sy; if (Math.hypot(dx, dy) < 18) return; if (Math.abs(dx) > Math.abs(dy)) go(dx > 0 ? 1 : -1, 0); else go(0, dy > 0 ? 1 : -1); }
-  function onPad(d) { const m = { l: [-1, 0], r: [1, 0], u: [0, -1], d: [0, 1] }[d.d]; if (m) go(m[0], m[1]); if (d.k === "redo") retry(); }
+  function onPad(d) { const m = { l: [-1, 0], r: [1, 0], u: [0, -1], d: [0, 1] }[d.d]; if (m) go(m[0], m[1]); if (d.k === "redo") retry(); if (d.k === "end") askEnd(); }
   function gameKey(e) { const m = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], KeyA: [-1, 0], KeyD: [1, 0], KeyW: [0, -1], KeyS: [0, 1] }[e.code]; if (m) { e.preventDefault(); go(m[0], m[1]); } if (e.code === "KeyR") { e.preventDefault(); retry(); } }
-  function resultInfo() { return { head: t().head, score, unit: t().unit, rank: rankOf(score), detail: t().detail(total) }; }
+  function resultInfo() { return { head: cleared >= STAGES ? t().head : t().headEnd, score, unit: t().unit, rank: rankOf(score), detail: t().detail(total, cleared) }; }
 
 
   /* ===== ランキング（上位10名）・セーブ／ロード（1つ） ===== */
@@ -771,14 +809,14 @@
   $("lang").addEventListener("change", () => { if ($("rkmodal").classList.contains("show")) rkModalFill(); });
 
   /* ===== セーブ／ロード用（自動生成） ===== */
-  function __snapVars() { return { sparks: sparks, texts: texts, quake: quake, stg: stg, rock: rock, sx0: sx0, sy0: sy0, gx: gx, gy: gy, px: px, py: py, opt: opt, moves: moves, total: total, score: score, anim: anim, clearT: clearT, sx: sx, sy: sy }; }
-  function __snapRestore(o) { if ("sparks" in o) sparks = o.sparks; if ("texts" in o) texts = o.texts; if ("quake" in o) quake = o.quake; if ("stg" in o) stg = o.stg; if ("rock" in o) rock = o.rock; if ("sx0" in o) sx0 = o.sx0; if ("sy0" in o) sy0 = o.sy0; if ("gx" in o) gx = o.gx; if ("gy" in o) gy = o.gy; if ("px" in o) px = o.px; if ("py" in o) py = o.py; if ("opt" in o) opt = o.opt; if ("moves" in o) moves = o.moves; if ("total" in o) total = o.total; if ("score" in o) score = o.score; if ("anim" in o) anim = o.anim; if ("clearT" in o) clearT = o.clearT; if ("sx" in o) sx = o.sx; if ("sy" in o) sy = o.sy; }
+  function __snapVars() { return { sparks: sparks, texts: texts, quake: quake, stg: stg, rock: rock, sx0: sx0, sy0: sy0, gx: gx, gy: gy, px: px, py: py, opt: opt, moves: moves, total: total, score: score, anim: anim, clearT: clearT, sx: sx, sy: sy, endT: endT, cleared: cleared }; }
+  function __snapRestore(o) { if ("sparks" in o) sparks = o.sparks; if ("texts" in o) texts = o.texts; if ("quake" in o) quake = o.quake; if ("stg" in o) stg = o.stg; if ("rock" in o) rock = o.rock; if ("sx0" in o) sx0 = o.sx0; if ("sy0" in o) sy0 = o.sy0; if ("gx" in o) gx = o.gx; if ("gy" in o) gy = o.gy; if ("px" in o) px = o.px; if ("py" in o) py = o.py; if ("opt" in o) opt = o.opt; if ("moves" in o) moves = o.moves; if ("total" in o) total = o.total; if ("score" in o) score = o.score; if ("anim" in o) anim = o.anim; if ("clearT" in o) clearT = o.clearT; if ("sx" in o) sx = o.sx; if ("sy" in o) sy = o.sy; if ("endT" in o) endT = o.endT; if ("cleared" in o) cleared = o.cleared; }
   function __snapReg() { const r = {}; try { r["rnd"] = rnd; } catch (e) {} try { r["shuffle"] = shuffle; } catch (e) {} try { r["esc"] = esc; } catch (e) {} try { r["t"] = t; } catch (e) {} try { r["clamp"] = clamp; } catch (e) {} try { r["endDrag"] = endDrag; } catch (e) {} try { r["RANKS"] = RANKS; } catch (e) {} try { r["GW"] = GW; } catch (e) {} try { r["GH"] = GH; } catch (e) {} try { r["STAGES"] = STAGES; } catch (e) {} try { r["PENG"] = PENG; } catch (e) {} try { r["isRock"] = isRock; } catch (e) {} try { r["stamp"] = stamp; } catch (e) {} return r; }
   function __snapMut() { const r = {};  return r; }
   function __snapCls() { return {  }; }
-  const __snapTsKind = {};
-  function __snapTsGet() { const o = {};  return o; }
-  function __snapTsSet(o) {  }
+  const __snapTsKind = {"endAt":"perf"};
+  function __snapTsGet() { const o = {}; o.endAt = endAt; return o; }
+  function __snapTsSet(o) { if ("endAt" in o) endAt = o.endAt; }
   const __snapDeep = [];
   /* ===== 起動と操作 ===== */
   lang = store.get(KEY + "-lang") || ((navigator.language || "ja").startsWith("ja") ? "ja" : "en");

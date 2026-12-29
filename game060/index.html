@@ -68,7 +68,7 @@
   .stage { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; touch-action: none; }
   #cv:focus, #cv:focus-visible { outline: none; }
   #cv { display: block; border-radius: 10px; touch-action: none; box-shadow: 0 0 0 3px var(--panel2), 0 0 20px rgba(0,0,0,0.6); }
-  .pads { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; flex: none; }
+  .pads { display: grid; grid-template-columns: 1fr; gap: 10px; width: 100%; flex: none; }
   .pads .btn { height: 48px; font-size: 22px; }
   @media (max-height: 700px) {
     .hint { display: none; }
@@ -148,6 +148,7 @@
 
   <div class="arena" id="arena">
     <div class="stage" id="stg"><canvas id="cv" tabindex="-1"></canvas></div>
+    <div class="pads"><button class="btn" data-k="end" data-i18n="endBtn" type="button" aria-label="end" style="font-size:15px">終了</button></div>
     <button class="overlay" id="overlay" type="button"><span class="big" id="ovBig"></span><span class="small" id="ovSmall"></span></button>
   </div>
   <p class="hint" id="hint" data-i18n="hint"></p>
@@ -420,25 +421,25 @@
   const HPAL = { h: "#d8a030", f: "#f2c9a0", e: "#201010", a: "#c0c8d8", b: "#2f6fd6", y: "#f0d050", k: "#6a3a1a", n: "#5a3414" };
   const KEY = "aqueduct";
   const TITLE = { ja: "水路の<span>魔法陣</span>", en: "Aqueduct <span>Runes</span>" };
-  const RANKS = [400, 650, 850, 950];
-  const SIZES = [[4, 4], [5, 5], [5, 6], [6, 6], [6, 7]];
+  const RANKS = [3500, 7500, 11500, 15500];
+  const STAGES = 100, SIZES = Array.from({ length: STAGES }, (_, i) => { const w = Math.min(7, 4 + Math.floor(i / 25)), h = Math.min(8, w + Math.floor((i % 25) / 10)); return [w, h]; }); // 全100ステージ（だんだん大きく）
   const T = {
     ja: { best: "ハイスコア", l1: "スコア", l2: "ステージ", l3: "タイム",
       hint: "タップした水路が右に回る。全部の水路に水を流そう",
-      startSub: "枯れた魔法陣に、泉の水をよみがえらせよう！\n水路のマスをタップすると、右に90度回る。\nまん中の泉から、すべての水路に水がつながれば完成。\n（つながった水路は青く光る）\n早く完成させるほど高得点。全5ステージ。",
-      head: "すべての魔法陣がよみがえった！", unit: "点", sec: "秒", clear: "完成！",
-      detail: (s, n) => "合計タイム " + s + " 秒・回した回数 " + n + " 回",
+      startSub: "枯れた魔法陣に、泉の水をよみがえらせよう！\n水路のマスをタップすると、右に90度回る。\nまん中の泉から、すべての水路に水がつながれば完成。\n（つながった水路は青く光る）\n早く完成させるほど高得点。全100ステージ、だんだん大きくなる。\n「終了」でそこまでの得点で終われる。",
+      head: "水の神殿の噴水ショー！", endSub: "全100の魔法陣がよみがえった", headEnd: "ここで終了", endBtn: "終了", endAsk: "もう一度押すと終了", unit: "点", sec: "秒", clear: "完成！",
+      detail: (s, n, c) => c + " ステージ完成・合計タイム " + s + " 秒・回した回数 " + n + " 回",
       ranks: ["水くみ見習い", "水路の職人", "泉の守り手", "水の魔導士", "大いなる水の賢者"] },
     en: { best: "High score", l1: "Score", l2: "Stage", l3: "Time",
       hint: "Tap a channel to rotate it right. Get water flowing through every channel",
-      startSub: "Bring the spring water back to the dried-up magic circle!\nTap a channel tile to rotate it 90° to the right.\nWhen water from the central spring reaches every channel, it's complete.\n(Connected channels glow blue.)\nFinish faster for more points. 5 stages.",
-      head: "All magic circles restored!", unit: "pts", sec: "s", clear: "Complete!",
-      detail: (s, n) => "Total time " + s + " s · " + n + " rotations",
+      startSub: "Bring the spring water back to the dried-up magic circle!\nTap a channel tile to rotate it 90° to the right.\nWhen water from the central spring reaches every channel, it's complete.\n(Connected channels glow blue.)\nFinish faster for more points. 100 stages that grow bigger.\n\"End\" finishes with the points you have so far.",
+      head: "Fountain show at the Water Temple!", endSub: "All 100 magic circles restored", headEnd: "Game ended", endBtn: "End", endAsk: "Press again to end", unit: "pts", sec: "s", clear: "Complete!",
+      detail: (s, n, c) => c + " stages · total time " + s + " s · " + n + " rotations",
       ranks: ["Water Carrier", "Channel Builder", "Spring Keeper", "Water Mage", "Great Sage of Water"] }
   };
   const DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];
   let best = Number(store.get(KEY + "-best")) || 0;
-  let stg = 0, gw = 0, gh = 0, tiles = [], src = 0, wet = [], tm = 0, stT = 0, score = 0, taps = 0, clearT = 0, spin = [];
+  let stg = 0, gw = 0, gh = 0, tiles = [], src = 0, wet = [], tm = 0, stT = 0, score = 0, taps = 0, clearT = 0, spin = [], endT = 0, cleared = 0, endAt = 0;
   const rot = (m, r) => { let o = 0; for (let d = 0; d < 4; d++) if (m & (1 << d)) o |= 1 << ((d + r) % 4); return o; };
   function gen() {
     [gw, gh] = SIZES[stg]; const N = gw * gh; const mask = Array(N).fill(0); src = Math.floor(gh / 2) * gw + Math.floor(gw / 2);
@@ -451,18 +452,21 @@
   }
   function cm(i) { return rot(tiles[i].m, tiles[i].r); }
   function flow() { const N = gw * gh; wet = Array(N).fill(false); const st = [src]; wet[src] = true; while (st.length) { const c = st.pop(), x = c % gw, y = (c / gw) | 0, m = cm(c); for (let d = 0; d < 4; d++) { if (!(m & (1 << d))) continue; const nx = x + DX[d], ny = y + DY[d]; if (nx < 0 || ny < 0 || nx >= gw || ny >= gh) continue; const n = ny * gw + nx; if (!wet[n] && (cm(n) & (1 << ((d + 2) % 4)))) { wet[n] = true; st.push(n); } } } }
-  function init() { stg = 0; tm = 0; score = 0; taps = 0; gen(); sparks = []; texts = []; }
-  function drawStats() { stat(score, (stg + 1) + " / " + SIZES.length, Math.floor(tm) + t().sec); }
+  function init() { stg = 0; tm = 0; score = 0; taps = 0; endT = 0; cleared = 0; endAt = 0; gen(); sparks = []; texts = []; }
+  function drawStats() { stat(score, (stg + 1) + "/" + SIZES.length, Math.floor(tm) + t().sec); }
   function geo() { const cs = Math.floor(Math.min((W - 20) / gw, (H - 70) / gh)); return { cs, ox: (W - cs * gw) / 2, oy: 44 + (H - 54 - cs * gh) / 2 }; }
   function tap(i) {
     if (state !== "play" || clearT > 0 || i < 0) return;
     tiles[i].r = (tiles[i].r + 1) % 4; spin[i] = 1; taps++; flow();
-    if (wet.every(Boolean)) { const pts = Math.max(50, 200 - Math.floor(stT) * 3); score += pts; clearT = 1.6; const g = geo(); puff(g.ox + (src % gw) * g.cs + g.cs / 2, g.oy + ((src / gw) | 0) * g.cs + g.cs / 2, "#5ad0ff", 30, 180); pop(W / 2, 30, t().clear + " +" + pts, "#ffd36a"); }
+    if (wet.every(Boolean)) { const pts = Math.max(50, 200 - Math.floor(stT) * 3); score += pts; cleared++; clearT = 1.6; const g = geo(); puff(g.ox + (src % gw) * g.cs + g.cs / 2, g.oy + ((src / gw) | 0) * g.cs + g.cs / 2, "#5ad0ff", 30, 180); pop(W / 2, 30, t().clear + " +" + pts, "#ffd36a"); }
     drawStats();
   }
+  function askEnd() { if (state !== "play") return; if (endT > 0) { endT = 0; over(200); return; } endT = 2.5; pop(W / 2, H / 2 + 40, t().endAsk, "#ffb4a0"); }
+  function onPad(d) { if (d.k === "end") askEnd(); }
   function update(dt) {
+    if (endT > 0) endT -= dt;
     spin = spin.map((s) => Math.max(0, s - dt * 8));
-    if (clearT > 0) { clearT -= dt; if (clearT <= 0) { stg++; if (stg >= SIZES.length) { stg = SIZES.length - 1; over(200); return; } gen(); } drawStats(); return; }
+    if (clearT > 0) { clearT -= dt; if (clearT <= 0) { stg++; if (stg >= SIZES.length) { stg = SIZES.length - 1; drawStats(); endAt = performance.now(); over(6200); return; } gen(); } drawStats(); return; }
     tm += dt; stT += dt; drawStats();
   }
   function draw(now) {
@@ -470,7 +474,7 @@
     ctx.fillStyle = "#3a3420"; ctx.fillRect(0, 0, W, H);
     for (let i = 0; i < 60; i++) { ctx.fillStyle = i % 3 ? "rgba(90,100,40,0.5)" : "rgba(140,110,60,0.4)"; ctx.fillRect((i * 53) % W, (i * 37) % H, 3 + i % 4, 2 + i % 3); }
     const { cs, ox, oy } = geo();
-    txt((lang === "ja" ? "ステージ " : "Stage ") + (stg + 1), W / 2, 18, 16, "#ffe0a0");
+    txt((lang === "ja" ? "ステージ " : "Stage ") + (stg + 1) + "/" + SIZES.length, W / 2, 18, 16, "#ffe0a0");
     ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.fillRect(ox + 4, oy + 4, cs * gw, cs * gh);
     for (let i = 0; i < gw * gh; i++) {
       const x = ox + (i % gw) * cs, y = oy + ((i / gw) | 0) * cs, m = cm(i);
@@ -485,12 +489,41 @@
     }
     ctx.fillStyle = lg(0, 0, W, H, ["rgba(255,200,110,0.18)", "rgba(0,0,0,0)", "rgba(30,20,0,0.25)"]); ctx.fillRect(0, 0, W, H); vignette(0.35);
     if (kbd && state === "play") { ctx.strokeStyle = "#ffd36a"; ctx.lineWidth = 2; ctx.strokeRect(ox + (cur % gw) * cs + 2, oy + ((cur / gw) | 0) * cs + 2, cs - 4, cs - 4); }
-    if (clearT > 0) txt(t().clear, W / 2, H / 2, 32, "#ffd36a");
+    if (clearT > 0 && !endAt) txt(t().clear, W / 2, H / 2, 32, "#ffd36a");
+    if (endAt) fountain(now);
   }
+  // 100ステージ完成：水の神殿で噴水ショーが始まる
+  function fountain(now) {
+    const e = (performance.now() - endAt) / 1000; ctx.save(); ctx.globalAlpha = Math.min(1, e / 0.8);
+    ctx.fillStyle = lg(0, 0, 0, H, ["#0a1430", "#1a3a6a", "#3a6aa0"]); ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#fff"; for (let i = 0; i < 30; i++) ctx.fillRect((i * 67) % W, (i * 31) % 150, 1.5, 1.5);
+    const fy = H * 0.8;
+    // 神殿（屋根と柱）
+    ctx.fillStyle = lg(0, 90, 0, fy, ["#e8eef8", "#9aaec8"]); ctx.beginPath(); ctx.moveTo(10, 140); ctx.lineTo(W / 2, 84); ctx.lineTo(W - 10, 140); ctx.fill(); ctx.fillRect(14, 140, W - 28, 12);
+    for (let i = 0; i < 6; i++) { const x = 28 + i * ((W - 56) / 5); ctx.fillStyle = lg(x - 9, 0, x + 9, 0, ["#a8b8d0", "#f4f8ff", "#98a8c0"]); ctx.fillRect(x - 8, 152, 16, fy - 152); ctx.fillStyle = "#c8d4e8"; ctx.fillRect(x - 11, 152, 22, 6); ctx.fillRect(x - 11, fy - 6, 22, 6); }
+    ctx.fillStyle = "rgba(20,40,80,0.45)"; ctx.fillRect(14, 158, W - 28, fy - 158);
+    glow(W / 2, 118, 18, "rgba(120,220,255,1)", 0.9); ctx.fillStyle = "#bff0ff"; ctx.beginPath(); ctx.arc(W / 2, 118, 6, 0, 7); ctx.fill();
+    // 噴水の池
+    ctx.fillStyle = "#8a9ab8"; ctx.beginPath(); ctx.ellipse(W / 2, fy, 120, 22, 0, 0, 7); ctx.fill(); ctx.fillStyle = lg(0, fy - 16, 0, fy + 16, ["#5ac8f0", "#1a6aa8"]); ctx.beginPath(); ctx.ellipse(W / 2, fy, 110, 17, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = lg(0, fy, 0, H, ["#6a7a98", "#2a3450"]); ctx.fillRect(0, fy + 18, W, H - fy - 18);
+    // 水の柱（時間とともに形が変わる）
+    ctx.save(); ctx.globalCompositeOperation = "lighter";
+    const show = Math.max(0, e - 0.6), jets = 7;
+    for (let j = 0; j < jets; j++) { const jx = W / 2 + (j - 3) * 30, pat = Math.floor(show / 1.2) % 3, hgt = (pat === 0 ? 0.5 + 0.5 * Math.sin(show * 3 + j * 0.9) : pat === 1 ? 1 - Math.abs(j - 3) / 4 : 0.3 + (Math.abs(j - 3) / 3) * 0.7) * 190 * Math.min(1, show * 1.5), hue = (j * 50 + now / 10) % 360;
+      if (hgt < 4) continue; const g = ctx.createLinearGradient(0, fy - hgt, 0, fy); g.addColorStop(0, "hsla(" + hue + ",100%,85%,0.95)"); g.addColorStop(1, "hsla(" + hue + ",90%,60%,0.25)"); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(jx - 5, fy); ctx.quadraticCurveTo(jx - 2.5, fy - hgt * 0.6, jx, fy - hgt); ctx.quadraticCurveTo(jx + 2.5, fy - hgt * 0.6, jx + 5, fy); ctx.fill();
+      for (let k = 0; k < 8; k++) { const q = ((now / 700 + k / 8 + j * 0.13) % 1), dx = (k % 2 ? 1 : -1) * q * 18, dy = -hgt + q * q * hgt * 0.8; ctx.fillStyle = "hsla(" + hue + ",100%,88%," + (1 - q) + ")"; ctx.beginPath(); ctx.arc(jx + dx, fy + dy, 1.8, 0, 7); ctx.fill(); }
+      glow(jx, fy - hgt, 12, "hsla(" + hue + ",100%,75%,1)", 0.8); }
+    if (show > 1.5) { ctx.globalAlpha = Math.min(0.5, (show - 1.5) * 0.4); for (let r = 0; r < 6; r++) { ctx.strokeStyle = "hsl(" + r * 55 + ",100%,65%)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(W / 2, fy, 150 - r * 4, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke(); } }
+    ctx.restore();
+    endTitle(e, t().head, t().endSub, "rgba(90,200,255,1)");
+    ctx.restore();
+  }
+  function endTitle(e, a, b, col) { const sc = Math.min(1, Math.max(0, (e - 0.5) / 0.4)), bo = sc < 1 ? 1 + Math.sin(sc * Math.PI) * 0.2 : 1; ctx.save(); ctx.translate(W / 2, 64); ctx.scale(sc * bo, sc * bo); ctx.globalAlpha *= sc; ctx.font = "900 28px sans-serif"; const fs = Math.min(28, 28 * (W - 24) / ctx.measureText(a).width); ctx.shadowColor = col; ctx.shadowBlur = 18; txt(a, 0, 0, fs, "#fffbe0", 900); ctx.shadowBlur = 0; ctx.restore(); if (e > 1) { ctx.save(); ctx.globalAlpha *= Math.min(1, e - 1); txt(b, W / 2, 98, 14, "#ffffff", 700); ctx.restore(); } }
+
   function onDown(p) { kbd = false; const { cs, ox, oy } = geo(), cx = Math.floor((p.x - ox) / cs), cy = Math.floor((p.y - oy) / cs); tap(cx >= 0 && cy >= 0 && cx < gw && cy < gh ? cy * gw + cx : -1); }
   let cur = 0, kbd = false;
   function gameKey(e) { kbd = true; const mv = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.code]; if (mv) { e.preventDefault(); const x = clamp(cur % gw + mv[0], 0, gw - 1), y = clamp(((cur / gw) | 0) + mv[1], 0, gh - 1); cur = y * gw + x; } if (e.code === "Space" || e.code === "Enter") { e.preventDefault(); tap(cur); } }
-  function resultInfo() { return { head: t().head, score, unit: t().unit, rank: rankOf(score), detail: t().detail(Math.floor(tm), taps) }; }
+  function resultInfo() { return { head: cleared >= SIZES.length ? t().head : t().headEnd, score, unit: t().unit, rank: rankOf(score), detail: t().detail(Math.floor(tm), taps, cleared) }; }
 
 
   /* ===== ランキング（上位10名）・セーブ／ロード（1つ） ===== */
@@ -754,14 +787,14 @@
   $("lang").addEventListener("change", () => { if ($("rkmodal").classList.contains("show")) rkModalFill(); });
 
   /* ===== セーブ／ロード用（自動生成） ===== */
-  function __snapVars() { return { sparks: sparks, texts: texts, quake: quake, stg: stg, gw: gw, gh: gh, tiles: tiles, src: src, wet: wet, tm: tm, stT: stT, score: score, taps: taps, clearT: clearT, spin: spin, cur: cur, kbd: kbd }; }
-  function __snapRestore(o) { if ("sparks" in o) sparks = o.sparks; if ("texts" in o) texts = o.texts; if ("quake" in o) quake = o.quake; if ("stg" in o) stg = o.stg; if ("gw" in o) gw = o.gw; if ("gh" in o) gh = o.gh; if ("tiles" in o) tiles = o.tiles; if ("src" in o) src = o.src; if ("wet" in o) wet = o.wet; if ("tm" in o) tm = o.tm; if ("stT" in o) stT = o.stT; if ("score" in o) score = o.score; if ("taps" in o) taps = o.taps; if ("clearT" in o) clearT = o.clearT; if ("spin" in o) spin = o.spin; if ("cur" in o) cur = o.cur; if ("kbd" in o) kbd = o.kbd; }
+  function __snapVars() { return { endT: endT, cleared: cleared, sparks: sparks, texts: texts, quake: quake, stg: stg, gw: gw, gh: gh, tiles: tiles, src: src, wet: wet, tm: tm, stT: stT, score: score, taps: taps, clearT: clearT, spin: spin, cur: cur, kbd: kbd }; }
+  function __snapRestore(o) { if ("endT" in o) endT = o.endT; if ("cleared" in o) cleared = o.cleared; if ("sparks" in o) sparks = o.sparks; if ("texts" in o) texts = o.texts; if ("quake" in o) quake = o.quake; if ("stg" in o) stg = o.stg; if ("gw" in o) gw = o.gw; if ("gh" in o) gh = o.gh; if ("tiles" in o) tiles = o.tiles; if ("src" in o) src = o.src; if ("wet" in o) wet = o.wet; if ("tm" in o) tm = o.tm; if ("stT" in o) stT = o.stT; if ("score" in o) score = o.score; if ("taps" in o) taps = o.taps; if ("clearT" in o) clearT = o.clearT; if ("spin" in o) spin = o.spin; if ("cur" in o) cur = o.cur; if ("kbd" in o) kbd = o.kbd; }
   function __snapReg() { const r = {}; try { r["rnd"] = rnd; } catch (e) {} try { r["shuffle"] = shuffle; } catch (e) {} try { r["esc"] = esc; } catch (e) {} try { r["t"] = t; } catch (e) {} try { r["clamp"] = clamp; } catch (e) {} try { r["endDrag"] = endDrag; } catch (e) {} try { r["RANKS"] = RANKS; } catch (e) {} try { r["SIZES"] = SIZES; } catch (e) {} try { r["DX"] = DX; } catch (e) {} try { r["DY"] = DY; } catch (e) {} try { r["rot"] = rot; } catch (e) {} try { r["stamp"] = stamp; } catch (e) {} return r; }
   function __snapMut() { const r = {};  return r; }
   function __snapCls() { return {  }; }
-  const __snapTsKind = {};
-  function __snapTsGet() { const o = {};  return o; }
-  function __snapTsSet(o) {  }
+  const __snapTsKind = {"endAt":"perf"};
+  function __snapTsGet() { const o = {}; o.endAt = endAt; return o; }
+  function __snapTsSet(o) { if ("endAt" in o) endAt = o.endAt; }
   const __snapDeep = [];
   /* ===== 起動と操作 ===== */
   lang = store.get(KEY + "-lang") || ((navigator.language || "ja").startsWith("ja") ? "ja" : "en");

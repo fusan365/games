@@ -428,30 +428,30 @@
       hint: "タップで床を調べる。長押し、または🚩モードで罠に旗を立てる",
       startSub: "盗賊がダンジョンの床にかくされた罠を見つけだす！\n床をタップして調べると、まわり8マスにある罠の数がわかる。\n罠だと思うところには長押し（または🚩モード）で旗を立てよう。\n罠を踏まずに、罠以外の床をすべて調べればクリア！\n早くクリアするほど高得点。",
       head: "ダンジョン制覇！", headBad: "罠を踏んでしまった…", unit: "点", sec: "秒",
-      dig: "⛏ 調べる", flag: "🚩 旗",
+      dig: "⛏ 調べる", flag: "🚩 旗", clear: "ダンジョン制覇！",
       detail: (ok, s, n) => ok ? "クリアタイム " + s + " 秒" : "調べた床 " + n + " マス",
       ranks: ["罠にかかる新米", "用心深い冒険者", "罠見破りの盗賊", "ダンジョンの達人", "伝説の罠師"] },
     en: { best: "High score", l1: "Score", l2: "Time", l3: "Traps left",
       hint: "Tap to check a tile. Long-press, or use 🚩 mode, to flag a trap",
       startSub: "A thief searches the dungeon floor for hidden traps!\nTap a tile to check it — it shows how many traps are in the 8 tiles around it.\nLong-press (or use 🚩 mode) to flag tiles you think are traps.\nCheck every safe tile without stepping on a trap to clear!\nThe faster you clear, the higher your score.",
       head: "Dungeon cleared!", headBad: "You stepped on a trap…", unit: "pts", sec: "s",
-      dig: "⛏ Check", flag: "🚩 Flag",
+      dig: "⛏ Check", flag: "🚩 Flag", clear: "Dungeon Cleared!",
       detail: (ok, s, n) => ok ? "Clear time " + s + " s" : "Tiles checked: " + n,
       ranks: ["Trap-Triggering Rookie", "Careful Adventurer", "Trap-Spotting Thief", "Dungeon Expert", "Legendary Trapmaster"] }
   };
   const NC = ["", "#8ac8ff", "#8af0a0", "#ff8a7a", "#d0a0ff", "#ffc860", "#7af0f0", "#fff", "#ccc"];
   let best = Number(store.get(KEY + "-best")) || 0;
-  let mine = [], open = [], flag = [], num = [], placed = false, mode = "dig", tm = 0, score = 0, won = false, lost = false, opened = 0, cur = 0, boomAt = -1, pressT = 0, pressI = -1, longDone = false;
+  let mine = [], open = [], flag = [], num = [], placed = false, mode = "dig", tm = 0, score = 0, won = false, lost = false, opened = 0, cur = 0, boomAt = -1, pressT = 0, pressI = -1, longDone = false, wonAt = 0;
   const nb = (i) => { const x = i % COLS, y = (i / COLS) | 0, r = []; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy) continue; const nx = x + dx, ny = y + dy; if (nx >= 0 && ny >= 0 && nx < COLS && ny < ROWS) r.push(ny * COLS + nx); } return r; };
   function place(safe) { const ban = new Set([safe, ...nb(safe)]); const cells = shuffle([...Array(COLS * ROWS).keys()].filter((i) => !ban.has(i))); cells.slice(0, MINES).forEach((i) => mine[i] = true); for (let i = 0; i < COLS * ROWS; i++) num[i] = nb(i).filter((j) => mine[j]).length; placed = true; }
-  function init() { mine = Array(COLS * ROWS).fill(false); open = Array(COLS * ROWS).fill(false); flag = Array(COLS * ROWS).fill(false); num = Array(COLS * ROWS).fill(0); placed = false; tm = 0; score = 0; won = false; lost = false; opened = 0; cur = 5 * COLS + 4; boomAt = -1; pressI = -1; setMode("dig"); sparks = []; texts = []; }
+  function init() { mine = Array(COLS * ROWS).fill(false); open = Array(COLS * ROWS).fill(false); flag = Array(COLS * ROWS).fill(false); num = Array(COLS * ROWS).fill(0); placed = false; tm = 0; score = 0; won = false; lost = false; opened = 0; wonAt = 0; cur = 5 * COLS + 4; boomAt = -1; pressI = -1; setMode("dig"); sparks = []; texts = []; }
   function setMode(m) { mode = m; const a = $("bDig"), b = $("bFlag"); if (a) { a.textContent = t().dig; b.textContent = t().flag; a.style.outline = m === "dig" ? "3px solid var(--accent)" : "none"; b.style.outline = m === "flag" ? "3px solid var(--accent)" : "none"; } }
   function drawStats() { stat(score, Math.floor(tm) + t().sec, MINES - flag.filter(Boolean).length); }
   function reveal(i) {
     if (open[i] || flag[i]) return; if (!placed) place(i);
     if (mine[i]) { boomAt = i; lost = true; for (let k = 0; k < mine.length; k++) if (mine[k]) open[k] = true; puff((i % COLS) * CS + CS / 2, OY + ((i / COLS) | 0) * CS + CS / 2, "#ff6a3a", 26, 160); score = opened * 2; drawStats(); over(1200); return; }
     const st = [i]; while (st.length) { const k = st.pop(); if (open[k] || flag[k]) continue; open[k] = true; opened++; if (num[k] === 0) nb(k).forEach((j) => { if (!open[j] && !mine[j]) st.push(j); }); }
-    if (opened === COLS * ROWS - MINES) { won = true; score = Math.max(300, 1000 - Math.floor(tm) * 3); for (let k = 0; k < mine.length; k++) if (mine[k]) flag[k] = true; puff(W / 2, H / 2, "#ffd23a", 40, 200); drawStats(); over(1200); }
+    if (opened === COLS * ROWS - MINES) { won = true; score = Math.max(300, 1000 - Math.floor(tm) * 3); for (let k = 0; k < mine.length; k++) if (mine[k]) flag[k] = true; wonAt = performance.now(); puff(W / 2, H / 2, "#ffd23a", 40, 200); drawStats(); over(2000); } // 2秒間、光に包まれて「ダンジョン制覇！」
   }
   function chord(i) { if (!open[i] || !num[i]) return; const ns = nb(i); if (ns.filter((j) => flag[j]).length === num[i]) ns.forEach((j) => { if (!open[j] && !flag[j] && state === "play") reveal(j); }); }
   function act(i, asFlag) { if (state !== "play" || i < 0) return; if (asFlag) { if (!open[i]) flag[i] = !flag[i]; } else if (open[i]) chord(i); else reveal(i); drawStats(); }
@@ -481,6 +481,20 @@
     rays(W * 0.7, OY - 20, 5, 360, "rgba(255,220,150,1)", 0.09, now, 0.5, Math.PI * 0.6);
     [[6, OY + 90], [W - 6, OY + 250]].forEach(([tx, ty], k) => { const f = 0.8 + 0.2 * Math.sin(now / 90 + k * 3); glow(tx, ty, 60, "rgba(255,160,60,0.55)", f); ctx.fillStyle = "#3a2414"; ctx.fillRect(tx - 2, ty, 4, 12); ctx.fillStyle = "#ffcf60"; ctx.beginPath(); ctx.ellipse(tx, ty - 3 + Math.sin(now / 70 + k) * 1, 3, 6, 0, 0, 7); ctx.fill(); });
     motes(10, now, "rgba(255,220,160,1)", OY, OY + ROWS * CS);
+    if (won && wonAt) { // 全体が光に輝き、ダンジョン制覇の文字
+      const e = (performance.now() - wonAt) / 1000, k = Math.min(1, e / 0.6);
+      ctx.save(); ctx.globalCompositeOperation = "lighter";
+      ctx.fillStyle = "rgba(255,230,150," + (0.35 * k + 0.1 * Math.sin(now / 120)) + ")"; ctx.fillRect(0, 0, W, H);
+      glow(W / 2, OY + ROWS * CS / 2, 80 + 240 * k, "rgba(255,245,200,1)", 0.9 * k);
+      rays(W / 2, OY + ROWS * CS / 2, 16, 420, "rgba(255,240,180,1)", 0.16 * k, now, 6.28, now / 1500);
+      for (let i = 0; i < COLS * ROWS; i++) { if (mine[i]) continue; const x = (i % COLS) * CS, y = OY + ((i / COLS) | 0) * CS, tw = 0.5 + 0.5 * Math.sin(now / 160 + i * 0.7); ctx.fillStyle = "rgba(255,220,120," + (0.25 * k * tw) + ")"; ctx.fillRect(x + 1, y + 1, CS - 2, CS - 2); }
+      for (let i = 0; i < 40; i++) { const a = i * 2.4 + e * 1.5, r = (e * 120 + i * 13) % 230; ctx.fillStyle = "rgba(255,250,210," + Math.max(0, 1 - r / 230) + ")"; ctx.beginPath(); ctx.arc(W / 2 + Math.cos(a) * r, OY + ROWS * CS / 2 + Math.sin(a) * r * 1.2, 2, 0, 7); ctx.fill(); }
+      ctx.restore();
+      const sc = Math.min(1, e / 0.45), bounce = sc < 1 ? 1 + Math.sin(sc * Math.PI) * 0.25 : 1;
+      ctx.save(); ctx.translate(W / 2, H / 2 - 10); ctx.scale(sc * bounce, sc * bounce); ctx.globalAlpha = sc;
+      ctx.shadowColor = "rgba(255,200,80,1)"; ctx.shadowBlur = 24; txt(t().clear, 0, 0, 34, "#fff6c8", 900); ctx.shadowBlur = 0;
+      ctx.strokeStyle = "rgba(180,110,20,0.9)"; ctx.lineWidth = 1; ctx.restore();
+    }
     if (kbd && state === "play") { ctx.strokeStyle = "#ffd23a"; ctx.lineWidth = 2; ctx.strokeRect((cur % COLS) * CS + 1, OY + ((cur / COLS) | 0) * CS + 1, CS - 2, CS - 2); }
   }
   let kbd = false;
@@ -765,9 +779,9 @@
   function __snapReg() { const r = {}; try { r["rnd"] = rnd; } catch (e) {} try { r["shuffle"] = shuffle; } catch (e) {} try { r["esc"] = esc; } catch (e) {} try { r["t"] = t; } catch (e) {} try { r["clamp"] = clamp; } catch (e) {} try { r["endDrag"] = endDrag; } catch (e) {} try { r["RANKS"] = RANKS; } catch (e) {} try { r["CS"] = CS; } catch (e) {} try { r["COLS"] = COLS; } catch (e) {} try { r["ROWS"] = ROWS; } catch (e) {} try { r["OY"] = OY; } catch (e) {} try { r["MINES"] = MINES; } catch (e) {} try { r["NC"] = NC; } catch (e) {} try { r["nb"] = nb; } catch (e) {} try { r["_gl"] = _gl; } catch (e) {} try { r["stamp"] = stamp; } catch (e) {} return r; }
   function __snapMut() { const r = {};  return r; }
   function __snapCls() { return {  }; }
-  const __snapTsKind = {};
-  function __snapTsGet() { const o = {};  return o; }
-  function __snapTsSet(o) {  }
+  const __snapTsKind = {"wonAt":"perf"};
+  function __snapTsGet() { const o = {}; o.wonAt = wonAt; return o; }
+  function __snapTsSet(o) { if ("wonAt" in o) wonAt = o.wonAt; }
   const __snapDeep = [];
   /* ===== 起動と操作 ===== */
   lang = store.get(KEY + "-lang") || ((navigator.language || "ja").startsWith("ja") ? "ja" : "en");

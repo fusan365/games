@@ -420,42 +420,46 @@
   const HPAL = { h: "#d8a030", f: "#f2c9a0", e: "#201010", a: "#c0c8d8", b: "#2f6fd6", y: "#f0d050", k: "#6a3a1a", n: "#5a3414" };
   const KEY = "fairycave";
   const TITLE = { ja: "妖精の<span>洞窟飛行</span>", en: "Fairy <span>Cave Flight</span>" };
-  const RANKS = [200, 500, 950, 1600];
+  const RANKS = [200, 500, 900, 1300];
   const T = {
     ja: { best: "ハイスコア", l1: "スコア", l2: "距離", l3: "光の粒",
       hint: "長押し（スペース長押し）で上昇、はなすと下降する",
-      startSub: "光の妖精が暗い洞窟を飛んでぬける！\n押している間は上がり、はなすと下がる。\n天井や床、つららの岩にぶつかったらおしまい。\n光の粒は 10点。洞窟はだんだんせまく、速くなる。",
-      head: "妖精は岩にぶつかった…", unit: "点", m: "m",
+      startSub: "光の妖精が暗い洞窟を飛んでぬける！\n押している間は上がり、はなすと下がる。\n天井や床、つららの岩にぶつかったらおしまい。\n光の粒は 10点。洞窟はだんだんせまく、速くなる。\n1000m先の出口をぬけて、お花畑にたどり着けばクリア！",
+      head: "妖精は岩にぶつかった…", headWin: "お花畑にたどり着いた！", unit: "点", m: "m", left: (n) => "お花畑まで あと " + n + "m", arrive: "お花畑に到着！", winDetail: (g) => "1000m を飛びきった・光の粒 " + g + " 個",
       detail: (d, g) => "飛んだ距離 " + d + "m・光の粒 " + g + " 個",
       ranks: ["迷子の妖精", "洞窟の小さな灯り", "闇をぬける妖精", "光の舞姫", "洞窟の大妖精"] },
     en: { best: "High score", l1: "Score", l2: "Distance", l3: "Sparks",
       hint: "Hold (or hold Space) to rise, let go to sink",
-      startSub: "A light fairy flies through a dark cave!\nHold to rise, let go to sink.\nHit the ceiling, the floor or a rock spike and it's over.\nLight sparks are 10 pts. The cave gets narrower and faster.",
-      head: "The fairy hit the rocks…", unit: "pts", m: "m",
+      startSub: "A light fairy flies through a dark cave!\nHold to rise, let go to sink.\nHit the ceiling, the floor or a rock spike and it's over.\nLight sparks are 10 pts. The cave gets narrower and faster.\nFly out of the cave exit 1000 m ahead into the flower field to clear!",
+      head: "The fairy hit the rocks…", headWin: "You reached the flower field!", unit: "pts", m: "m", left: (n) => n + " m to the flower field", arrive: "Flower field!", winDetail: (g) => "Flew the full 1000 m · Sparks " + g,
       detail: (d, g) => "Distance " + d + "m · Sparks " + g,
       ranks: ["Lost Fairy", "Little Cave Light", "Shadow Slipper", "Dancer of Light", "Great Cave Fairy"] }
   };
-  const SEG = 10, FX = 80;
+  const SEG = 10, FX = 80, GOAL = 10000; // 1000m先の出口の向こうがお花畑
   let best = Number(store.get(KEY + "-best")) || 0;
-  let cave = [], rocks = [], orbs = [], fy = H / 2, vy = 0, up = false, scroll = 0, base = 0, speed = 120, orbN = 0, score = 0, dead = false, started = false, mid = H / 2, ph = 0;
+  let cave = [], rocks = [], orbs = [], fy = H / 2, vy = 0, up = false, scroll = 0, base = 0, speed = 120, orbN = 0, score = 0, dead = false, started = false, mid = H / 2, ph = 0, gap0 = 230, won = false, wonAt = 0;
   function dist() { return scroll + base; }
   function genTo(x) {
     while (cave.length * SEG < x) {
-      const d = (cave.length * SEG + base), lvl = Math.min(1, d / 16000), gap = 230 - lvl * 105;
-      ph += 0.02 + lvl * 0.02; mid = clamp(mid + Math.sin(ph) * 2.2 + (Math.random() - 0.5) * 3, gap / 2 + 20, H - gap / 2 - 20);
-      cave.push({ top: mid - gap / 2, bot: mid + gap / 2 });
+      const d = (cave.length * SEG + base), lvl = Math.min(1, d / 16000);
+      if (d >= GOAL) { cave.push({ top: -40, bot: H - 50, out: 1 }); continue; } // 出口の外はお花畑
+      let gap = 230 - lvl * 105;
+      if (d >= GOAL - 900) { gap0 = Math.min(H - 10, gap0 + 3); gap = gap0; mid += (H / 2 - 20 - mid) * 0.05; } else gap0 = gap; // 出口に近づくと洞窟が広がる
+      ph += 0.02 + lvl * 0.02; if (d < GOAL - 900) mid = clamp(mid + Math.sin(ph) * 2.2 + (Math.random() - 0.5) * 3, gap / 2 + 20, H - gap / 2 - 20);
+      cave.push({ top: Math.max(-40, mid - gap / 2), bot: Math.min(H - 50, mid + gap / 2) });
+      if (d >= GOAL - 700) continue;
       const n = cave.length;
       if (n > 40 && n % Math.max(14, 30 - Math.round(lvl * 14)) === 0) { const fromTop = Math.random() < 0.5; rocks.push({ i: n - 1, top: fromTop, len: gap * (0.32 + Math.random() * 0.18) }); }
       if (n % 23 === 0) orbs.push({ i: n - 1, y: mid + (Math.random() - 0.5) * gap * 0.4 });
     }
   }
-  function init() { cave = []; rocks = []; orbs = []; scroll = 0; base = 0; mid = H / 2; ph = 0; genTo(W + 200); fy = H / 2; vy = 0; up = false; speed = 120; orbN = 0; score = 0; dead = false; started = false; sparks = []; texts = []; }
+  function init() { cave = []; rocks = []; orbs = []; scroll = 0; base = 0; mid = H / 2; ph = 0; gap0 = 230; won = false; wonAt = 0; genTo(W + 200); fy = H / 2; vy = 0; up = false; speed = 120; orbN = 0; score = 0; dead = false; started = false; sparks = []; texts = []; }
   function meters() { return Math.floor(dist() / 10); }
-  function drawStats() { stat(score, meters() + t().m, orbN); }
+  function drawStats() { stat(score, Math.min(meters(), GOAL / 10) + "/" + GOAL / 10 + t().m, orbN); }
   function at(x) { return cave[Math.floor(x / SEG)] || { top: 0, bot: H }; }
   function update(dt) {
     if (!started) { fy = H / 2 + Math.sin(performance.now() / 250) * 6; return; }
-    if (dead) return;
+    if (dead || won) return;
     speed = Math.min(240, 120 + dist() / 120); scroll += speed * dt; genTo(scroll + W + 200);
     if (cave.length > 300) { const cut = 150; cave.splice(0, cut); scroll -= cut * SEG; base += cut * SEG; rocks.forEach((r) => r.i -= cut); orbs.forEach((o) => o.i -= cut); rocks = rocks.filter((r) => r.i >= 0); orbs = orbs.filter((o) => o.i >= 0); }
     vy += (up ? -900 : 620) * dt; vy = clamp(vy, -240, 280); fy += vy * dt;
@@ -463,7 +467,8 @@
     for (const o of orbs) if (!o.got && Math.abs(o.i * SEG - wx) < 14 && Math.abs(o.y - fy) < 16) { o.got = true; orbN++; pop(FX, fy - 16, "+10", "#ff9ad8"); puff(FX, fy, "#ff9ad8", 8, 70); }
     let hit = fy - 7 < c.top || fy + 7 > c.bot;
     for (const r of rocks) { const rx = r.i * SEG; if (Math.abs(rx - wx) < 12) { const cc = cave[r.i]; if (r.top ? fy - 7 < cc.top + r.len * (1 - Math.abs(rx - wx) / 14) : fy + 7 > cc.bot - r.len * (1 - Math.abs(rx - wx) / 14)) hit = true; } }
-    score = meters() + orbN * 10;
+    score = Math.min(meters(), GOAL / 10) + orbN * 10;
+    if (dist() + FX >= GOAL + 90 && !hit) { won = true; wonAt = performance.now(); score += 200; pop(W / 2, 110, "+200", "#ffe08a"); puff(FX, fy, "#ffd0e8", 18, 90); drawStats(); over(3200); return; }
     if (hit) { dead = true; puff(FX, fy, "#7ff0c8", 20); drawStats(); over(800); return; }
     drawStats();
   }
@@ -480,25 +485,48 @@
     ctx.fillStyle = "rgba(0,0,0,0.25)"; for (let i = 0; i < 30; i++) { const x = ((i * 47 - scroll) % (W + 20) + W + 20) % (W + 20) - 10, c = cave[c0 + Math.floor((x + off) / SEG)]; if (!c) continue; ctx.fillRect(x, (i * 31) % Math.max(1, c.top - 4), 2, 6); ctx.fillRect(x + 7, c.bot + 4 + (i * 17) % Math.max(1, H - c.bot - 4), 2, 5); }
     // ふちの金色の照り返し（妖精に近いほど明るい）
     [0, 1].forEach((bt) => { for (let k = 0; k <= W / SEG; k++) { const c = cave[c0 + k], c2 = cave[c0 + k + 1]; if (!c || !c2) continue; const x1 = k * SEG - off, x2 = x1 + SEG, y1 = bt ? c.bot : c.top, y2 = bt ? c2.bot : c2.top, d = Math.hypot(x1 - FX, y1 - fy); ctx.strokeStyle = "rgba(255,200,110," + Math.max(0.08, 0.75 - d / 220) + ")"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); } });
+    meadow(now);
     // 鍾乳石の岩（障害物）
     rocks.forEach((r) => { const x = r.i * SEG - scroll, c = cave[r.i]; if (!c || x < -20 || x > W + 20) return; ctx.fillStyle = lg(x - 14, 0, x + 14, 0, ["#2a2016", "#7a6244", "#3a2c1e"]); ctx.beginPath(); if (r.top) { ctx.moveTo(x - 14, c.top - 2); ctx.quadraticCurveTo(x - 5, c.top + r.len * 0.6, x, c.top + r.len); ctx.quadraticCurveTo(x + 5, c.top + r.len * 0.6, x + 14, c.top - 2); } else { ctx.moveTo(x - 14, c.bot + 2); ctx.quadraticCurveTo(x - 5, c.bot - r.len * 0.6, x, c.bot - r.len); ctx.quadraticCurveTo(x + 5, c.bot - r.len * 0.6, x + 14, c.bot + 2); } ctx.fill(); const d = Math.hypot(x - FX, (r.top ? c.top + r.len : c.bot - r.len) - fy); ctx.strokeStyle = "rgba(255,200,110," + Math.max(0.1, 0.8 - d / 200) + ")"; ctx.lineWidth = 1.2; ctx.stroke(); });
     // 水面
     ctx.save(); ctx.globalAlpha = 0.5; for (let k = 0; k <= W / SEG; k++) { const c = cave[c0 + k]; if (!c) continue; const x = k * SEG - off; ctx.fillStyle = "rgba(255,200,110," + (0.25 * Math.max(0, 1 - Math.abs(x - FX) / 120)) + ")"; ctx.fillRect(x, c.bot + 6 + Math.sin(now / 300 + k) * 2, SEG, 1.5); } ctx.restore();
     orbs.forEach((o) => { if (o.got) return; const x = o.i * SEG - scroll; glow(x, o.y, 16, "rgba(255,220,140,0.9)", 0.8); ctx.fillStyle = "#fff4c8"; ctx.beginPath(); ctx.arc(x, o.y, 3.5, 0, 7); ctx.fill(); });
-    // 妖精と光の尾
+    // 妖精と光の尾（お花畑に着いたら中央へふわりと舞う）
+    let we = 0; if (won) { const e = Math.min(1, (performance.now() - wonAt) / 1600); we = e * e * (3 - 2 * e); }
+    ctx.save(); ctx.translate((W / 2 - FX) * we, (H * 0.5 - fy) * we + Math.sin(now / 400) * 8 * we);
     ctx.save(); ctx.globalCompositeOperation = "lighter"; for (let k = 1; k < 18; k++) { const tx = FX - k * 7, ty = fy + Math.sin((now - k * 60) / 180) * 6 + k * vy * 0.004; ctx.globalAlpha = (1 - k / 18) * 0.7; ctx.fillStyle = "#ffd070"; ctx.beginPath(); ctx.arc(tx, ty, 2.2 - k * 0.08, 0, 7); ctx.fill(); } ctx.restore();
     glow(FX, fy, 46, "rgba(255,210,120,0.75)", 0.9);
     const wing = Math.sin(now / 45) * 4; ctx.fillStyle = "rgba(255,245,225,0.75)"; ctx.beginPath(); ctx.ellipse(FX - 5, fy - 8, 9, 4 + wing * 0.5, -0.8, 0, 7); ctx.ellipse(FX - 4, fy + 1, 7, 3, 0.4, 0, 7); ctx.fill();
     ctx.fillStyle = "#ffe8b8"; ctx.beginPath(); ctx.moveTo(FX - 2, fy - 3); ctx.lineTo(FX + 5, fy - 3); ctx.lineTo(FX + 7, fy + 8); ctx.lineTo(FX - 4, fy + 8); ctx.closePath(); ctx.fill();
     ctx.fillStyle = "#f8dcc0"; ctx.beginPath(); ctx.arc(FX + 2, fy - 7, 3.6, 0, 7); ctx.fill(); ctx.fillStyle = "#f0c860"; ctx.beginPath(); ctx.arc(FX + 1, fy - 8.5, 3.4, Math.PI, 0); ctx.fill(); ctx.beginPath(); ctx.ellipse(FX - 2, fy - 4, 1.8, 4, 0.3, 0, 7); ctx.fill();
-    vignette(0.55);
+    ctx.restore();
+    if (won) { const e = (performance.now() - wonAt) / 1000; ctx.save(); ctx.globalCompositeOperation = "lighter"; for (let i = 0; i < 14; i++) { const k = (e * 0.35 + i / 14) % 1; ctx.fillStyle = ["rgba(255,170,210,", "rgba(255,240,150,", "rgba(255,255,255,"][i % 3] + Math.sin(k * Math.PI) + ")"; ctx.beginPath(); ctx.arc(W / 2 + Math.sin(i * 2.3 + e) * 70, H * 0.5 + 40 - k * 160, 2.2, 0, 7); ctx.fill(); } ctx.restore(); }
+    const exs = GOAL - dist(); vignette(exs < 60 ? 0.2 : 0.55);
+    if (state === "play" || won) { const rem = Math.max(0, Math.ceil((GOAL - dist() - FX) / 10)); txt(won ? t().arrive : t().left(rem), W / 2, 22, won ? 18 : 13, won ? "#fff0a0" : "#ffffff"); }
     if (state === "play" && !started) txt(lang === "ja" ? "押して飛ぶ！" : "Hold to fly!", W / 2, H / 2 + 50, 18, "#fff");
+  }
+  // 洞窟の出口の向こうのお花畑
+  function meadow(now) {
+    const ex = GOAL - dist(); if (ex < W + 400) glow(Math.min(ex + 20, W + 40), H / 2, 200, "rgba(255,250,220,1)", 0.55 * Math.min(1, (W + 400 - ex) / 300)); // 出口の光がもれてくる
+    if (ex > W + 40) return; const x0 = Math.max(0, ex);
+    ctx.save(); ctx.beginPath(); ctx.rect(x0, 0, W - x0 + 1, H); ctx.clip();
+    ctx.fillStyle = lg(0, 0, 0, H, ["#6ab8f0", "#a8dcff", "#e8f6ff"]); ctx.fillRect(x0, 0, W, H);
+    glow(ex + 210, 70, 70, "rgba(255,250,210,1)", 0.9); ctx.fillStyle = "#fffbe0"; ctx.beginPath(); ctx.arc(ex + 210, 70, 18, 0, 7); ctx.fill();
+    for (let i = 0; i < 3; i++) cloud(ex + 60 + i * 110 + Math.sin(now / 3000 + i) * 6, 60 + (i % 2) * 40, 90, "rgba(255,255,255,0.95)", "rgba(220,230,250,0.7)", 0.8);
+    ctx.fillStyle = "#8ccf6a"; ctx.beginPath(); ctx.moveTo(x0, H - 110); for (let x = x0; x <= W; x += 10) ctx.lineTo(x, H - 120 + Math.sin((x - ex) * 0.02) * 14); ctx.lineTo(W, H); ctx.lineTo(x0, H); ctx.fill();
+    ctx.fillStyle = lg(0, H - 70, 0, H, ["#6ab84a", "#3a8a2a"]); ctx.beginPath(); ctx.moveTo(x0, H - 56); for (let x = x0; x <= W; x += 10) ctx.lineTo(x, H - 60 + Math.sin((x - ex) * 0.05) * 5); ctx.lineTo(W, H); ctx.lineTo(x0, H); ctx.fill();
+    const cols = ["#ff6a9a", "#ffd23a", "#ffffff", "#c88aff", "#ff8a3a", "#6ac8ff"];
+    for (let i = 0; i < 60; i++) { const fx = ex + 8 + (i * 37) % 300, fyy = H - 52 + (i * 13) % 46, sw = Math.sin(now / 500 + i) * 1.5; if (fx < x0 - 4) continue; ctx.strokeStyle = "#3a7a2a"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(fx, fyy + 8); ctx.lineTo(fx + sw, fyy); ctx.stroke(); ctx.fillStyle = cols[i % 6]; for (let k = 0; k < 5; k++) { ctx.beginPath(); ctx.arc(fx + sw + Math.cos(k * 1.26) * 2.6, fyy + Math.sin(k * 1.26) * 2.6, 2, 0, 7); ctx.fill(); } ctx.fillStyle = "#ffe060"; ctx.beginPath(); ctx.arc(fx + sw, fyy, 1.4, 0, 7); ctx.fill(); }
+    for (let i = 0; i < 4; i++) { const bx = ex + 60 + i * 60 + Math.sin(now / 700 + i * 2) * 20, by = H - 110 + Math.cos(now / 500 + i) * 20, fl = Math.abs(Math.sin(now / 90 + i)) * 4 + 1; ctx.fillStyle = ["#ffd23a", "#ff9ad8", "#8ad0ff", "#ffffff"][i]; ctx.beginPath(); ctx.ellipse(bx - 3, by, fl, 4, 0, 0, 7); ctx.ellipse(bx + 3, by, fl, 4, 0, 0, 7); ctx.fill(); }
+    ctx.restore();
+    // 洞窟の出口の岩のふち
+    if (ex > -20 && ex < W + 20) { ctx.fillStyle = "#2a2016"; ctx.beginPath(); ctx.moveTo(ex - 6, 0); ctx.quadraticCurveTo(ex + 18, H * 0.3, ex + 4, H * 0.5); ctx.quadraticCurveTo(ex + 20, H * 0.75, ex - 6, H); ctx.lineTo(ex - 30, H); ctx.lineTo(ex - 30, 0); ctx.fill(); ctx.strokeStyle = "rgba(255,240,200,0.6)"; ctx.lineWidth = 2; ctx.stroke(); }
   }
   function onDown() { up = true; started = true; }
   function onUp() { up = false; }
   function gameKey(e) { if (["Space", "ArrowUp", "Enter", "KeyW"].includes(e.code)) { e.preventDefault(); up = true; started = true; } }
   document.addEventListener("keyup", (e) => { if (["Space", "ArrowUp", "Enter", "KeyW"].includes(e.code)) up = false; });
-  function resultInfo() { return { head: t().head, bad: true, score, unit: t().unit, rank: rankOf(score), detail: t().detail(meters(), orbN) }; }
+  function resultInfo() { if (won) return { head: t().headWin, score, unit: t().unit, rank: rankOf(score), detail: t().winDetail(orbN) }; return { head: t().head, bad: true, score, unit: t().unit, rank: rankOf(score), detail: t().detail(meters(), orbN) }; }
 
 
   /* ===== ランキング（上位10名）・セーブ／ロード（1つ） ===== */
@@ -762,14 +790,14 @@
   $("lang").addEventListener("change", () => { if ($("rkmodal").classList.contains("show")) rkModalFill(); });
 
   /* ===== セーブ／ロード用（自動生成） ===== */
-  function __snapVars() { return { sparks: sparks, texts: texts, quake: quake, cave: cave, rocks: rocks, orbs: orbs, fy: fy, vy: vy, up: up, scroll: scroll, base: base, speed: speed, orbN: orbN, score: score, dead: dead, started: started, mid: mid, ph: ph }; }
-  function __snapRestore(o) { if ("sparks" in o) sparks = o.sparks; if ("texts" in o) texts = o.texts; if ("quake" in o) quake = o.quake; if ("cave" in o) cave = o.cave; if ("rocks" in o) rocks = o.rocks; if ("orbs" in o) orbs = o.orbs; if ("fy" in o) fy = o.fy; if ("vy" in o) vy = o.vy; if ("up" in o) up = o.up; if ("scroll" in o) scroll = o.scroll; if ("base" in o) base = o.base; if ("speed" in o) speed = o.speed; if ("orbN" in o) orbN = o.orbN; if ("score" in o) score = o.score; if ("dead" in o) dead = o.dead; if ("started" in o) started = o.started; if ("mid" in o) mid = o.mid; if ("ph" in o) ph = o.ph; }
+  function __snapVars() { return { sparks: sparks, texts: texts, quake: quake, cave: cave, rocks: rocks, orbs: orbs, fy: fy, vy: vy, up: up, scroll: scroll, base: base, speed: speed, orbN: orbN, score: score, dead: dead, started: started, mid: mid, ph: ph, gap0: gap0, won: won }; }
+  function __snapRestore(o) { if ("sparks" in o) sparks = o.sparks; if ("texts" in o) texts = o.texts; if ("quake" in o) quake = o.quake; if ("cave" in o) cave = o.cave; if ("rocks" in o) rocks = o.rocks; if ("orbs" in o) orbs = o.orbs; if ("fy" in o) fy = o.fy; if ("vy" in o) vy = o.vy; if ("up" in o) up = o.up; if ("scroll" in o) scroll = o.scroll; if ("base" in o) base = o.base; if ("speed" in o) speed = o.speed; if ("orbN" in o) orbN = o.orbN; if ("score" in o) score = o.score; if ("dead" in o) dead = o.dead; if ("started" in o) started = o.started; if ("mid" in o) mid = o.mid; if ("ph" in o) ph = o.ph; if ("gap0" in o) gap0 = o.gap0; if ("won" in o) won = o.won; }
   function __snapReg() { const r = {}; try { r["rnd"] = rnd; } catch (e) {} try { r["shuffle"] = shuffle; } catch (e) {} try { r["esc"] = esc; } catch (e) {} try { r["t"] = t; } catch (e) {} try { r["clamp"] = clamp; } catch (e) {} try { r["endDrag"] = endDrag; } catch (e) {} try { r["RANKS"] = RANKS; } catch (e) {} try { r["SEG"] = SEG; } catch (e) {} try { r["FX"] = FX; } catch (e) {} try { r["stamp"] = stamp; } catch (e) {} return r; }
   function __snapMut() { const r = {};  return r; }
   function __snapCls() { return {  }; }
-  const __snapTsKind = {};
-  function __snapTsGet() { const o = {};  return o; }
-  function __snapTsSet(o) {  }
+  const __snapTsKind = {"wonAt":"perf"};
+  function __snapTsGet() { const o = {}; o.wonAt = wonAt; return o; }
+  function __snapTsSet(o) { if ("wonAt" in o) wonAt = o.wonAt; }
   const __snapDeep = [];
   /* ===== 起動と操作 ===== */
   lang = store.get(KEY + "-lang") || ((navigator.language || "ja").startsWith("ja") ? "ja" : "en");
