@@ -420,40 +420,42 @@
   const HPAL = { h: "#d8a030", f: "#f2c9a0", e: "#201010", a: "#c0c8d8", b: "#2f6fd6", y: "#f0d050", k: "#6a3a1a", n: "#5a3414" };
   const KEY = "crystalpath";
   const TITLE = { ja: "水晶の<span>回廊</span>", en: "Crystal <span>Path</span>" };
-  const RANKS = [80, 200, 380, 620];
+  const RANKS = [150, 350, 600, 900];
   const T = {
     ja: { best: "ハイスコア", l1: "スコア", l2: "曲がった数", l3: "宝石",
       hint: "タップ・スペースで進む向きを左右に切り替える",
-      startSub: "魔法の光の玉が、空に浮かぶ水晶の回廊を進む！\nタップするたびに、進む向きが右と左に切り替わる。\n道の曲がり角でタイミングよくタップしよう。\n道からはみ出すと落ちておしまい。\n宝石は 5点。だんだん速くなる！",
-      head: "光の玉は落ちていった…", unit: "点",
+      startSub: "魔法の光の玉が、空に浮かぶ水晶の回廊を進む！\nタップするたびに、進む向きが右と左に切り替わる。\n道の曲がり角でタイミングよくタップしよう。\n道からはみ出すと落ちておしまい。\n宝石は 5点。だんだん速くなる！\n回廊の果て、1500m先の天空の城にたどり着けばクリア！",
+      head: "光の玉は落ちていった…", headWin: "天空の城にたどり着いた！", unit: "点", left: (n) => "天空の城まで あと " + n + "m", arrive: "天空の城に到着！", winDetail: (n, g) => "曲がった数 " + n + " 回・宝石 " + g + " 個",
       detail: (n, g) => "曲がった数 " + n + " 回・宝石 " + g + " 個",
       ranks: ["迷子の光", "回廊の旅人", "水晶の案内人", "光の舞い手", "回廊の大精霊"] },
     en: { best: "High score", l1: "Score", l2: "Turns", l3: "Gems",
       hint: "Tap or Space to switch direction left/right",
-      startSub: "A magic orb of light rolls along a floating crystal path!\nEach tap switches its direction between right and left.\nTap at the right moment on each corner.\nRoll off the path and it falls.\nGems are 5 pts. It keeps getting faster!",
-      head: "The orb fell…", unit: "pts",
+      startSub: "A magic orb of light rolls along a floating crystal path!\nEach tap switches its direction between right and left.\nTap at the right moment on each corner.\nRoll off the path and it falls.\nGems are 5 pts. It keeps getting faster!\nReach the castle in the sky at the end of the path, 1500 m away!",
+      head: "The orb fell…", headWin: "You reached the castle in the sky!", unit: "pts", left: (n) => n + " m to the sky castle", arrive: "Arrived at the sky castle!", winDetail: (n, g) => "Turns: " + n + " · Gems: " + g,
       detail: (n, g) => "Turns: " + n + " · Gems: " + g,
       ranks: ["Lost Light", "Path Wanderer", "Crystal Guide", "Dancer of Light", "Great Spirit of the Path"] }
   };
-  const PW = 34, S2 = Math.SQRT1_2;
+  const PW = 34, S2 = Math.SQRT1_2, GOAL_T = 15000, IR = 80; // 1500m先が天空の城（浮島の半径 IR）
   let best = Number(store.get(KEY + "-best")) || 0;
-  let pts = [], gems = [], bx = 0, by = 0, dir = 1, speed = 110, travel = 0, turns = 0, gemN = 0, score = 0, camY = 0, fall = 0, dead = false;
+  let pts = [], gems = [], bx = 0, by = 0, dir = 1, speed = 110, travel = 0, turns = 0, gemN = 0, score = 0, camY = 0, fall = 0, dead = false, ended = false, ex = 0, ey = 0, gy = 0, won = false, wonAt = 0, wx0 = 0, wy0 = 0;
   function extend() {
-    while (pts[pts.length - 1].y > by - H * 1.2) {
+    while (!ended && pts[pts.length - 1].y > by - H * 1.2) {
       const p = pts[pts.length - 1], q0 = pts[pts.length - 2], d = p.x > q0.x ? -1 : 1;
       const room = d > 0 ? (W - 26 - p.x) : (p.x - 26), lvl = Math.min(1, travel / 12000);
       const len = Math.max(14, Math.min(room, 18 + Math.random() * (120 - lvl * 40)));
-      const q = { x: p.x + d * len, y: p.y - len };
-      if (Math.random() < 0.3 && len > 40) gems.push({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 });
+      let q = { x: p.x + d * len, y: p.y - len };
+      if (q.y <= gy) { const l2 = p.y - gy; q = { x: p.x + d * l2, y: gy }; ended = true; ex = q.x; ey = q.y; } // 回廊の果てに天空の城の浮島
+      if (!ended && Math.random() < 0.3 && len > 40) gems.push({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 });
       pts.push(q);
     }
   }
   function init() { pts = [{ x: W / 2 - 40, y: 60 }, { x: W / 2 - 40, y: -10 }]; pts[0] = { x: 70, y: 230 }; pts[1] = { x: 230, y: 70 };
-    gems = []; bx = pts[0].x + 10; by = pts[0].y - 10; dir = 1; speed = 110; travel = 0; turns = 0; gemN = 0; score = 0; camY = by - H * 0.68; fall = 0; dead = false; extend(); sparks = []; texts = []; }
+    gems = []; bx = pts[0].x + 10; by = pts[0].y - 10; ended = false; won = false; wonAt = 0; gy = by - GOAL_T * S2; ex = 0; ey = 0; dir = 1; speed = 110; travel = 0; turns = 0; gemN = 0; score = 0; camY = by - H * 0.68; fall = 0; dead = false; extend(); sparks = []; texts = []; }
   function drawStats() { stat(score, turns, gemN); }
   function distSeg(px, py, a, b) { const vx = b.x - a.x, vy = b.y - a.y, l2 = vx * vx + vy * vy, u = clamp(((px - a.x) * vx + (py - a.y) * vy) / l2, 0, 1); return Math.hypot(px - a.x - u * vx, py - a.y - u * vy); }
-  function onPath() { for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1]; if (b.y > by + 200 || a.y < by - 200) continue; if (distSeg(bx, by, a, b) <= PW / 2 + 1) return true; } return false; }
-  function turn() { if (state !== "play" || dead) return; dir *= -1; turns++; puff(bx, by - camY, "#6ee7ff", 4, 50); }
+  function onIsland() { return ended && Math.hypot((bx - ex) * 0.75, by - ey) <= IR; }
+  function onPath() { if (onIsland()) return true; for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1]; if (b.y > by + 200 || a.y < by - 200) continue; if (distSeg(bx, by, a, b) <= PW / 2 + 1) return true; } return false; }
+  function turn() { if (state !== "play" || dead || won) return; dir *= -1; turns++; puff(bx, by - camY, "#6ee7ff", 4, 50); }
   function update(dt) {
     if (dead) { fall += dt; return; }
     speed = Math.min(230, 110 + travel / 90); const step = speed * dt; bx += dir * step * S2; by -= step * S2; travel += step;
@@ -461,7 +463,8 @@
     camY += (by - H * 0.68 - camY) * Math.min(1, dt * 8);
     for (const g of gems) if (!g.got && Math.hypot(g.x - bx, g.y - by) < 16) { g.got = true; gemN++; puff(g.x, g.y - camY, "#ff9ad8", 10, 80); pop(g.x, g.y - camY - 12, "+5", "#ff9ad8"); }
     gems = gems.filter((g) => !g.got && g.y < by + H);
-    score = Math.floor(travel / 25) + gemN * 5;
+    score = Math.floor(Math.min(travel, GOAL_T) / 25) + gemN * 5;
+    if (ended && by <= ey + 4 && onIsland()) { won = true; wonAt = performance.now(); wx0 = bx; wy0 = by; score += 300; pop(W / 2, H * 0.3, "+300", "#ffe08a"); puff(bx, by - camY, "#fff4c0", 20, 100); drawStats(); over(3200); return; }
     if (!onPath()) { dead = true; drawStats(); over(1000); return; }
     drawStats();
   }
@@ -472,7 +475,9 @@
     rays(W * 0.6, H * 0.38, 9, 380, "rgba(255,236,190,1)", 0.08, now, 6.28, 0);
     for (let i = 0; i < 7; i++) { const y = ((i * 70 - camY * 0.25) % (H + 60) + H + 60) % (H + 60) - 30; cloud((i * 83 + 40) % (W + 60) - 30, y, 140, "rgba(255,244,232,0.9)", "rgba(210,180,180,0.7)", 0.55); }
     for (let i = 0; i < 5; i++) { const y = ((i * 110 + 50 - camY * 0.35) % (H + 80) + H + 80) % (H + 80) - 40, x = (i * 71 + 20) % W; ctx.fillStyle = "rgba(230,240,255,0.45)"; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 6, y - 26 - i * 4); ctx.lineTo(x + 12, y); ctx.lineTo(x + 16, y - 14); ctx.lineTo(x + 20, y); ctx.fill(); }
+    { const k = clamp((travel - GOAL_T * 0.7) / (GOAL_T * 0.25), 0, 1); if (k > 0 && !(ended && ey - camY > -40)) { ctx.save(); ctx.globalAlpha = k * 0.55; skyCastle(W / 2, 120, 0.45 + k * 0.15, now, true); ctx.restore(); } } // 遠くに見える天空の城
     ctx.save(); ctx.translate(0, -camY);
+    if (ended) island(now, "back");
     ctx.lineJoin = "miter"; ctx.lineCap = "square";
     const path = () => { ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y); };
     // 下に垂れる水晶のトゲ
@@ -483,18 +488,51 @@
     path(); ctx.strokeStyle = "rgba(255,255,255,0.8)"; ctx.lineWidth = 1.5; ctx.translate(0, -PW * 0.32); ctx.stroke(); ctx.translate(0, PW * 0.32);
     ctx.save(); ctx.globalCompositeOperation = "lighter"; for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1]; for (let k = 0; k < 3; k++) { const u = ((i * 37 + k * 23) % 10) / 10, x = a.x + (b.x - a.x) * u + ((k * 7) % 9 - 4), y = a.y + (b.y - a.y) * u + ((k * 5) % 7 - 3), tw = 0.5 + 0.5 * Math.sin(now / 300 + i * 3 + k); ctx.globalAlpha = tw; ctx.fillStyle = "#fff8e0"; ctx.beginPath(); ctx.moveTo(x, y - 4); ctx.lineTo(x + 1, y); ctx.lineTo(x, y + 4); ctx.lineTo(x - 1, y); ctx.fill(); ctx.fillRect(x - 3, y - 0.5, 6, 1); } } ctx.restore();
     gems.forEach((gm) => gem(gm.x, gm.y, 7, "#ff9ad8", now));
-    const r = 9 * Math.max(0, 1 - fall * 1.4), yy = by + fall * fall * 200;
+    if (ended) island(now, "front");
+    let r = 9 * Math.max(0, 1 - fall * 1.4), yy = by + fall * fall * 200;
+    if (won) { const e = Math.min(1, (performance.now() - wonAt) / 1400), g2 = gate(); bx = wx0 + (g2.x - wx0) * e; yy = wy0 + (g2.y - wy0) * e; r = 9 * (1 - Math.max(0, e - 0.75) * 4); dir = g2.x >= wx0 ? 1 : -1; }
     if (r > 0) {
       const sc = r / 9;
       person(bx, yy - 14 * sc, 0.62 * sc, { pose: "run", t: now * 0.6, hat: "hood", cloak: "#2a2420", hoodColor: "#2a2420", body: "#3a3028", legs: "#2a2018", boots: "#1a120a", staff: true, flip: dir < 0, rimColor: "rgba(255,220,160,0.7)" });
       glow(bx, yy - 2, 22 * sc, "rgba(255,226,140,0.9)", 0.9); ctx.fillStyle = rg(bx - 2, yy - 4, 1, 5 * sc, ["#ffffff", "#ffd23a"]); ctx.beginPath(); ctx.arc(bx, yy - 2, 4.5 * sc, 0, 7); ctx.fill();
     }
+    if (won) { const e = (performance.now() - wonAt) / 1000, g2 = gate(); if (e > 1.2) { glow(g2.x, g2.y - 8, 60 + Math.sin(now / 120) * 6, "rgba(255,240,180,1)", Math.min(1, (e - 1.2) * 2)); rays(g2.x, g2.y - 10, 12, 220, "rgba(255,240,190,1)", 0.12 * Math.min(1, e - 1.2), now, 6.28, now / 2000); } }
     ctx.restore();
     vignette(0.3);
+    if (state === "play" || won) { const rem = Math.max(0, Math.ceil((GOAL_T - travel) / 10)); txt(won ? t().arrive : t().left(rem), W / 2, 22, won ? 18 : 13, won ? "#fff0a0" : "#ffffff"); }
+  }
+  function castleX() { return clamp(ex, 92, W - 92); }
+  function gate() { return { x: castleX(), y: ey - 38 }; }
+  // 浮島（後ろ＝岩と滝、前＝草地のふち）
+  function island(now, part) {
+    const cx = castleX(), y = ey;
+    if (part === "back") {
+      glow(cx, y - 60, 200, "rgba(255,240,200,0.9)", 0.6);
+      ctx.fillStyle = lg(0, y, 0, y + 150, ["#8a7a6a", "#5a4a40", "rgba(60,50,50,0)"]); ctx.beginPath(); ctx.moveTo(cx - 120, y + 8); ctx.quadraticCurveTo(cx - 70, y + 70, cx - 20, y + 150); ctx.lineTo(cx + 10, y + 120); ctx.quadraticCurveTo(cx + 60, y + 80, cx + 120, y + 8); ctx.closePath(); ctx.fill();
+      for (let i = 0; i < 3; i++) { const fx = cx - 60 + i * 55; ctx.fillStyle = lg(0, y + 10, 0, y + 140, ["rgba(220,240,255,0.85)", "rgba(220,240,255,0)"]); ctx.fillRect(fx, y + 10, 5, 130); ctx.fillStyle = "rgba(255,255,255,0.6)"; ctx.fillRect(fx + 1, y + 10 + (now / 6 + i * 30) % 120, 2, 10); }
+      ctx.fillStyle = lg(0, y - 26, 0, y + 16, ["#9ad06a", "#5a9a3a"]); ctx.beginPath(); ctx.ellipse(cx, y, 124, 26, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,0.18)"; ctx.beginPath(); ctx.ellipse(cx - 20, y - 8, 80, 10, 0, 0, 7); ctx.fill();
+      skyCastle(cx, y - 14, 1, now, false);
+    } else {
+      // 浮島のまわりの雲
+      for (let i = 0; i < 4; i++) cloud(cx - 120 + i * 80 + Math.sin(now / 1800 + i) * 8, y + 30 + (i % 2) * 14, 110, "rgba(255,250,240,0.95)", "rgba(220,200,200,0.7)", 0.7);
+    }
+  }
+  // 白い城壁と青い屋根の城
+  function skyCastle(cx, base, s, now, far) {
+    ctx.save(); ctx.translate(cx, base); ctx.scale(s, s);
+    const wall = far ? "rgba(240,236,250,1)" : lg(0, -150, 0, 0, ["#ffffff", "#d8d4e8"]), roof = far ? "rgba(120,150,220,1)" : "#4a72d0";
+    const tower = (x, w, h) => { ctx.fillStyle = wall; ctx.fillRect(x - w, -h, w * 2, h); ctx.fillStyle = roof; ctx.beginPath(); ctx.moveTo(x - w - 4, -h); ctx.lineTo(x, -h - w * 2.6); ctx.lineTo(x + w + 4, -h); ctx.fill(); if (!far) { ctx.fillStyle = "rgba(255,210,110,0.95)"; ctx.fillRect(x - 2.5, -h + 14, 5, 8); ctx.strokeStyle = "#c8a040"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x, -h - w * 2.6); ctx.lineTo(x, -h - w * 2.6 - 10); ctx.stroke(); ctx.fillStyle = "#e84a4a"; ctx.beginPath(); ctx.moveTo(x, -h - w * 2.6 - 10); ctx.lineTo(x + 9 + Math.sin(now / 160 + x) * 2, -h - w * 2.6 - 7); ctx.lineTo(x, -h - w * 2.6 - 4); ctx.fill(); } };
+    tower(-50, 11, 78); tower(50, 11, 82); tower(-24, 13, 108); tower(24, 13, 104); tower(0, 17, 140);
+    ctx.fillStyle = wall; ctx.fillRect(-66, -46, 132, 46); for (let x = -66; x < 66; x += 14) ctx.fillRect(x, -54, 9, 8);
+    if (!far) { ctx.fillStyle = "#c8a040"; ctx.fillRect(-66, -46, 132, 3);
+      ctx.fillStyle = won ? "#fff6d0" : "#3a3050"; ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(-14, -20); ctx.arc(0, -20, 14, Math.PI, 0); ctx.lineTo(14, 0); ctx.fill();
+      ctx.save(); ctx.globalCompositeOperation = "lighter"; for (let i = 0; i < 8; i++) { const a = now / 900 + i * 0.785, rr = 90 + Math.sin(now / 500 + i) * 8; ctx.fillStyle = "rgba(255,240,190," + (0.4 + 0.3 * Math.sin(now / 200 + i)) + ")"; ctx.beginPath(); ctx.arc(Math.cos(a) * rr, -70 + Math.sin(a) * rr * 0.5, 2, 0, 7); ctx.fill(); } ctx.restore(); }
+    ctx.restore();
   }
   function onDown() { turn(); }
   function gameKey(e) { if (["Space", "Enter", "ArrowLeft", "ArrowRight", "ArrowUp"].includes(e.code)) { e.preventDefault(); turn(); } }
-  function resultInfo() { return { head: t().head, bad: true, score, unit: t().unit, rank: rankOf(score), detail: t().detail(turns, gemN) }; }
+  function resultInfo() { if (won) return { head: t().headWin, score, unit: t().unit, rank: rankOf(score), detail: t().winDetail(turns, gemN) }; return { head: t().head, bad: true, score, unit: t().unit, rank: rankOf(score), detail: t().detail(turns, gemN) }; }
 
 
   /* ===== ランキング（上位10名）・セーブ／ロード（1つ） ===== */
@@ -758,14 +796,14 @@
   $("lang").addEventListener("change", () => { if ($("rkmodal").classList.contains("show")) rkModalFill(); });
 
   /* ===== セーブ／ロード用（自動生成） ===== */
-  function __snapVars() { return { sparks: sparks, texts: texts, quake: quake, pts: pts, gems: gems, bx: bx, by: by, dir: dir, speed: speed, travel: travel, turns: turns, gemN: gemN, score: score, camY: camY, fall: fall, dead: dead }; }
-  function __snapRestore(o) { if ("sparks" in o) sparks = o.sparks; if ("texts" in o) texts = o.texts; if ("quake" in o) quake = o.quake; if ("pts" in o) pts = o.pts; if ("gems" in o) gems = o.gems; if ("bx" in o) bx = o.bx; if ("by" in o) by = o.by; if ("dir" in o) dir = o.dir; if ("speed" in o) speed = o.speed; if ("travel" in o) travel = o.travel; if ("turns" in o) turns = o.turns; if ("gemN" in o) gemN = o.gemN; if ("score" in o) score = o.score; if ("camY" in o) camY = o.camY; if ("fall" in o) fall = o.fall; if ("dead" in o) dead = o.dead; }
+  function __snapVars() { return { sparks: sparks, texts: texts, quake: quake, pts: pts, gems: gems, bx: bx, by: by, dir: dir, speed: speed, travel: travel, turns: turns, gemN: gemN, score: score, camY: camY, fall: fall, dead: dead, ended: ended, ex: ex, ey: ey, gy: gy, won: won, wx0: wx0, wy0: wy0 }; }
+  function __snapRestore(o) { if ("sparks" in o) sparks = o.sparks; if ("texts" in o) texts = o.texts; if ("quake" in o) quake = o.quake; if ("pts" in o) pts = o.pts; if ("gems" in o) gems = o.gems; if ("bx" in o) bx = o.bx; if ("by" in o) by = o.by; if ("dir" in o) dir = o.dir; if ("speed" in o) speed = o.speed; if ("travel" in o) travel = o.travel; if ("turns" in o) turns = o.turns; if ("gemN" in o) gemN = o.gemN; if ("score" in o) score = o.score; if ("camY" in o) camY = o.camY; if ("fall" in o) fall = o.fall; if ("dead" in o) dead = o.dead; if ("ended" in o) ended = o.ended; if ("ex" in o) ex = o.ex; if ("ey" in o) ey = o.ey; if ("gy" in o) gy = o.gy; if ("won" in o) won = o.won; if ("wx0" in o) wx0 = o.wx0; if ("wy0" in o) wy0 = o.wy0; }
   function __snapReg() { const r = {}; try { r["rnd"] = rnd; } catch (e) {} try { r["shuffle"] = shuffle; } catch (e) {} try { r["esc"] = esc; } catch (e) {} try { r["t"] = t; } catch (e) {} try { r["clamp"] = clamp; } catch (e) {} try { r["endDrag"] = endDrag; } catch (e) {} try { r["RANKS"] = RANKS; } catch (e) {} try { r["PW"] = PW; } catch (e) {} try { r["S2"] = S2; } catch (e) {} try { r["stamp"] = stamp; } catch (e) {} return r; }
   function __snapMut() { const r = {};  return r; }
   function __snapCls() { return {  }; }
-  const __snapTsKind = {};
-  function __snapTsGet() { const o = {};  return o; }
-  function __snapTsSet(o) {  }
+  const __snapTsKind = {"wonAt":"perf"};
+  function __snapTsGet() { const o = {}; o.wonAt = wonAt; return o; }
+  function __snapTsSet(o) { if ("wonAt" in o) wonAt = o.wonAt; }
   const __snapDeep = [];
   /* ===== 起動と操作 ===== */
   lang = store.get(KEY + "-lang") || ((navigator.language || "ja").startsWith("ja") ? "ja" : "en");
