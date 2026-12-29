@@ -421,51 +421,105 @@
   const HPAL = { h: "#d8a030", f: "#f2c9a0", e: "#201010", a: "#c0c8d8", b: "#2f6fd6", y: "#f0d050", k: "#6a3a1a", n: "#5a3414" };
   const KEY = "chariot";
   const TITLE = { ja: "疾風の<span>馬車</span>", en: "Chariot <span>Run</span>" };
-  const RANKS = [300, 700, 1300, 2100];
+  const RANKS = [500, 1200, 2200, 3400];
+  const GOAL_M = 3000, GOAL_D = GOAL_M * 10; // 3000m先の王城がゴール
   const LIVES = 3, LANES = 4, RX = 50, RW = 200, LW = RW / LANES, PY = H - 70;
   const T = {
     ja: { best: "ハイスコア", l1: "スコア", l2: "距離", l3: "ライフ",
       hint: "◀▶ボタン・←→キー・左右タップ・スワイプで車線を変える",
-      startSub: "勇者の馬車で王都への街道を駆けぬけろ！\n向かってくる荷車・岩・ゴブリンをよけよう。\nぶつかるとライフ−1（ライフ3つ）。\n宝石は 20点。だんだん速くなる！",
-      head: "馬車が止まった…", unit: "点", m: "m",
+      startSub: "魔物に襲われた王城へ、勇者の馬車で駆けつけろ！\n向かってくる荷車・岩・ゴブリンをよけよう。\nぶつかるとライフ−1（ライフ3つ）。\n宝石は 20点、5個集めるとライフ＋1（最大3つ）。\n2000mからは2台同時に来る！\n3000m先の王城の城門に着けばクリア！",
+      head: "馬車が止まった…", headWin: "王城に駆けつけた！", unit: "点", m: "m", left: (n) => "王城まで あと " + n + "m", arrive: "王城に到着！", winDetail: (g) => "3000m を走りきった・宝石 " + g + " 個",
       detail: (d, g) => "走った距離 " + d + "m・宝石 " + g + " 個",
       ranks: ["のろのろ荷馬車", "街道の馬車", "早馬の使者", "疾風の騎手", "神速の戦車"] },
     en: { best: "High score", l1: "Score", l2: "Distance", l3: "Life",
       hint: "◀ ▶ buttons, ← → keys, tap left/right or swipe to change lanes",
-      startSub: "Race the hero's chariot down the road to the royal city!\nDodge oncoming carts, rocks and goblins.\nA crash costs a life (3 lives).\nGems are 20 pts. It keeps getting faster!",
-      head: "The chariot stopped…", unit: "pts", m: "m",
+      startSub: "Monsters are attacking the royal castle — race there in the hero's chariot!\nDodge oncoming carts, rocks and goblins.\nA crash costs a life (3 lives).\nGems are 20 pts; every 5 gems restores a life (max 3).\nFrom 2000 m, two lanes can be blocked at once!\nReach the castle gate 3000 m away to clear!",
+      head: "The chariot stopped…", headWin: "You reached the castle!", unit: "pts", m: "m", left: (n) => n + " m to the castle", arrive: "Arrived at the castle!", winDetail: (g) => "Ran the full 3000 m · Gems " + g,
       detail: (d, g) => "Distance " + d + "m · Gems " + g,
       ranks: ["Slow Ox Cart", "Road Carriage", "Swift Courier", "Rider of the Gale", "Godspeed Chariot"] }
   };
   const GOB = ["..g....g..", "..gggggg..", ".gGrggrGg.", "..gggggg..", ".bbbbbbbb.", "g.bbbbbb.g", "..bb..bb.."];
   let best = Number(store.get(KEY + "-best")) || 0;
-  let lane = 1, lx = 0, objs = [], gems = [], speed = 180, dist = 0, spawnD = 0, lives = LIVES, inv = 0, gemN = 0, score = 0, crashed = 0;
+  let lane = 1, lx = 0, objs = [], gems = [], speed = 180, dist = 0, spawnD = 0, lives = LIVES, inv = 0, gemN = 0, score = 0, crashed = 0, won = false, wonAt = 0;
   const TREES = Array.from({ length: 12 }, (_, i) => ({ side: i % 2, y: i * 40, s: 0.7 + (i * 7 % 5) / 10 }));
   const laneX = (l) => RX + LW * l + LW / 2;
-  function init() { lane = 1; lx = laneX(1); objs = []; gems = []; speed = 180; dist = 0; spawnD = 120; lives = LIVES; inv = 0; gemN = 0; score = 0; crashed = 0; sparks = []; texts = []; }
+  function init() { lane = 1; lx = laneX(1); objs = []; gems = []; speed = 180; dist = 0; spawnD = 120; lives = LIVES; inv = 0; gemN = 0; score = 0; crashed = 0; won = false; wonAt = 0; sparks = []; texts = []; }
   function meters() { return Math.floor(dist / 10); }
-  function drawStats() { stat(score, meters() + t().m, "♥".repeat(Math.max(0, lives)) + "♡".repeat(Math.max(0, LIVES - lives))); }
-  function steer(d) { if (state !== "play" || lives <= 0) return; lane = clamp(lane + d, 0, LANES - 1); }
-  function spawn() {
-    const lvl = Math.min(1, dist / 12000), n = Math.random() < 0.25 + lvl * 0.45 ? 2 : 1, used = shuffle([0, 1, 2, 3]).slice(0, n);
+  function drawStats() { stat(score, Math.min(meters(), GOAL_M) + "/" + GOAL_M + t().m, "♥".repeat(Math.max(0, lives)) + "♡".repeat(Math.max(0, LIVES - lives))); }
+  function steer(d) { if (state !== "play" || lives <= 0 || won) return; lane = clamp(lane + d, 0, LANES - 1); }
+  function spawn() { // 2レーン同時にふさぐのは2000mから
+    const lvl = Math.min(1, dist / 12000), n = dist >= 20000 && Math.random() < 0.25 + lvl * 0.45 ? 2 : 1, used = shuffle([0, 1, 2, 3]).slice(0, n);
     used.forEach((l) => { const k = ["cart", "rock", "gob"][rnd(3)]; objs.push({ l, y: -40, k, v: k === "cart" ? 50 : k === "gob" ? 25 : 0 }); });
     if (Math.random() < 0.45) { const free = [0, 1, 2, 3].filter((l) => !used.includes(l)); gems.push({ l: free[rnd(free.length)], y: -90 }); }
     spawnD = Math.max(105, 190 - lvl * 70) + Math.random() * 60;
   }
   function update(dt) {
     if (inv > 0) inv -= dt; if (crashed > 0) crashed -= dt;
-    speed = Math.min(420, 180 + dist / 45); dist += speed * dt; spawnD -= speed * dt; if (spawnD <= 0) spawn();
+    speed = Math.min(420, 180 + dist / 45); dist += speed * dt; spawnD -= speed * dt; if (spawnD <= 0 && dist < GOAL_D - 1500) spawn();
     lx += (laneX(lane) - lx) * Math.min(1, dt * 14);
     objs.forEach((o) => o.y += (speed + o.v) * dt); objs = objs.filter((o) => o.y < H + 40);
     gems.forEach((g) => g.y += speed * dt);
-    for (const g of gems) if (!g.got && g.l === lane && Math.abs(g.y - PY) < 26) { g.got = true; gemN++; score += 20; pop(laneX(g.l), PY - 30, "+20", "#7fe0ff"); puff(laneX(g.l), PY - 10, "#7fe0ff", 8, 80); }
+    // 宝石5個でライフ回復（最大3）
+    for (const g of gems) if (!g.got && g.l === lane && Math.abs(g.y - PY) < 26) { g.got = true; gemN++; score += 20; pop(laneX(g.l), PY - 30, "+20", "#7fe0ff"); if (gemN % 5 === 0 && lives < LIVES) { lives++; pop(lx, PY - 56, "+♥", "#ff8aa0"); puff(lx, PY - 20, "#ff8aa0", 12, 80); } puff(laneX(g.l), PY - 10, "#7fe0ff", 8, 80); }
     gems = gems.filter((g) => g.y < H + 20 && !g.got);
     if (inv <= 0) for (const o of objs) if (!o.hit && Math.abs(laneX(o.l) - lx) < LW * 0.6 && Math.abs(o.y - PY) < 30) {
       o.hit = true; lives--; inv = 1.4; crashed = 0.4; quake = 0.3; puff(lx, PY - 10, "#ffb43a", 16); pop(lx, PY - 34, "−♥", "#ff6f7d");
       if (lives <= 0) { drawStats(); over(800); return; }
     }
-    score = meters() + gemN * 20;
+    score = Math.min(meters(), GOAL_M) + gemN * 20;
+    if (dist >= GOAL_D) { dist = GOAL_D; won = true; wonAt = performance.now(); inv = 0; crashed = 0; score += 300; objs = []; puff(lx, PY - 40, "#ffd36a", 24, 120); pop(W / 2, PY - 130, "+300", "#ffd36a"); drawStats(); over(3000); return; }
     drawStats();
+  }
+  // ===== 魔物に襲われる王城（2500mから見え始める） =====
+  function castle(now) {
+    const rem = GOAL_D - dist; if (rem > 5000) return;
+    const k = 1 - rem / 5000, by = PY - 88 - (PY - 88 - 95) * Math.sqrt(rem / 5000), s = 0.45 + 0.55 * k, cx = W / 2;
+    ctx.save(); ctx.globalAlpha = Math.min(1, k * 4);
+    ctx.translate(cx, by); ctx.scale(s, s);
+    // 火の手の明かり
+    glow(0, -90, 190, "rgba(255,90,30,0.6)", 0.55 + Math.sin(now / 200) * 0.1);
+    // 奥の塔と城館
+    const stone = lg(0, -200, 0, 0, ["#9a8e88", "#5a524e"]);
+    ctx.fillStyle = "#6a605c"; ctx.fillRect(-60, -170, 120, 120);
+    [[-36, -205, 16], [36, -195, 16], [0, -235, 20]].forEach(([x, y, w]) => { ctx.fillStyle = stone; ctx.fillRect(x - w, y, w * 2, -y - 40); ctx.fillStyle = "#3a5aa0"; ctx.beginPath(); ctx.moveTo(x - w - 4, y); ctx.lineTo(x, y - w * 2.2); ctx.lineTo(x + w + 4, y); ctx.fill(); ctx.fillStyle = "rgba(255,200,90,0.85)"; ctx.fillRect(x - 3, y + 16, 6, 9); });
+    // 城壁と左右の塔
+    ctx.fillStyle = stone; ctx.fillRect(-150, -80, 300, 80);
+    for (let x = -150; x < 150; x += 20) ctx.fillRect(x, -92, 12, 12);
+    [-150, 150].forEach((x) => { ctx.fillStyle = stone; ctx.fillRect(x - 24, -130, 48, 130); for (let i = -24; i < 24; i += 16) ctx.fillRect(x + i, -142, 10, 12); ctx.fillStyle = "rgba(30,20,20,0.7)"; ctx.fillRect(x - 3, -110, 6, 14); });
+    ctx.strokeStyle = "rgba(40,30,30,0.35)"; ctx.lineWidth = 1.5; for (let y = -70; y < 0; y += 14) { ctx.beginPath(); ctx.moveTo(-126, y); ctx.lineTo(126, y); ctx.stroke(); }
+    // 堀（到着すると橋が架かる）
+    const wt = won ? performance.now() - wonAt : 0, bk = won ? Math.min(1, wt / 900) : 0;
+    ctx.fillStyle = "#4a4038"; ctx.fillRect(-420, 0, 840, 4); ctx.fillRect(-420, 32, 840, 4);
+    ctx.fillStyle = lg(0, 4, 0, 32, ["#1a3a52", "#2a5a70", "#1a3448"]); ctx.fillRect(-420, 4, 840, 28);
+    for (let i = 0; i < 16; i++) { const x = -400 + ((i * 53 + now / 30) % 800), y = 9 + (i % 3) * 8; ctx.fillStyle = "rgba(255,170,90,0.35)"; ctx.fillRect(x, y, 14, 1.5); }
+    if (bk > 0) {
+      ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.fillRect(-26, 4, 56, 34 * bk);
+      ctx.fillStyle = lg(-28, 0, 28, 0, ["#7a5028", "#a87440", "#6a4420"]); ctx.fillRect(-28, 0, 56, 36 * bk);
+      ctx.fillStyle = "rgba(40,22,8,0.6)"; for (let y = 5; y < 36 * bk; y += 6) ctx.fillRect(-28, y, 56, 1.5);
+      ctx.fillStyle = "#3a2a20"; ctx.fillRect(-28, 0, 3, 36 * bk); ctx.fillRect(25, 0, 3, 36 * bk);
+      ctx.strokeStyle = "#8a8a90"; ctx.lineWidth = 1.5; ctx.setLineDash([3, 2]); ctx.beginPath(); ctx.moveTo(-34, -56); ctx.lineTo(-26, 36 * bk); ctx.moveTo(34, -56); ctx.lineTo(26, 36 * bk); ctx.stroke(); ctx.setLineDash([]);
+    }
+    // 城門（橋が架かったあとに開く）
+    const open = won ? Math.max(0, Math.min(1, (wt - 1000) / 1100)) : 0;
+    ctx.fillStyle = "#1a0e08"; ctx.beginPath(); ctx.moveTo(-34, 0); ctx.lineTo(-34, -46); ctx.arc(0, -46, 34, Math.PI, 0); ctx.lineTo(34, 0); ctx.fill();
+    if (open > 0) { glow(0, -30, 60, "rgba(255,220,140,0.9)", open * 0.8); }
+    ctx.fillStyle = lg(-34, -80, 34, 0, ["#8a5a2a", "#4a2c12"]);
+    const dw = 34 * (1 - open);
+    ctx.fillRect(-34, -60, dw, 60); ctx.fillRect(34 - dw, -60, dw, 60);
+    ctx.fillStyle = "rgba(20,12,6,0.6)"; for (let i = 0; i < 3; i++) { ctx.fillRect(-34, -50 + i * 18, dw, 3); ctx.fillRect(34 - dw, -50 + i * 18, dw, 3); }
+    ctx.fillStyle = "#c8a040"; ctx.fillRect(-52, -84, 104, 6);
+    // 旗
+    [-150, 150].forEach((x, i) => { ctx.strokeStyle = "#3a2a20"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, -142); ctx.lineTo(x, -172); ctx.stroke(); ctx.fillStyle = "#c02a22"; ctx.beginPath(); ctx.moveTo(x, -172); ctx.lineTo(x + 22 + Math.sin(now / 150 + i) * 3, -166); ctx.lineTo(x, -160); ctx.fill(); });
+    if (!won) {
+      // 炎と煙
+      [[-110, -92], [70, -170], [-36, -210], [130, -135]].forEach(([x, y], i) => {
+        for (let j = 0; j < 5; j++) { const t2 = (now / 1600 + j / 5 + i * 0.3) % 1; ctx.fillStyle = "rgba(40,34,34," + (0.55 * (1 - t2)) + ")"; ctx.beginPath(); ctx.arc(x + Math.sin(t2 * 5 + i) * 10 + t2 * 30, y - t2 * 110, 10 + t2 * 26, 0, 7); ctx.fill(); }
+        const f = Math.sin(now / 70 + i * 2) * 3; ctx.fillStyle = "#ff7a20"; ctx.beginPath(); ctx.moveTo(x - 10, y); ctx.quadraticCurveTo(x - 6, y - 22 - f, x, y - 30 - f); ctx.quadraticCurveTo(x + 6, y - 22, x + 10, y); ctx.fill(); ctx.fillStyle = "#ffd050"; ctx.beginPath(); ctx.moveTo(x - 5, y); ctx.quadraticCurveTo(x, y - 18 + f, x + 5, y); ctx.fill();
+      });
+      // 城を襲う魔物（飛ぶ影）
+      for (let i = 0; i < 5; i++) { const a = now / 900 + i * 1.26, x = Math.cos(a) * (120 + i * 12), y = -150 + Math.sin(a * 1.7) * 40 - i * 8, fl = Math.sin(now / 60 + i) * 6; ctx.fillStyle = "#1a1014"; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x - 10, y - 8 - fl, x - 22, y - 4 - fl); ctx.lineTo(x - 8, y + 4); ctx.lineTo(x, y + 2); ctx.lineTo(x + 8, y + 4); ctx.lineTo(x + 22, y - 4 - fl); ctx.quadraticCurveTo(x + 10, y - 8 - fl, x, y); ctx.fill(); ctx.fillStyle = "#ff4030"; ctx.fillRect(x - 3, y - 2, 2, 2); ctx.fillRect(x + 1, y - 2, 2, 2); }
+    }
+    ctx.restore();
   }
   function obj(o) {
     const x = laneX(o.l), y = o.y;
@@ -502,6 +556,7 @@
     for (let yy = -14; yy < H + 14; yy += 14) for (let xx = RX - 6 + ((Math.floor((yy - off + dist) / 14) & 1) * 7); xx < RX + RW + 6; xx += 14) { const v = ((xx * 7 + Math.floor((yy - off + dist) / 14) * 13) % 5); ctx.fillStyle = "hsl(32," + (18 + v) + "%," + (40 + v * 1.6) + "%)"; ctx.beginPath(); ctx.roundRect(xx + 1, yy + off + 1, 12, 12, 3); ctx.fill(); }
     ctx.fillStyle = "rgba(60,40,24,0.25)"; for (let l = 1; l < LANES; l++) ctx.fillRect(RX + LW * l - 1.5, 0, 3, H);
     ctx.fillStyle = "rgba(40,28,18,0.6)"; ctx.fillRect(RX - 8, 0, 4, H); ctx.fillRect(RX + RW + 4, 0, 4, H);
+    castle(now);
     gems.forEach((g, i) => gem(laneX(g.l), g.y, 7, ["#ff4a5a", "#4ae07a", "#5a8aff", "#e0e8ff", "#c05aff"][Math.abs(Math.floor(g.y / 37 + g.l)) % 5], now));
     objs.forEach(obj);
     if (!(inv > 0 && Math.floor(now / 90) % 2)) {
@@ -530,13 +585,14 @@
     rays(W * 0.85, -20, 6, 500, "rgba(255,200,130,1)", 0.06, now, 0.9, Math.PI * 0.65);
     vignette(0.45);
     if (crashed > 0) { ctx.fillStyle = "rgba(255,80,60," + crashed * 0.6 + ")"; ctx.fillRect(0, 0, W, H); }
+    if (state === "play" || won) { const rem = Math.max(0, GOAL_M - meters()); txt(won ? t().arrive : t().left(rem), W / 2, 22, won ? 18 : 13, won ? "#ffe08a" : rem <= 500 ? "#ffb070" : "#f0e0c0"); }
   }
   let sx = 0;
   function onDown(p) { sx = p.x; }
   function onUp(e) { const p = toLogical(cv, e, W, H); if (Math.abs(p.x - sx) > 20) steer(p.x > sx ? 1 : -1); else steer(p.x < lx ? -1 : 1); }
   function onPad(d) { if (d.m) steer(Number(d.m)); }
   function gameKey(e) { if (["ArrowLeft", "KeyA"].includes(e.code)) { e.preventDefault(); steer(-1); } if (["ArrowRight", "KeyD"].includes(e.code)) { e.preventDefault(); steer(1); } }
-  function resultInfo() { return { head: t().head, bad: true, score, unit: t().unit, rank: rankOf(score), detail: t().detail(meters(), gemN) }; }
+  function resultInfo() { return won ? { head: t().headWin, score, unit: t().unit, rank: rankOf(score), detail: t().winDetail(gemN) } : { head: t().head, bad: true, score, unit: t().unit, rank: rankOf(score), detail: t().detail(meters(), gemN) }; }
 
 
   /* ===== ランキング（上位10名）・セーブ／ロード（1つ） ===== */
@@ -800,14 +856,14 @@
   $("lang").addEventListener("change", () => { if ($("rkmodal").classList.contains("show")) rkModalFill(); });
 
   /* ===== セーブ／ロード用（自動生成） ===== */
-  function __snapVars() { return { sparks: sparks, texts: texts, quake: quake, lane: lane, lx: lx, objs: objs, gems: gems, speed: speed, dist: dist, spawnD: spawnD, lives: lives, inv: inv, gemN: gemN, score: score, crashed: crashed, sx: sx }; }
-  function __snapRestore(o) { if ("sparks" in o) sparks = o.sparks; if ("texts" in o) texts = o.texts; if ("quake" in o) quake = o.quake; if ("lane" in o) lane = o.lane; if ("lx" in o) lx = o.lx; if ("objs" in o) objs = o.objs; if ("gems" in o) gems = o.gems; if ("speed" in o) speed = o.speed; if ("dist" in o) dist = o.dist; if ("spawnD" in o) spawnD = o.spawnD; if ("lives" in o) lives = o.lives; if ("inv" in o) inv = o.inv; if ("gemN" in o) gemN = o.gemN; if ("score" in o) score = o.score; if ("crashed" in o) crashed = o.crashed; if ("sx" in o) sx = o.sx; }
-  function __snapReg() { const r = {}; try { r["rnd"] = rnd; } catch (e) {} try { r["shuffle"] = shuffle; } catch (e) {} try { r["esc"] = esc; } catch (e) {} try { r["t"] = t; } catch (e) {} try { r["clamp"] = clamp; } catch (e) {} try { r["endDrag"] = endDrag; } catch (e) {} try { r["RANKS"] = RANKS; } catch (e) {} try { r["LIVES"] = LIVES; } catch (e) {} try { r["LANES"] = LANES; } catch (e) {} try { r["RX"] = RX; } catch (e) {} try { r["RW"] = RW; } catch (e) {} try { r["LW"] = LW; } catch (e) {} try { r["PY"] = PY; } catch (e) {} try { r["GOB"] = GOB; } catch (e) {} try { r["laneX"] = laneX; } catch (e) {} try { r["stamp"] = stamp; } catch (e) {} return r; }
+  function __snapVars() { return { sparks: sparks, texts: texts, quake: quake, lane: lane, lx: lx, objs: objs, gems: gems, speed: speed, dist: dist, spawnD: spawnD, lives: lives, inv: inv, gemN: gemN, score: score, crashed: crashed, won: won, wonAt: wonAt, sx: sx }; }
+  function __snapRestore(o) { if ("sparks" in o) sparks = o.sparks; if ("texts" in o) texts = o.texts; if ("quake" in o) quake = o.quake; if ("lane" in o) lane = o.lane; if ("lx" in o) lx = o.lx; if ("objs" in o) objs = o.objs; if ("gems" in o) gems = o.gems; if ("speed" in o) speed = o.speed; if ("dist" in o) dist = o.dist; if ("spawnD" in o) spawnD = o.spawnD; if ("lives" in o) lives = o.lives; if ("inv" in o) inv = o.inv; if ("gemN" in o) gemN = o.gemN; if ("score" in o) score = o.score; if ("crashed" in o) crashed = o.crashed; if ("won" in o) won = o.won; if ("wonAt" in o) wonAt = o.wonAt; if ("sx" in o) sx = o.sx; }
+  function __snapReg() { const r = {}; try { r["rnd"] = rnd; } catch (e) {} try { r["shuffle"] = shuffle; } catch (e) {} try { r["esc"] = esc; } catch (e) {} try { r["t"] = t; } catch (e) {} try { r["clamp"] = clamp; } catch (e) {} try { r["endDrag"] = endDrag; } catch (e) {} try { r["RANKS"] = RANKS; } catch (e) {} try { r["GOAL_M"] = GOAL_M; } catch (e) {} try { r["GOAL_D"] = GOAL_D; } catch (e) {} try { r["LIVES"] = LIVES; } catch (e) {} try { r["LANES"] = LANES; } catch (e) {} try { r["RX"] = RX; } catch (e) {} try { r["RW"] = RW; } catch (e) {} try { r["LW"] = LW; } catch (e) {} try { r["PY"] = PY; } catch (e) {} try { r["GOB"] = GOB; } catch (e) {} try { r["laneX"] = laneX; } catch (e) {} try { r["stamp"] = stamp; } catch (e) {} return r; }
   function __snapMut() { const r = {};  return r; }
   function __snapCls() { return {  }; }
-  const __snapTsKind = {};
-  function __snapTsGet() { const o = {};  return o; }
-  function __snapTsSet(o) {  }
+  const __snapTsKind = {"wonAt":"perf"};
+  function __snapTsGet() { const o = {}; o.wonAt = wonAt; return o; }
+  function __snapTsSet(o) { if ("wonAt" in o) wonAt = o.wonAt; }
   const __snapDeep = [];
   /* ===== 起動と操作 ===== */
   lang = store.get(KEY + "-lang") || ((navigator.language || "ja").startsWith("ja") ? "ja" : "en");
