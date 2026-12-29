@@ -68,7 +68,7 @@
   .stage { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; touch-action: none; }
   #cv:focus, #cv:focus-visible { outline: none; }
   #cv { display: block; border-radius: 10px; touch-action: none; box-shadow: 0 0 0 3px var(--panel2), 0 0 20px rgba(0,0,0,0.6); }
-  .pads { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; width: 100%; flex: none; }
+  .pads { display: grid; grid-template-columns: repeat(6, 1fr) 1.3fr; gap: 10px; width: 100%; flex: none; }
   .pads .btn { height: 48px; font-size: 22px; }
   @media (max-height: 700px) {
     .hint { display: none; }
@@ -148,7 +148,7 @@
 
   <div class="arena" id="arena">
     <div class="stage" id="stg"><canvas id="cv" tabindex="-1"></canvas></div>
-    <div class="pads"><button class="btn cbtn" data-c="0" type="button" aria-label="red"></button><button class="btn cbtn" data-c="1" type="button" aria-label="orange"></button><button class="btn cbtn" data-c="2" type="button" aria-label="yellow"></button><button class="btn cbtn" data-c="3" type="button" aria-label="green"></button><button class="btn cbtn" data-c="4" type="button" aria-label="blue"></button><button class="btn cbtn" data-c="5" type="button" aria-label="purple"></button></div>
+    <div class="pads"><button class="btn cbtn" data-c="0" type="button" aria-label="red"></button><button class="btn cbtn" data-c="1" type="button" aria-label="orange"></button><button class="btn cbtn" data-c="2" type="button" aria-label="yellow"></button><button class="btn cbtn" data-c="3" type="button" aria-label="green"></button><button class="btn cbtn" data-c="4" type="button" aria-label="blue"></button><button class="btn cbtn" data-c="5" type="button" aria-label="purple"></button><button class="btn" data-k="end" data-i18n="endBtn" type="button" aria-label="end" style="font-size:15px">終了</button></div>
     <button class="overlay" id="overlay" type="button"><span class="big" id="ovBig"></span><span class="small" id="ovSmall"></span></button>
   </div>
   <p class="hint" id="hint" data-i18n="hint"></p>
@@ -421,29 +421,36 @@
   const HPAL = { h: "#d8a030", f: "#f2c9a0", e: "#201010", a: "#c0c8d8", b: "#2f6fd6", y: "#f0d050", k: "#6a3a1a", n: "#5a3414" };
   const KEY = "colorflood";
   const TITLE = { ja: "魔法の<span>染料</span>", en: "Color <span>Flood</span>" };
-  const RANKS = [250, 420, 560, 680];
+  const RANKS = [3000, 7000, 11000, 15000];
   const COLS = ["#d83a30", "#ec8a2a", "#e8c43a", "#3aa050", "#2a6ad0", "#7a40b0"];
-  const STAGES = [[8, 17], [11, 23], [14, 29]];
+  const STAGES = Array.from({ length: 100 }, (_, i) => [6 + Math.floor(i / 12), Math.max(1, 4 - Math.floor(i / 25))]); // [布の大きさ, 余裕の回数]。回数の上限は毎回、実際に解ける手順から決める
   const T = {
     ja: { best: "ハイスコア", l1: "スコア", l2: "ステージ", l3: "残り回数",
       hint: "下の色ボタンを押すと、左上から広がる染料の色が変わる（PCは1〜6キー）",
-      startSub: "魔法の布を、全部1つの色に染め上げよう！\n左上のマスから、つながった同じ色の部分がまとめて選んだ色に変わる。\n変わった色と同じ色のとなりのマスも仲間になって広がっていく。\n決められた回数以内に全部を1色にできればクリア。\n少ない回数でクリアするほど高得点。全3ステージ。",
-      head: "すべての布を染め上げた！", headBad: "回数が足りなかった…", unit: "点", clear: "染め上げた！",
+      startSub: "魔法の布を、全部1つの色に染め上げよう！\n左上のマスから、つながった同じ色の部分がまとめて選んだ色に変わる。\n変わった色と同じ色のとなりのマスも仲間になって広がっていく。\n決められた回数以内に全部を1色にできればクリア。\n少ない回数でクリアするほど高得点。全100ステージ、布がだんだん大きくなる。\n「終了」でそこまでの得点で終われる。",
+      head: "全100枚の布を染め上げた！", endSub: "色とりどりの旗が風にたなびく", headEnd: "ここで終了", endBtn: "終了", endAsk: "もう一度押すと終了", headBad: "回数が足りなかった…", unit: "点", clear: "染め上げた！",
       detail: (n) => n + " ステージクリア",
       ranks: ["染め物見習い", "村の染め師", "都の染色職人", "虹の魔術師", "伝説の染色王"] },
     en: { best: "High score", l1: "Score", l2: "Stage", l3: "Moves left",
       hint: "Press a color button to change the dye spreading from the top-left (PC: keys 1–6)",
-      startSub: "Dye the whole magic cloth a single color!\nThe connected area from the top-left tile changes to the color you pick.\nNeighboring tiles of that color join in, and the dye spreads.\nTurn everything one color within the move limit to clear.\nFewer moves score more. 3 stages.",
-      head: "Every cloth dyed!", headBad: "Out of moves…", unit: "pts", clear: "All dyed!",
+      startSub: "Dye the whole magic cloth a single color!\nThe connected area from the top-left tile changes to the color you pick.\nNeighboring tiles of that color join in, and the dye spreads.\nTurn everything one color within the move limit to clear.\nFewer moves score more. 100 stages with bigger and bigger cloths.\n\"End\" finishes with the points you have so far.",
+      head: "All 100 cloths dyed!", endSub: "Colorful flags flutter in the wind", headEnd: "Game ended", endBtn: "End", endAsk: "Press again to end", headBad: "Out of moves…", unit: "pts", clear: "All dyed!",
       detail: (n) => n + " stages cleared",
       ranks: ["Dye Apprentice", "Village Dyer", "City Dyemaster", "Rainbow Mage", "Legendary Dye King"] }
   };
   let best = Number(store.get(KEY + "-best")) || 0;
-  let stg = 0, N = 0, lim = 0, grid = [], own = [], used = 0, score = 0, cleared = 0, clearT = 0, failed = false, wave = [];
+  let stg = 0, N = 0, lim = 0, grid = [], own = [], used = 0, score = 0, cleared = 0, clearT = 0, failed = false, wave = [], endT = 0, endAt = 0;
   function region() { const o = Array(N * N).fill(false), c = grid[0], st = [0]; o[0] = true; while (st.length) { const i = st.pop(), x = i % N, y = (i / N) | 0; [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= N || ny >= N) return; const j = ny * N + nx; if (!o[j] && grid[j] === c) { o[j] = true; st.push(j); } }); } return o; }
-  function load() { [N, lim] = STAGES[stg]; grid = Array.from({ length: N * N }, () => rnd(6)); own = region(); used = 0; clearT = 0; wave = Array(N * N).fill(0); }
-  function init() { stg = 0; score = 0; cleared = 0; failed = false; load(); document.querySelectorAll(".cbtn").forEach((b) => { b.style.background = COLS[Number(b.dataset.c)]; b.style.color = "transparent"; b.style.minHeight = "52px"; }); sparks = []; texts = []; }
-  function drawStats() { stat(score, (stg + 1) + " / " + STAGES.length, Math.max(0, lim - used)); }
+  function solveLen() { // 2手先まで読む手順で全部を1色にするのにかかる回数（これが解ける証明になる）
+    const g0 = grid.slice(); let n = 0;
+    const grow = (g, c) => { const o = regionOf(g); o.forEach((v, i) => { if (v) g[i] = c; }); return regionOf(g).filter(Boolean).length; };
+    while (!regionOf(grid).every(Boolean) && n < 200) { let bc = -1, bs = -1; for (let c = 0; c < 6; c++) { if (c === grid[0]) continue; const g1 = grid.slice(); let sc = grow(g1, c); let s2 = 0; for (let d = 0; d < 6; d++) { if (d === g1[0]) continue; const g2 = g1.slice(); s2 = Math.max(s2, grow(g2, d)); } sc = sc * 1000 + s2; if (sc > bs) { bs = sc; bc = c; } } grow(grid, bc); n++; }
+    grid = g0; return n;
+  }
+  function regionOf(g) { const o = Array(N * N).fill(false), c = g[0], st = [0]; o[0] = true; while (st.length) { const i = st.pop(), x = i % N, y = (i / N) | 0; [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= N || ny >= N) return; const j = ny * N + nx; if (!o[j] && g[j] === c) { o[j] = true; st.push(j); } }); } return o; }
+  function load() { const [n0, slack] = STAGES[stg]; N = n0; grid = Array.from({ length: N * N }, () => rnd(6)); lim = solveLen() + slack; own = region(); used = 0; clearT = 0; wave = Array(N * N).fill(0); }
+  function init() { stg = 0; score = 0; cleared = 0; failed = false; endT = 0; endAt = 0; load(); document.querySelectorAll(".cbtn").forEach((b) => { b.style.background = COLS[Number(b.dataset.c)]; b.style.color = "transparent"; b.style.minHeight = "52px"; }); sparks = []; texts = []; }
+  function drawStats() { stat(score, (stg + 1) + "/" + STAGES.length, Math.max(0, lim - used)); }
   function pick(c) {
     if (state !== "play" || clearT > 0 || c === grid[0]) return;
     own.forEach((o, i) => { if (o) { grid[i] = c; } }); const before = own.slice(); own = region(); own.forEach((o, i) => { if (o && !before[i]) wave[i] = 1; }); used++;
@@ -451,7 +458,8 @@
     else if (used >= lim) { failed = true; drawStats(); over(900); return; }
     drawStats();
   }
-  function update(dt) { wave = wave.map((w) => Math.max(0, w - dt * 3)); if (clearT > 0) { clearT -= dt; if (clearT <= 0) { stg++; if (stg >= STAGES.length) { stg = STAGES.length - 1; over(200); return; } load(); } drawStats(); } }
+  function askEnd() { if (state !== "play") return; if (endT > 0) { endT = 0; over(200); return; } endT = 2.5; pop(W / 2, H / 2 + 40, t().endAsk, "#ffb4a0"); }
+  function update(dt) { if (endT > 0) endT -= dt; wave = wave.map((w) => Math.max(0, w - dt * 3)); if (clearT > 0) { clearT -= dt; if (clearT <= 0) { stg++; if (stg >= STAGES.length) { stg = STAGES.length - 1; drawStats(); endAt = performance.now(); over(6000); return; } load(); } drawStats(); } }
   function draw(now) {
     // 染め物工房：木の枠に張った布、つるした糸、染料の樽
     sky(["#3a2a1c", "#5a4430", "#2a1e14"]);
@@ -460,7 +468,7 @@
     for (let i = 0; i < 9; i++) { ctx.fillStyle = yarn[i % 7]; ctx.globalAlpha = 0.8; ctx.fillRect(40 + i * 26, 0, 10, 26 + (i % 3) * 8); ctx.fillRect(42 + i * 26, 26 + (i % 3) * 8, 6, 8); } ctx.globalAlpha = 1;
     [[18, 30], [W - 22, 40]].forEach(([bx, by]) => { ctx.fillStyle = lg(bx - 14, 0, bx + 14, 0, ["#4a3018", "#8a6030", "#4a3018"]); ctx.fillRect(bx - 14, by, 28, 30); ctx.fillStyle = "#2a2a2a"; ctx.fillRect(bx - 14, by + 6, 28, 2); ctx.fillRect(bx - 14, by + 22, 28, 2); ctx.fillStyle = "#2a8ab0"; ctx.beginPath(); ctx.ellipse(bx, by, 14, 4, 0, 0, 7); ctx.fill(); });
     const cs = Math.floor((W - 24) / N), ox = (W - cs * N) / 2, oy = 70 + (H - 90 - cs * N) / 2;
-    txt((lang === "ja" ? "ステージ " : "Stage ") + (stg + 1) + "　" + used + " / " + lim, W / 2, 26, 18, "#ffe0a0");
+    txt((lang === "ja" ? "ステージ " : "Stage ") + (stg + 1) + "/" + STAGES.length + "　" + used + " / " + lim, W / 2, 26, 18, "#ffe0a0");
     ctx.fillStyle = lg(ox - 10, 0, ox + cs * N + 10, 0, ["#6a4420", "#a87a40", "#6a4420"]); ctx.fillRect(ox - 9, oy - 9, cs * N + 18, cs * N + 18); ctx.fillStyle = "#3a2410"; ctx.fillRect(ox - 3, oy - 3, cs * N + 6, cs * N + 6);
     for (let i = 0; i < N * N; i++) { const x = ox + (i % N) * cs, y = oy + ((i / N) | 0) * cs, w = wave[i] * 3; ctx.fillStyle = COLS[grid[i]]; ctx.fillRect(x - w / 2, y - w / 2, cs + w, cs + w);
       ctx.fillStyle = "rgba(0,0,0,0.12)"; for (let k = 1; k < cs; k += 3) ctx.fillRect(x, y + k, cs, 1); ctx.fillStyle = "rgba(255,255,255,0.08)"; for (let k = 2; k < cs; k += 3) ctx.fillRect(x + k, y, 1, cs);
@@ -468,11 +476,35 @@
     ctx.fillStyle = "rgba(255,255,255,0.9)"; ctx.beginPath(); ctx.moveTo(ox - 4, oy - 14); ctx.lineTo(ox + 8, oy - 4); ctx.lineTo(ox - 4, oy - 4); ctx.fill();
     glow(ox + cs / 2, oy + cs / 2, cs * 1.6, "rgba(255,255,255,0.4)", 0.3 + 0.2 * Math.sin(now / 300));
     vignette(0.4);
-    if (clearT > 0) txt(t().clear, W / 2, oy + cs * N + 20, 22, "#fff");
+    if (clearT > 0 && !endAt) txt(t().clear, W / 2, oy + cs * N + 20, 22, "#fff");
+    if (endAt) flags(now);
   }
-  function onPad(d) { if (d.c != null) pick(Number(d.c)); }
+  // 100枚染め上げ：染めた布の旗が、青空の下で風にたなびく
+  function flags(now) {
+    const e = (performance.now() - endAt) / 1000; ctx.save(); ctx.globalAlpha = Math.min(1, e / 0.8);
+    ctx.fillStyle = lg(0, 0, 0, H, ["#3a8ae0", "#8ac8ff", "#e8f4ff"]); ctx.fillRect(0, 0, W, H);
+    for (let i = 0; i < 3; i++) cloud(((i * 120 + now / 50) % (W + 160)) - 80, 50 + (i % 2) * 40, 90, "rgba(255,255,255,0.95)", "rgba(220,230,250,0.7)", 0.8);
+    ctx.fillStyle = "#6ab04a"; ctx.beginPath(); ctx.moveTo(0, H - 60); ctx.quadraticCurveTo(W / 2, H - 90, W, H - 60); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
+    const designs = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+    const poles = [[26, 250], [70, 200], [116, 270], [160, 180], [206, 250], [252, 210], [48, 330], [138, 340], [228, 330]];
+    poles.forEach(([px, top], i) => { const base = H - 62 - (i > 5 ? 0 : 6), ph = Math.max(0, Math.min(1, (e - 0.3 - i * 0.12) / 0.6)), fy = base - (base - (top - 140)) * ph * 0.0 - (base - top + 140) * 0 , yTop = top - 150 + (i > 5 ? 60 : 0);
+      ctx.fillStyle = "#6a5a4a"; ctx.fillRect(px - 1.5, yTop, 3, base - yTop); ctx.fillStyle = "#e8c860"; ctx.beginPath(); ctx.arc(px, yTop - 2, 3, 0, 7); ctx.fill();
+      const fh = 30, fw = 44, y0 = yTop + 4 + (1 - ph) * (base - yTop - 40), d = designs[i], c1 = COLS[i % 6], c2 = COLS[(i + 2) % 6], c3 = COLS[(i + 4) % 6];
+      const seg = 12, pt = (u, v) => { const wv = Math.sin(u * 4.5 - now / 160 + i) * 4 * u; return [px + 1.5 + u * fw, y0 + v * fh + wv]; };
+      for (let k = 0; k < seg; k++) { const u0 = k / seg, u1 = (k + 1) / seg; for (let r = 0; r < 3; r++) { const v0 = r / 3, v1 = (r + 1) / 3; let col = c1;
+          if (d % 3 === 0) col = [c1, c2, c3][r]; else if (d % 3 === 1) col = [c1, c2, c3][Math.floor(u0 * 3)]; else col = (k + r) % 2 ? c1 : c2;
+          if (d >= 6 && Math.abs(u0 - 0.45) < 0.12 && r === 1) col = "#ffffff";
+          const a = pt(u0, v0), b = pt(u1, v0), c = pt(u1, v1), dd = pt(u0, v1); ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0] + 0.5, b[1]); ctx.lineTo(c[0] + 0.5, c[1] + 0.5); ctx.lineTo(dd[0], dd[1] + 0.5); ctx.fill(); } }
+      ctx.save(); ctx.globalAlpha *= 0.25; for (let k = 0; k < seg; k++) { const u = k / seg, sh = Math.cos(u * 4.5 - now / 160 + i); if (sh < 0) continue; const a = pt(u, 0), b = pt(u + 1 / seg, 1); ctx.fillStyle = "#fff"; ctx.fillRect(a[0], a[1], (b[0] - a[0]) * sh, fh); } ctx.restore(); });
+    ctx.save(); ctx.globalCompositeOperation = "source-over"; for (let i = 0; i < 40; i++) { const q = ((now / 3000) + i / 40) % 1, x = ((i * 53 + q * 400) % (W + 20)) - 10, y = (i * 37 + q * H) % H; ctx.fillStyle = COLS[i % 6]; ctx.save(); ctx.translate(x, y); ctx.rotate(now / 300 + i); ctx.fillRect(-2.5, -1.5, 5, 3); ctx.restore(); } ctx.restore();
+    endTitle(e, t().head, t().endSub, "rgba(255,255,255,1)");
+    ctx.restore();
+  }
+  function endTitle(e, a, b, col) { const sc = Math.min(1, Math.max(0, (e - 0.5) / 0.4)), bo = sc < 1 ? 1 + Math.sin(sc * Math.PI) * 0.2 : 1; ctx.save(); ctx.translate(W / 2, 64); ctx.scale(sc * bo, sc * bo); ctx.globalAlpha *= sc; ctx.font = "900 28px sans-serif"; const fs = Math.min(28, 28 * (W - 24) / ctx.measureText(a).width); ctx.shadowColor = col; ctx.shadowBlur = 18; txt(a, 0, 0, fs, "#fffbe0", 900); ctx.shadowBlur = 0; ctx.restore(); if (e > 1) { ctx.save(); ctx.globalAlpha *= Math.min(1, e - 1); txt(b, W / 2, 98, 14, "#ffffff", 700); ctx.restore(); } }
+
+  function onPad(d) { if (d.k === "end") { askEnd(); return; } if (d.c != null) pick(Number(d.c)); }
   function gameKey(e) { const m = e.code.match(/^(Digit|Numpad)([1-6])$/); if (m) { e.preventDefault(); pick(Number(m[2]) - 1); } }
-  function resultInfo() { return { head: failed ? t().headBad : t().head, bad: failed, score, unit: t().unit, rank: rankOf(score), detail: t().detail(cleared) }; }
+  function resultInfo() { return { head: failed ? t().headBad : cleared >= STAGES.length ? t().head : t().headEnd, bad: failed, score, unit: t().unit, rank: rankOf(score), detail: t().detail(cleared) }; }
 
 
   /* ===== ランキング（上位10名）・セーブ／ロード（1つ） ===== */
@@ -736,14 +768,14 @@
   $("lang").addEventListener("change", () => { if ($("rkmodal").classList.contains("show")) rkModalFill(); });
 
   /* ===== セーブ／ロード用（自動生成） ===== */
-  function __snapVars() { return { sparks: sparks, texts: texts, quake: quake, stg: stg, N: N, lim: lim, grid: grid, own: own, used: used, score: score, cleared: cleared, clearT: clearT, failed: failed, wave: wave }; }
-  function __snapRestore(o) { if ("sparks" in o) sparks = o.sparks; if ("texts" in o) texts = o.texts; if ("quake" in o) quake = o.quake; if ("stg" in o) stg = o.stg; if ("N" in o) N = o.N; if ("lim" in o) lim = o.lim; if ("grid" in o) grid = o.grid; if ("own" in o) own = o.own; if ("used" in o) used = o.used; if ("score" in o) score = o.score; if ("cleared" in o) cleared = o.cleared; if ("clearT" in o) clearT = o.clearT; if ("failed" in o) failed = o.failed; if ("wave" in o) wave = o.wave; }
+  function __snapVars() { return { endT: endT, cleared: cleared, sparks: sparks, texts: texts, quake: quake, stg: stg, N: N, lim: lim, grid: grid, own: own, used: used, score: score, cleared: cleared, clearT: clearT, failed: failed, wave: wave }; }
+  function __snapRestore(o) { if ("endT" in o) endT = o.endT; if ("cleared" in o) cleared = o.cleared; if ("sparks" in o) sparks = o.sparks; if ("texts" in o) texts = o.texts; if ("quake" in o) quake = o.quake; if ("stg" in o) stg = o.stg; if ("N" in o) N = o.N; if ("lim" in o) lim = o.lim; if ("grid" in o) grid = o.grid; if ("own" in o) own = o.own; if ("used" in o) used = o.used; if ("score" in o) score = o.score; if ("cleared" in o) cleared = o.cleared; if ("clearT" in o) clearT = o.clearT; if ("failed" in o) failed = o.failed; if ("wave" in o) wave = o.wave; }
   function __snapReg() { const r = {}; try { r["rnd"] = rnd; } catch (e) {} try { r["shuffle"] = shuffle; } catch (e) {} try { r["esc"] = esc; } catch (e) {} try { r["t"] = t; } catch (e) {} try { r["clamp"] = clamp; } catch (e) {} try { r["endDrag"] = endDrag; } catch (e) {} try { r["RANKS"] = RANKS; } catch (e) {} try { r["COLS"] = COLS; } catch (e) {} try { r["STAGES"] = STAGES; } catch (e) {} try { r["stamp"] = stamp; } catch (e) {} return r; }
   function __snapMut() { const r = {};  return r; }
   function __snapCls() { return {  }; }
-  const __snapTsKind = {};
-  function __snapTsGet() { const o = {};  return o; }
-  function __snapTsSet(o) {  }
+  const __snapTsKind = {"endAt":"perf"};
+  function __snapTsGet() { const o = {}; o.endAt = endAt; return o; }
+  function __snapTsSet(o) { if ("endAt" in o) endAt = o.endAt; }
   const __snapDeep = [];
   /* ===== 起動と操作 ===== */
   lang = store.get(KEY + "-lang") || ((navigator.language || "ja").startsWith("ja") ? "ja" : "en");

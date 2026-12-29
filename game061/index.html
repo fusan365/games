@@ -68,7 +68,7 @@
   .stage { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; touch-action: none; }
   #cv:focus, #cv:focus-visible { outline: none; }
   #cv { display: block; border-radius: 10px; touch-action: none; box-shadow: 0 0 0 3px var(--panel2), 0 0 20px rgba(0,0,0,0.6); }
-  .pads { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; flex: none; }
+  .pads { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 10px; width: 100%; flex: none; }
   .pads .btn { height: 48px; font-size: 22px; }
   @media (max-height: 700px) {
     .hint { display: none; }
@@ -148,7 +148,7 @@
 
   <div class="arena" id="arena">
     <div class="stage" id="stg"><canvas id="cv" tabindex="-1"></canvas></div>
-    <div class="pads"><button class="btn" data-k="fill" id="bFill" type="button">■</button><button class="btn" data-k="x" id="bX" type="button">✕</button></div>
+    <div class="pads"><button class="btn" data-k="fill" id="bFill" type="button">■</button><button class="btn" data-k="x" id="bX" type="button">✕</button><button class="btn" data-k="end" data-i18n="endBtn" type="button" aria-label="end" style="font-size:15px">終了</button></div>
     <button class="overlay" id="overlay" type="button"><span class="big" id="ovBig"></span><span class="small" id="ovSmall"></span></button>
   </div>
   <p class="hint" id="hint" data-i18n="hint"></p>
@@ -421,46 +421,49 @@
   const HPAL = { h: "#d8a030", f: "#f2c9a0", e: "#201010", a: "#c0c8d8", b: "#2f6fd6", y: "#f0d050", k: "#6a3a1a", n: "#5a3414" };
   const KEY = "runepicross";
   const TITLE = { ja: "紋章の<span>お絵かきロジック</span>", en: "Crest <span>Picross</span>" };
-  const RANKS = [300, 550, 750, 880];
+  const RANKS = [3500, 7500, 11500, 15500];
   const PICS = [
     { n: { ja: "ハート", en: "Heart" }, g: ["01010", "11111", "11111", "01110", "00100"] },
     { n: { ja: "剣", en: "Sword" }, g: ["00100", "00100", "00100", "01110", "00100"] },
     { n: { ja: "ポーション", en: "Potion" }, g: ["00011000", "00011000", "00100100", "01000010", "11111111", "11111111", "11111111", "01111110"] },
     { n: { ja: "王冠", en: "Crown" }, g: ["10011001", "10011001", "11111111", "11011011", "11111111", "11111111", "01111110", "00000000"] },
     { n: { ja: "宝のカギ", en: "Treasure Key" }, g: ["0001111000", "0010000100", "0010000100", "0001111000", "0000110000", "0000110000", "0000111100", "0000110000", "0000111000", "0000110000"] }];
+  // 6問目以降：左右対称の古代の紋章（すべて数字だけで1通りに解けることを確認ずみ）
+  [["00000","01110","11011","11011","00000"],["00000","01010","01010","01110","01110"],["00000","01110","01110","11111","00000"],["11011","11111","11111","01110","00100"],["00000","11011","11011","11011","00000"],["11111","11111","11111","01110","00000"],["00000","11111","11111","11111","01110"],["00000","01010","11111","11111","01110"],["01110","11111","11111","11011","00000"],["01110","11111","11011","11011","01010"],["00100","01110","01110","01010","00000"],["00000","11111","11111","01110","00000"],["00000","01110","11111","11111","11011"],["11011","11111","01110","00100","00000"],["00000","11111","11111","11111","01110"],["000000","011110","011110","111111","111111","011110"],["010010","111111","111111","111111","011110","000000"],["010010","011110","011110","000000","010010","000000"],["011110","111111","111111","110011","110011","000000"],["000000","011110","000000","001100","011110","011110"],["011110","011110","011110","011110","011110","001100"],["000000","000000","010010","111111","011110","000000"],["011110","111111","011110","011110","011110","000000"],["001100","111111","111111","010010","111111","011110"],["000000","011110","011110","011110","011110","000000"],["000000","011110","011110","011110","011110","000000"],["110011","110011","111111","011110","011110","000000"],["001100","011110","011110","011110","001100","000000"],["111111","111111","000000","011110","110011","000000"],["011110","011110","011110","011110","011110","000000"],["0000000","0111110","1111111","1111111","1111111","1111111","0100010"],["0011100","0111110","0111110","0111110","0001000","1101011","0100010"],["1111111","1111111","0111110","0110110","1100011","0110110","0000000"],["1100011","1111111","1111111","1110111","0111110","0011100","0001000"],["1111111","1111111","1111111","0111110","0000000","0101010","0011100"],["0000000","0100010","1111111","1111111","1111111","1111111","0111110"],["0111110","0111110","0111110","0111110","0111110","0111110","0011100"],["0000000","1111111","1111111","0111110","0011100","0000000","0000000"],["0000000","0000000","0111110","0111110","1111111","0111110","0111110"],["0000000","0110110","0000000","0000000","0111110","1111111","0111110"],["1100011","1111111","1111111","1100011","0000000","0001000","0001000"],["0000000","0011100","0011100","1111111","1100011","0010100","0000000"],["0000000","0000000","0111110","0111110","0111110","0111110","0111110"],["0000000","0000000","0111110","1111111","0111110","0000000","0000000"],["0000000","0001000","1111111","1110111","1110111","1110111","0100010"],["00000000","01000010","01000010","01000010","01100110","11111111","11111111","00000000"],["00011000","01111110","01111110","11111111","11000011","11011011","11111111","11111111"],["00000000","00000000","00111100","01111110","01111110","00111100","00111100","00111100"],["11111111","11111111","00011000","01000010","11100111","01100110","01111110","00011000"],["00111100","00111100","00111100","01111110","00000000","00000000","01111110","01011010"],["00000000","00000000","11111111","01111110","00111100","01111110","01111110","00000000"],["00000000","00111100","00111100","00111100","00011000","00111100","00011000","00011000"],["00111100","01111110","01111110","00011000","00111100","11111111","11111111","00000000"],["01000010","11111111","11111111","11111111","00111100","00111100","00011000","00000000"],["00000000","11000011","11100111","01111110","00111100","00011000","11011011","00000000"],["00000000","00000000","00000000","01111110","01111110","00111100","00111100","00111100"],["00111100","01111110","01111110","01011010","00111100","01111110","00000000","00000000"],["00000000","01000010","11111111","11100111","11100111","11111111","11111111","11000011"],["01000010","01111110","01111110","01111110","01111110","01111110","01111110","00000000"],["00111100","01111110","00111100","00111100","00111100","00011000","00011000","00011000"],["000000000","010101010","011111110","111111111","111111111","111010111","110010011","011111110","001111100"],["000000000","110111011","111111111","111111111","011111110","011101110","011000110","111111111","110010011"],["000000000","110000011","111111111","011111110","000000000","000000000","110000011","111000111","110000011"],["000111000","001111100","111111111","111111111","111111111","111111111","011111110","011111110","000000000"],["000010000","000111000","000111000","000111000","011111110","011111110","001111100","001111100","001111100"],["000010000","011111110","011111110","111111111","011111110","011111110","011111110","111111111","110000011"],["001111100","011111110","001111100","110111011","110111011","010111010","000111000","000111000","000111000"],["000000000","011111110","000111000","000010000","000101000","011010110","000111000","000111000","000111000"],["001111100","011111110","010000010","011000110","001111100","011111110","111101111","011000110","000000000"],["110000011","111000111","011000110","011000110","011111110","011111110","001111100","001111100","000010000"],["011101110","011000110","010000010","010101010","000000000","000000000","001000100","011111110","011000110"],["000010000","111111111","111111111","111111111","011101110","010101010","010101010","011111110","011111110"],["011101110","111101111","110010011","111111111","001111100","011111110","111101111","111101111","011000110"],["000000000","000000000","000000000","010010010","111101111","111000111","111101111","111111111","011111110"],["001111100","011111110","011111110","011111110","011111110","011111110","011111110","011111110","011101110"],["0111001110","1111111111","1111111111","0100000010","1100000011","1110110111","1111111111","1111111111","0111001110","0110000110"],["0011111100","0111111110","0011111100","0101111010","1110000111","1110000111","1110000111","0111001110","0111001110","0000000000"],["0000000000","0111111110","0101111010","0111001110","0111001110","1111111111","1110000111","0000000000","0000000000","0000000000"],["0000000000","1000110001","1101111011","0111111110","0111001110","0100000010","1111111111","1111111111","1111111111","1110000111"],["0000110000","0000110000","0000110000","0000000000","0000110000","0001111000","0011111100","0011111100","0111111110","0110110110"],["0000000000","0000000000","0000000000","0100000010","1101111011","0111111110","0111111110","0101111010","1011111101","0000000000"],["0111001110","0111111110","0111111110","0111111110","0110000110","1100000011","0001111000","0011111100","0011111100","0001111000"],["1100000011","1111001111","0011111100","0011111100","0100110010","1100110011","0000110000","0000110000","0111111110","0111001110"],["0111001110","0111001110","0110110110","0101111010","0110000110","0110000110","0110000110","0111111110","0111111110","0011111100"],["1100000011","1100000011","1100000011","0100000010","0011001100","0011111100","0111111110","0111001110","0100000010","0000000000"],["0000110000","1101111011","1111111111","0111111110","0111111110","0111111110","0111111110","0111111110","0110000110","0000000000"],["0011111100","0111111110","0111111110","1111111111","1111111111","1100110011","1100110011","1101111011","0011111100","0001111000"],["0111111110","0111111110","0011111100","0001001000","0000110000","0110110110","0110000110","0111001110","0111111110","0011111100"],["0000000000","1111111111","1111111111","0111111110","0011111100","0011111100","0111111110","1111001111","1111001111","0000000000"],["0011111100","0011111100","0111001110","0111111110","1111111111","1110000111","1100000011","1101111011","0001111000","0000110000"],["0001111000","1111111111","0110000110","0110000110","0110000110","0100000010","1100000011","1100000011","1100000011","0000110000"],["0111001110","1111111111","1111111111","0111111110","0111001110","0110000110","0110000110","1111001111","0111001110","0110000110"],["0000000000","0100110010","1111111111","1111111111","1110000111","0110000110","0111001110","0111111110","0111111110","0011001100"],["0100110010","0111111110","0111001110","1110000111","1100000011","1100000011","1110000111","1110000111","1100000011","0000000000"],["0111001110","1110000111","1100000011","1100000011","0110000110","0011111100","0011111100","0001111000","0000000000","0000000000"]].forEach((g, i) => PICS.push({ n: { ja: "古代の紋章 " + (i + 6), en: "Ancient Crest " + (i + 6) }, g }));
   const T = {
     ja: { best: "ハイスコア", l1: "スコア", l2: "紋章", l3: "タイム",
       hint: "■モードでマスを塗る、✕モードで塗らないマスに印。なぞると続けて塗れる",
-      startSub: "封印された紋章を、数字を手がかりによみがえらせよう！\n行と列の数字は、その列で続けて塗るマスの数。\n（「2 1」なら、2マス続けて塗り、1マス以上あけて1マス塗る）\n■ で塗る、✕ で塗らないマスに印。なぞるとまとめて塗れる。\n早く完成させるほど高得点。全5問。",
-      head: "すべての紋章がよみがえった！", unit: "点", sec: "秒", clear: "完成！",
-      detail: (s) => "合計タイム " + s + " 秒",
+      startSub: "封印された紋章を、数字を手がかりによみがえらせよう！\n行と列の数字は、その列で続けて塗るマスの数。\n（「2 1」なら、2マス続けて塗り、1マス以上あけて1マス塗る）\n■ で塗る、✕ で塗らないマスに印。なぞるとまとめて塗れる。\n早く完成させるほど高得点。全100問、だんだん大きくなる。\n「終了」でそこまでの得点で終われる。",
+      head: "全100の紋章がよみがえった！", endSub: "祝福の花火が夜空に咲く", headEnd: "ここで終了", endBtn: "終了", endAsk: "もう一度押すと終了", unit: "点", sec: "秒", clear: "完成！",
+      detail: (s, c) => c + " 問完成・合計タイム " + s + " 秒",
       ranks: ["お絵かき見習い", "紋章の写し手", "紋章院の書記", "封印解きの名人", "伝説の紋章師"] },
     en: { best: "High score", l1: "Score", l2: "Crest", l3: "Time",
       hint: "■ mode fills tiles, ✕ mode marks tiles to leave empty. Drag to paint several",
-      startSub: "Use the number clues to restore the sealed crests!\nEach row and column clue tells you the runs of filled tiles in that line.\n(\"2 1\" means 2 filled in a row, a gap, then 1 filled.)\n■ fills, ✕ marks empty tiles. Drag to paint several at once.\nFinish faster for more points. 5 puzzles.",
-      head: "All crests restored!", unit: "pts", sec: "s", clear: "Complete!",
-      detail: (s) => "Total time " + s + " s",
+      startSub: "Use the number clues to restore the sealed crests!\nEach row and column clue tells you the runs of filled tiles in that line.\n(\"2 1\" means 2 filled in a row, a gap, then 1 filled.)\n■ fills, ✕ marks empty tiles. Drag to paint several at once.\nFinish faster for more points. 100 puzzles that grow bigger.\n\"End\" finishes with the points you have so far.",
+      head: "All 100 crests restored!", endSub: "Fireworks bloom across the night sky", headEnd: "Game ended", endBtn: "End", endAsk: "Press again to end", unit: "pts", sec: "s", clear: "Complete!",
+      detail: (s, c) => c + " puzzles · total time " + s + " s",
       ranks: ["Doodle Apprentice", "Crest Copier", "Herald's Scribe", "Seal Breaker", "Legendary Crest Master"] }
   };
   let best = Number(store.get(KEY + "-best")) || 0;
-  let pz = 0, n = 0, cell = [], rc = [], cc = [], mode = "fill", tm = 0, stT = 0, score = 0, clearT = 0, paint = -1, painted = new Set();
+  let pz = 0, n = 0, cell = [], rc = [], cc = [], mode = "fill", tm = 0, stT = 0, score = 0, clearT = 0, paint = -1, painted = new Set(), endT = 0, cleared = 0, endAt = 0;
   const clue = (arr) => { const r = []; let k = 0; arr.forEach((v) => { if (v) k++; else if (k) { r.push(k); k = 0; } }); if (k) r.push(k); return r.length ? r : [0]; };
   function load() { const g = PICS[pz].g; n = g.length; cell = Array(n * n).fill(0); rc = g.map((row) => clue([...row].map(Number))); cc = []; for (let x = 0; x < n; x++) cc.push(clue(g.map((row) => Number(row[x])))); stT = 0; clearT = 0; }
-  function init() { pz = 0; tm = 0; score = 0; load(); setMode("fill"); sparks = []; texts = []; }
+  function init() { pz = 0; tm = 0; score = 0; endT = 0; cleared = 0; endAt = 0; load(); setMode("fill"); sparks = []; texts = []; }
   function setMode(m) { mode = m; const a = $("bFill"), b = $("bX"); if (a) { a.style.outline = m === "fill" ? "3px solid var(--accent)" : "none"; b.style.outline = m === "x" ? "3px solid var(--accent)" : "none"; } }
-  function drawStats() { stat(score, (pz + 1) + " / " + PICS.length, Math.floor(tm) + t().sec); }
+  function drawStats() { stat(score, (pz + 1) + "/" + PICS.length, Math.floor(tm) + t().sec); }
   function geo() { const mr = Math.max(...rc.map((r) => r.length)), mc = Math.max(...cc.map((c) => c.length)); const lw = mr * 13 + 8, th = mc * 14 + 8; const cs = Math.floor(Math.min((W - lw - 10) / n, (H - th - 60) / n)); const gw = cs * n; return { cs, ox: Math.round((W - gw - lw) / 2 + lw), oy: Math.round(40 + th + (H - 50 - th - gw) / 2 - 10), lw, th }; }
   function solved() { for (let y = 0; y < n; y++) if (clue(cell.slice(y * n, y * n + n).map((v) => v === 1)).join() !== rc[y].join()) return false; for (let x = 0; x < n; x++) { const col = []; for (let y = 0; y < n; y++) col.push(cell[y * n + x] === 1); if (clue(col).join() !== cc[x].join()) return false; } return true; }
   function apply(i) { if (painted.has(i)) return; painted.add(i); cell[i] = paint; }
-  function check() { if (clearT > 0 || state !== "play") return; if (solved()) { const pts = Math.max(40, 200 - Math.floor(stT) * 2); score += pts; clearT = 2; cell = cell.map((v) => v === 2 ? 0 : v); pop(W / 2, 30, t().clear + " +" + pts, "#ffcf5a"); const g = geo(); puff(g.ox + g.cs * n / 2, g.oy + g.cs * n / 2, "#ffcf5a", 30, 160); drawStats(); } }
-  function update(dt) { if (clearT > 0) { clearT -= dt; if (clearT <= 0) { pz++; if (pz >= PICS.length) { pz = PICS.length - 1; over(200); return; } load(); } drawStats(); return; } tm += dt; stT += dt; drawStats(); }
+  function check() { if (clearT > 0 || state !== "play") return; if (solved()) { const pts = Math.max(40, 200 - Math.floor(stT) * 2); score += pts; cleared++; clearT = 2; cell = cell.map((v) => v === 2 ? 0 : v); pop(W / 2, 30, t().clear + " +" + pts, "#ffcf5a"); const g = geo(); puff(g.ox + g.cs * n / 2, g.oy + g.cs * n / 2, "#ffcf5a", 30, 160); drawStats(); } }
+  function askEnd() { if (state !== "play") return; if (endT > 0) { endT = 0; over(200); return; } endT = 2.5; pop(W / 2, H / 2 + 40, t().endAsk, "#ffb4a0"); }
+  function update(dt) { if (endT > 0) endT -= dt; if (clearT > 0) { clearT -= dt; if (clearT <= 0) { pz++; if (pz >= PICS.length) { pz = PICS.length - 1; drawStats(); endAt = performance.now(); over(6000); return; } load(); } drawStats(); return; } tm += dt; stT += dt; drawStats(); }
   function draw(now) {
     // 苔むした石畳に刻まれた紋章（夕日）
     ctx.fillStyle = "#2a2614"; ctx.fillRect(0, 0, W, H);
     for (let i = 0; i < 70; i++) { ctx.fillStyle = i % 3 ? "rgba(90,100,40,0.5)" : "rgba(130,100,60,0.45)"; ctx.fillRect((i * 53) % W, (i * 41) % H, 3 + i % 4, 2 + i % 3); }
     const { cs, ox, oy } = geo();
     ctx.fillStyle = "rgba(0,0,0,0.4)"; ctx.fillRect(ox + 3, oy + 3, n * cs, n * cs);
-    txt((lang === "ja" ? "紋章 " : "Crest ") + (pz + 1) + (clearT > 0 ? "：" + PICS[pz].n[lang] : ""), W / 2, 18, 16, "#ffcf5a");
+    txt((lang === "ja" ? "紋章 " : "Crest ") + (pz + 1) + "/" + PICS.length + (clearT > 0 && pz < 5 ? "：" + PICS[pz].n[lang] : ""), W / 2, 18, 16, "#ffcf5a");
     const rowOk = (y) => clue(cell.slice(y * n, y * n + n).map((v) => v === 1)).join() === rc[y].join();
     const colOk = (x) => { const col = []; for (let y = 0; y < n; y++) col.push(cell[y * n + x] === 1); return clue(col).join() === cc[x].join(); };
     ctx.font = "700 11px sans-serif"; ctx.textBaseline = "middle";
@@ -475,17 +478,36 @@
     ctx.strokeRect(ox, oy, n * cs, n * cs);
     if (kbd && state === "play") { ctx.strokeStyle = "#ffcf5a"; ctx.lineWidth = 2; ctx.strokeRect(ox + (cur % n) * cs + 1, oy + ((cur / n) | 0) * cs + 1, cs - 2, cs - 2); }
     ctx.fillStyle = lg(0, 0, W, H, ["rgba(255,200,110,0.2)", "rgba(0,0,0,0)", "rgba(30,20,0,0.25)"]); ctx.fillRect(0, 0, W, H); vignette(0.35);
-    if (clearT > 0) txt(t().clear, W / 2, H - 30, 26, "#ffcf5a");
+    if (clearT > 0 && !endAt) txt(t().clear, W / 2, H - 30, 26, "#ffcf5a");
+    if (endAt) fireworks(now);
   }
+  // 100問完成：夜空に祝福の花火が打ちあがる
+  function fireworks(now) {
+    const e = (performance.now() - endAt) / 1000; ctx.save(); ctx.globalAlpha = Math.min(1, e / 0.8);
+    ctx.fillStyle = lg(0, 0, 0, H, ["#05061a", "#10183a", "#2a2a4a"]); ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#fff"; for (let i = 0; i < 30; i++) ctx.fillRect((i * 71) % W, (i * 37) % 200, 1.2, 1.2);
+    // 城のシルエットと石畳
+    ctx.fillStyle = "#0a0c18"; ctx.fillRect(0, H - 70, W, 70); [[30, 60], [90, 90], [150, 120], [210, 90], [270, 60]].forEach(([x, h]) => { ctx.fillRect(x - 16, H - 70 - h, 32, h); ctx.beginPath(); ctx.moveTo(x - 20, H - 70 - h); ctx.lineTo(x, H - 100 - h); ctx.lineTo(x + 20, H - 70 - h); ctx.fill(); ctx.fillStyle = "rgba(255,200,110,0.8)"; ctx.fillRect(x - 3, H - 50 - h, 6, 8); ctx.fillStyle = "#0a0c18"; });
+    ctx.globalCompositeOperation = "lighter";
+    const cols = [[255, 90, 110], [255, 210, 90], [110, 220, 255], [180, 120, 255], [120, 255, 160], [255, 150, 60]];
+    for (let i = 0; i < 14; i++) { const per = 1.9 + (i % 4) * 0.35, t0 = i * 0.37, q = e - t0; if (q < 0) continue; const ph = q % per, cyc = Math.floor(q / per), x = 40 + ((i * 97 + cyc * 61) % (W - 80)), y = 70 + ((i * 53 + cyc * 37) % 150), c = cols[(i + cyc) % cols.length];
+      if (ph < 0.6) { const k = ph / 0.6, yy = H - 70 - (H - 70 - y) * (1 - (1 - k) * (1 - k)); ctx.fillStyle = "rgba(255,240,200,0.9)"; ctx.beginPath(); ctx.arc(x, yy, 1.8, 0, 7); ctx.fill(); ctx.fillStyle = "rgba(255,200,120,0.4)"; ctx.fillRect(x - 0.5, yy, 1, 14); }
+      else { const k = (ph - 0.6) / (per - 0.6), r = 10 + 60 * (1 - Math.pow(1 - k, 3)), a = Math.max(0, 1 - k * 1.1); if (k < 0.15) glow(x, y, 50, "rgba(" + c.join(",") + ",1)", (0.15 - k) * 5); for (let j = 0; j < 28; j++) { const an = j / 28 * 6.283 + i, px = x + Math.cos(an) * r, py = y + Math.sin(an) * r + k * k * 20; ctx.fillStyle = "rgba(" + c.join(",") + "," + a + ")"; ctx.beginPath(); ctx.arc(px, py, 1.8, 0, 7); ctx.fill(); ctx.fillStyle = "rgba(" + c.join(",") + "," + a * 0.35 + ")"; ctx.beginPath(); ctx.arc(x + Math.cos(an) * r * 0.8, y + Math.sin(an) * r * 0.8 + k * k * 14, 1.2, 0, 7); ctx.fill(); } } }
+    ctx.globalCompositeOperation = "source-over";
+    endTitle(e, t().head, t().endSub, "rgba(255,190,90,1)");
+    ctx.restore();
+  }
+  function endTitle(e, a, b, col) { const sc = Math.min(1, Math.max(0, (e - 0.5) / 0.4)), bo = sc < 1 ? 1 + Math.sin(sc * Math.PI) * 0.2 : 1; ctx.save(); ctx.translate(W / 2, 64); ctx.scale(sc * bo, sc * bo); ctx.globalAlpha *= sc; ctx.font = "900 28px sans-serif"; const fs = Math.min(28, 28 * (W - 24) / ctx.measureText(a).width); ctx.shadowColor = col; ctx.shadowBlur = 18; txt(a, 0, 0, fs, "#fffbe0", 900); ctx.shadowBlur = 0; ctx.restore(); if (e > 1) { ctx.save(); ctx.globalAlpha *= Math.min(1, e - 1); txt(b, W / 2, 98, 14, "#ffffff", 700); ctx.restore(); } }
+
   let kbd = false, cur = 0;
   function cellAt(p) { const { cs, ox, oy } = geo(), cx = Math.floor((p.x - ox) / cs), cy = Math.floor((p.y - oy) / cs); return cx >= 0 && cy >= 0 && cx < n && cy < n ? cy * n + cx : -1; }
   function onDown(p) { kbd = false; if (clearT > 0) return; const i = cellAt(p); if (i < 0) return; const v = mode === "fill" ? 1 : 2; paint = cell[i] === v ? 0 : v; painted = new Set(); apply(i); }
   function onDrag(p) { if (paint < 0 || clearT > 0) return; const i = cellAt(p); if (i >= 0) apply(i); }
   function onUp() { if (paint >= 0) { paint = -1; check(); } }
-  function onPad(d) { if (d.k) setMode(d.k); }
+  function onPad(d) { if (d.k === "end") { askEnd(); return; } if (d.k) setMode(d.k); }
   function gameKey(e) { const mv = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -n, ArrowDown: n }[e.code]; if (mv) { e.preventDefault(); kbd = true; const x = cur % n; if ((mv === -1 && x === 0) || (mv === 1 && x === n - 1)) return; if (cur + mv >= 0 && cur + mv < n * n) cur += mv; return; }
     if ((e.code === "Space" || e.code === "Enter" || e.code === "KeyX") && clearT <= 0) { e.preventDefault(); kbd = true; const v = e.code === "KeyX" ? 2 : (mode === "fill" ? 1 : 2); cell[cur] = cell[cur] === v ? 0 : v; check(); } }
-  function resultInfo() { return { head: t().head, score, unit: t().unit, rank: rankOf(score), detail: t().detail(Math.floor(tm)) }; }
+  function resultInfo() { return { head: cleared >= PICS.length ? t().head : t().headEnd, score, unit: t().unit, rank: rankOf(score), detail: t().detail(Math.floor(tm), cleared) }; }
 
 
   /* ===== ランキング（上位10名）・セーブ／ロード（1つ） ===== */
@@ -749,14 +771,14 @@
   $("lang").addEventListener("change", () => { if ($("rkmodal").classList.contains("show")) rkModalFill(); });
 
   /* ===== セーブ／ロード用（自動生成） ===== */
-  function __snapVars() { return { sparks: sparks, texts: texts, quake: quake, pz: pz, n: n, cell: cell, rc: rc, cc: cc, mode: mode, tm: tm, stT: stT, score: score, clearT: clearT, paint: paint, painted: painted, kbd: kbd, cur: cur }; }
-  function __snapRestore(o) { if ("sparks" in o) sparks = o.sparks; if ("texts" in o) texts = o.texts; if ("quake" in o) quake = o.quake; if ("pz" in o) pz = o.pz; if ("n" in o) n = o.n; if ("cell" in o) cell = o.cell; if ("rc" in o) rc = o.rc; if ("cc" in o) cc = o.cc; if ("mode" in o) mode = o.mode; if ("tm" in o) tm = o.tm; if ("stT" in o) stT = o.stT; if ("score" in o) score = o.score; if ("clearT" in o) clearT = o.clearT; if ("paint" in o) paint = o.paint; if ("painted" in o) painted = o.painted; if ("kbd" in o) kbd = o.kbd; if ("cur" in o) cur = o.cur; }
+  function __snapVars() { return { endT: endT, cleared: cleared, sparks: sparks, texts: texts, quake: quake, pz: pz, n: n, cell: cell, rc: rc, cc: cc, mode: mode, tm: tm, stT: stT, score: score, clearT: clearT, paint: paint, painted: painted, kbd: kbd, cur: cur }; }
+  function __snapRestore(o) { if ("endT" in o) endT = o.endT; if ("cleared" in o) cleared = o.cleared; if ("sparks" in o) sparks = o.sparks; if ("texts" in o) texts = o.texts; if ("quake" in o) quake = o.quake; if ("pz" in o) pz = o.pz; if ("n" in o) n = o.n; if ("cell" in o) cell = o.cell; if ("rc" in o) rc = o.rc; if ("cc" in o) cc = o.cc; if ("mode" in o) mode = o.mode; if ("tm" in o) tm = o.tm; if ("stT" in o) stT = o.stT; if ("score" in o) score = o.score; if ("clearT" in o) clearT = o.clearT; if ("paint" in o) paint = o.paint; if ("painted" in o) painted = o.painted; if ("kbd" in o) kbd = o.kbd; if ("cur" in o) cur = o.cur; }
   function __snapReg() { const r = {}; try { r["rnd"] = rnd; } catch (e) {} try { r["shuffle"] = shuffle; } catch (e) {} try { r["esc"] = esc; } catch (e) {} try { r["t"] = t; } catch (e) {} try { r["clamp"] = clamp; } catch (e) {} try { r["endDrag"] = endDrag; } catch (e) {} try { r["RANKS"] = RANKS; } catch (e) {} try { r["PICS"] = PICS; } catch (e) {} try { r["clue"] = clue; } catch (e) {} try { r["stamp"] = stamp; } catch (e) {} return r; }
   function __snapMut() { const r = {};  return r; }
   function __snapCls() { return {  }; }
-  const __snapTsKind = {};
-  function __snapTsGet() { const o = {};  return o; }
-  function __snapTsSet(o) {  }
+  const __snapTsKind = {"endAt":"perf"};
+  function __snapTsGet() { const o = {}; o.endAt = endAt; return o; }
+  function __snapTsSet(o) { if ("endAt" in o) endAt = o.endAt; }
   const __snapDeep = [];
   /* ===== 起動と操作 ===== */
   lang = store.get(KEY + "-lang") || ((navigator.language || "ja").startsWith("ja") ? "ja" : "en");
