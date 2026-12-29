@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>魔法使いのゴルフ</title>
+<title>魔法使いの占い</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
@@ -419,29 +419,32 @@
   const HERO = ["....hhhh....", "...hhhhhh...", "...hffffh...", "...fefeff...", "....ffff....", "..aabbbbaa..", ".aabbybbbaa.", ".f.bbybbb.f.", "...kkkkkk...", "...bb..bb...", "...nn..nn..."];
   const HPAL = { h: "#d8a030", f: "#f2c9a0", e: "#201010", a: "#c0c8d8", b: "#2f6fd6", y: "#f0d050", k: "#6a3a1a", n: "#5a3414" };
   const KEY = "wizardgolf";
-  const TITLE = { ja: "魔法使いの<span>ゴルフ</span>", en: "Wizard <span>Golf</span>" };
-  const RANKS = [450, 650, 850, 1050];
-  const ROUNDS = 3, CW = 38, CH = 54, OX = (W - CW * 7 - 4 * 6) / 2, OY = 50, DY = 20;
+  const TITLE = { ja: "魔法使いの<span>占い</span>", en: "Wizard's <span>Fortune</span>" };
+  const RANKS = [120, 200, 280, 350];
+  const ROUNDS = 1, CW = 38, CH = 54, OX = (W - CW * 7 - 4 * 6) / 2, OY = 50, DY = 20;
   const T = {
-    ja: { best: "ハイスコア", l1: "スコア", l2: "ラウンド", l3: "山札",
+    ja: { best: "ハイスコア", l1: "スコア", l2: "場札", l3: "山札",
       hint: "場札の一番下のカードが、右下の台札と1ちがいならタップで取れる。山札をタップでめくる",
-      startSub: "魔法使いのひとり遊び「ゴルフ」に挑戦！\n7列に並んだカードの一番下（手前）のカードを、台札と数が1ちがいなら取れる。\n（例：台札が 7 なら 6 か 8。K と A もつながる）\n取ったカードが新しい台札になる。取れないときは山札をめくる。\n山札がなくなり、取れるカードもなくなったら1ラウンド終わり。\n取ったカード1枚 10点、全部取るとボーナス。全3ラウンド。",
-      head: "ゴルフ終了！", unit: "点", clear: "全部取った！", end: "ラウンド終了",
-      detail: (c, a) => "取ったカード " + c + " 枚・全部取ったラウンド " + a,
+      startSub: "魔法使いのカード占い！ひとり遊び「ゴルフ」の結果で運勢を占おう。\n7列に並んだカードの一番下（手前）のカードを、台札と数が1ちがいなら取れる。\n（例：台札が 7 なら 6 か 8。K と A もつながる）\n取ったカードが新しい台札になる。取れないときは山札をめくる。\n山札がなくなり、取れるカードもなくなったら1ラウンド終わり。\n取ったカード1枚 10点、全部取るとボーナス。\n残ったカードが少ないほど幸運！いちばん多く残ったマークで占う運が決まる。\n♥ 恋愛　♠ 仕事・学業　♦ 金運　♣ 健康　全部取れたら最高の運勢（全100種類）",
+      head: "占いの結果", lv: ["大吉", "中吉", "小吉", "末吉"], area: { 1: "恋愛運", 0: "仕事・学業運", 2: "金運", 3: "健康運" }, bestLv: "最高の運勢", left: (n) => "残ったカード " + n + " 枚", fTitle: "占いの結果", fNext: "画面タップか、何かキーを押すと結果へ", unit: "点", clear: "全部取った！", end: "カードを読んでいます…",
+      detail: (c, a) => "取ったカード " + c + " 枚",
       ranks: ["カードの見習い", "ひとり遊びの名人", "魔法使いの弟子", "大魔法使い", "カードの大賢者"] },
-    en: { best: "High score", l1: "Score", l2: "Round", l3: "Stock",
+    en: { best: "High score", l1: "Score", l2: "Table", l3: "Stock",
       hint: "Tap a column's front card if it is one higher or lower than the pile card. Tap the stock to draw",
-      startSub: "Try the wizard's solitaire game, Golf!\nYou can take the front card of any of the 7 columns if it is one higher or lower than the pile card.\n(If the pile shows 7, take a 6 or an 8. K and A also connect.)\nThe card you take becomes the new pile card. If you can't take one, draw from the stock.\nWhen the stock is empty and no card can be taken, the round ends.\n10 pts per card taken, with a bonus for clearing everything. 3 rounds.",
-      head: "Golf finished!", unit: "pts", clear: "All cleared!", end: "Round over",
-      detail: (c, a) => "Cards taken " + c + " · rounds fully cleared " + a,
+      startSub: "Try the wizard's solitaire game, Golf!\nYou can take the front card of any of the 7 columns if it is one higher or lower than the pile card.\n(If the pile shows 7, take a 6 or an 8. K and A also connect.)\nThe card you take becomes the new pile card. If you can't take one, draw from the stock.\nWhen the stock is empty and no card can be taken, the round ends.\n10 pts per card taken, with a bonus for clearing everything.\nThe fewer cards left, the luckier you are! The suit left most decides which luck is read.\n♥ Love　♠ Work & study　♦ Money　♣ Health　Clear them all for the best fortune (100 fortunes)",
+      head: "Your fortune", lv: ["Great luck", "Good luck", "Fair luck", "Mild luck"], area: { 1: "Love", 0: "Work & study", 2: "Money", 3: "Health" }, bestLv: "The best fortune", left: (n) => n + " cards left", fTitle: "Your fortune", fNext: "Tap the screen or press any key to continue", unit: "pts", clear: "All cleared!", end: "Reading the cards…",
+      detail: (c, a) => "Cards taken " + c,
       ranks: ["Card Apprentice", "Solitaire Fan", "Wizard's Pupil", "Archwizard", "Grand Sage of Cards"] }
   };
   const SUITS = ["♠", "♥", "♦", "♣"], RK = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
+  // 占い 全100種類：マーク4つ×運勢4段階×6通り＋全部取れたときの最高の運勢4通り（[日本語, 英語]）
+  const FORTUNE = {"s":{"0":[[["努力が実を結ぶとき。大きな成果が期待できます。","Your efforts bear fruit. Expect great results."],["ひらめきが冴えわたります。思いついたことはすぐメモを。","Your ideas are sharp. Write down every flash of inspiration."],["試験や発表は自信を持って。実力以上の力が出せそうです。","Face exams and presentations with confidence. You'll outdo yourself."],["新しい挑戦に最高のタイミング。迷わず一歩をふみ出して。","The perfect time for a new challenge. Step forward without doubt."],["周りからの評価がぐんと上がります。リーダー役もこなせそう。","Others think highly of you now. You could even take the lead."],["集中力が高まる日。むずかしい課題も一気に片づきます。","Your focus is strong. Even hard tasks get done in one go."]],[["こつこつ続けたことが認められます。もうひと押しで大成功。","Steady work gets noticed. One more push brings success."],["仲間と力を合わせると、ひとりでは届かない所まで行けます。","Working with friends takes you farther than you could go alone."],["朝の時間を使うと効率アップ。早起きが幸運のカギです。","Use your mornings well. Rising early is the key to luck."],["わからないことは素直に質問を。良い先生に出会えます。","Ask when you don't understand. You'll meet a good teacher."],["計画を立ててから動くと、思った以上にはかどります。","Make a plan first and you'll get further than you expect."],["机の上を片づけると頭もすっきり。良い考えが浮かびます。","Tidy your desk and your mind clears. Good ideas will come."]],[["あせらず基本の見直しを。土台を固めると後で大きく伸びます。","Don't rush; review the basics. A firm base lets you grow later."],["うっかりミスに注意。最後にもう一度確かめると安心です。","Watch for careless mistakes. Check once more at the end."],["苦手なことに少しだけ向き合うと、意外な成長があります。","Face a weak point a little and you'll grow in surprising ways."],["休むのも仕事のうち。疲れたら一度手を止めましょう。","Rest is part of the work. Stop for a while when you're tired."],["目標を小さく分けると、ひとつずつ確実に進めます。","Break your goal into small steps and move forward surely."],["人と比べず、昨日の自分より一歩進めば十分です。","Don't compare yourself to others. One step beyond yesterday is enough."]],[["今は準備の時期。あわてず力をためておきましょう。","Now is a time to prepare. Store up your strength calmly."],["予定をつめこみすぎないで。余裕がよい結果を生みます。","Don't pack your schedule too tight. Room to breathe brings good results."],["失敗は成功の種。なぜうまくいかなかったか考えてみて。","Failure is the seed of success. Think about why it didn't work."],["やる気が出ないときは、5分だけ始めてみると流れが変わります。","When you lack drive, just start for five minutes and the tide will turn."],["今日の小さな積み重ねが、未来の大きな力になります。","Today's small efforts become great strength in the future."],["人の意見に耳をかたむけると、思わぬ道が開けます。","Listening to others opens unexpected paths."]]],"1":[[["思いを伝えるなら今。あなたの言葉はまっすぐ相手の心に届きます。","Now is the time to share your feelings. Your words will reach their heart."],["運命の出会いが近づいています。いつもと違う道を歩いてみて。","A fated meeting is near. Try walking a different path than usual."],["大切な人との絆がいっそう深まる、とても幸せな時期です。","A very happy time when your bond with someone dear grows deeper."],["笑顔があなたの最強の魔法。自然体のあなたに惹かれる人がいます。","Your smile is your strongest spell. Someone is drawn to the real you."],["ずっと待っていた知らせが届きそう。素直に喜んで受け取って。","The news you have waited for is on its way. Accept it with joy."],["ふたりで出かけると最高の思い出に。行き先は明るい場所がおすすめ。","Going out together makes the best memories. Pick somewhere bright."]],[["小さな気づかいが恋を育てます。感謝の言葉を忘れずに。","Small kindnesses help love grow. Don't forget to say thank you."],["共通の話題が二人の距離を縮めます。好きなものの話をしてみて。","Shared interests bring you closer. Talk about what you love."],["あせらず一歩ずつ。ゆっくり進むほど、確かな関係になります。","Take it one step at a time. The slower you go, the surer it becomes."],["友だちの紹介に良い縁がありそう。誘いには乗ってみましょう。","A friend may introduce someone special. Say yes to invitations."],["相手の話をよく聞くと、思わぬ本音が聞けるかもしれません。","Listen closely and you may hear what they really feel."],["身だしなみを少し整えるだけで、恋の運気がぐんと上がります。","A little care with your look gives your love luck a big boost."]],[["今は自分を磨く時期。輝くあなたに、自然と良い縁が集まります。","Now is a time to polish yourself. Good ties will gather as you shine."],["すれちがいに注意。思ったことは、やさしい言葉で伝えましょう。","Watch out for misunderstandings. Say what you feel, gently."],["昔の思い出より、これからの出会いに目を向けると吉。","Look toward new meetings rather than old memories."],["相手を急かさないで。待つことで気持ちが育つこともあります。","Don't rush them. Sometimes feelings grow while you wait."],["ひとりの時間も大切に。心に余裕が生まれると恋も動き出します。","Value your time alone too. A calm heart sets love in motion."],["小さなけんかは仲直りのチャンス。先にごめんねを言うと吉。","A small quarrel is a chance to make up. Say sorry first."]],[["恋は少しお休み。今は友情を大切にすると、未来の縁につながります。","Let love rest a little. Cherishing friends now leads to future ties."],["思いこみは禁物。相手の気持ちを確かめてから動きましょう。","Don't assume. Check how they feel before you act."],["焦りは魔法を弱めます。深呼吸して、自分のペースで。","Hurry weakens your magic. Take a deep breath and go at your pace."],["今は種をまく時期。花が咲くのはもう少し先です。","Now is the time to sow seeds. The flowers will bloom a bit later."],["うわさ話には近づかないで。誠実さがあなたを守ります。","Stay away from gossip. Your honesty will protect you."],["自分を好きになることが、恋の運気を呼ぶいちばんの近道です。","Loving yourself is the shortest path to love luck."]]],"2":[[["金運が大きく上昇中。思いがけない臨時収入があるかも。","Your money luck is soaring. An unexpected windfall may come."],["ほしかった物がお得に手に入るチャンス。目を光らせて。","A chance to get what you want at a bargain. Keep your eyes open."],["宝物のような出会いがありそう。人とのご縁が富を運びます。","A treasure-like meeting awaits. Good ties bring good fortune."],["こつこつ貯めてきたものが大きく実ります。","What you have saved little by little will grow big."],["落とし物や探し物が見つかる予感。思わぬ所を探してみて。","Something lost may turn up. Look in an unexpected place."],["あなたの才能がお金に変わる時期。得意なことを生かして。","Your talents can turn into money now. Put your skills to use."]],[["お財布の中を整えると金運アップ。レシートは出しておきましょう。","Tidy your wallet for better money luck. Take out old receipts."],["小さな節約が大きな宝に。ムダづかいを見直すと吉。","Small savings become a big treasure. Review wasteful spending."],["人にごちそうすると、めぐりめぐって幸運が返ってきます。","Treat someone and good luck will come back around to you."],["おまけやプレゼントに縁がある日。笑顔で受け取って。","A day for bonuses and gifts. Accept them with a smile."],["計画的なお金の使い方が、さらに金運を呼びこみます。","Planned spending draws even more money luck."],["思い出の品を大切にすると、物の運気が高まります。","Cherish keepsakes and the luck of your belongings rises."]],[["衝動買いには注意。一晩考えてから決めると安心です。","Beware of impulse buys. Sleep on it before you decide."],["貸し借りはほどほどに。約束はきちんと守りましょう。","Keep lending and borrowing modest. Keep your promises."],["お金より時間を大切にすると、結果的に得をします。","Value time over money and you'll come out ahead."],["身の回りの物を手入れすると、長く使えて金運も守れます。","Care for your things so they last, and your money luck is protected."],["安さだけで選ばず、本当に必要な物を選ぶと吉。","Don't choose by price alone. Pick what you truly need."],["今は貯める時期。小さな目標を決めて始めてみて。","Now is the time to save. Set a small goal and begin."]],[["財布のひもはしっかりと。今は使うより守る時期です。","Hold your purse strings tight. Now is a time to protect, not spend."],["うまい話には裏があるかも。慎重に判断しましょう。","Deals that sound too good may hide a catch. Decide carefully."],["物をなくしやすい日。持ち物を確かめてから出かけて。","You may lose things easily today. Check your belongings before going out."],["お金の悩みはひとりで抱えず、信頼できる人に相談を。","Don't carry money worries alone. Talk to someone you trust."],["使わない物を整理すると、新しい運気が入ってきます。","Clear out unused things and fresh luck will flow in."],["今の我慢が、のちの大きなごほうびにつながります。","Patience now leads to a big reward later."]]],"3":[[["心も体も絶好調。何をしても楽しく過ごせる一日です。","Body and mind are in top form. Everything feels fun today."],["体を動かすと幸運が倍増。散歩や運動がおすすめです。","Moving your body doubles your luck. Try a walk or exercise."],["ぐっすり眠れて元気いっぱい。朝の光をたっぷり浴びて。","You'll sleep deeply and wake full of energy. Soak up the morning light."],["おいしい物を食べると、さらにパワーがわいてきます。","Eating something delicious will give you even more power."],["笑う回数が多いほど健康運アップ。楽しい人と過ごして。","The more you laugh, the healthier you'll be. Spend time with fun people."],["新しい健康習慣を始めるのに最高の日。きっと長続きします。","The best day to start a healthy habit. It will surely last."]],[["早寝早起きで体が軽くなります。夜ふかしはほどほどに。","Early to bed and early to rise makes you light. Go easy on late nights."],["水をこまめに飲むと、頭も体もすっきりします。","Drink water often to clear your head and body."],["ストレッチで体をほぐすと、心までやわらかくなります。","Stretching loosens your body and softens your heart."],["自然の中で過ごすと元気が戻ります。緑の多い場所へ。","Time in nature restores your energy. Go somewhere green."],["あたたかい飲み物でひと休み。体をいたわる時間を。","Take a break with a warm drink. Make time to care for yourself."],["好きな音楽を聴くと、心も体もリズムよく整います。","Listening to your favorite music keeps body and mind in rhythm."]],[["がんばりすぎに注意。疲れたら早めに休みましょう。","Don't push too hard. Rest early when you feel tired."],["食事はゆっくりよくかんで。体が喜びます。","Eat slowly and chew well. Your body will thank you."],["体を冷やさないように。首元をあたためると吉。","Keep yourself warm. Warming your neck brings luck."],["画面を見る時間を少し減らすと、目も心も休まります。","Spend a little less time on screens to rest your eyes and mind."],["深呼吸を3回。それだけで気持ちが落ち着きます。","Take three deep breaths. That alone will calm you."],["無理な予定は入れずに、のんびり過ごすと回復します。","Skip demanding plans and relax to recover."]],[["今日は休養が一番の薬。ゆっくり体を休めましょう。","Rest is the best medicine today. Let your body recover."],["足元に注意。あわてず落ち着いて行動して。","Watch your step. Move calmly without rushing."],["寝る前の明かりをひかえると、よく眠れます。","Dim the lights before bed and you'll sleep well."],["体の小さなサインを見のがさないで。調子が悪い時は無理せずに。","Don't ignore your body's small signs. Take it easy when unwell."],["あたたかいお風呂で心も体もほぐしましょう。","Relax body and mind in a warm bath."],["規則正しい生活が、少しずつ元気を取りもどしてくれます。","A regular routine will bring your energy back little by little."]]]},"best":[["恋も仕事も金運も健康も、すべてが輝く最高の運勢！願いはきっと叶います。","Love, work, money and health all shine. Your wish will surely come true!"],["星々があなたに味方しています。何をしてもうまくいく奇跡の日です。","The stars are on your side. A miraculous day when everything goes well."],["大魔法使いも驚くほどの強運。思いきって夢に向かいましょう。","Luck strong enough to amaze an archwizard. Chase your dream boldly."],["幸運の扉がすべて開かれました。周りの人にも幸せを分けてあげて。","Every door of fortune is open. Share your happiness with those around you."]]};
   let best = Number(store.get(KEY + "-best")) || 0;
+  let fortune = null, fortuneAt = 0;
   let cols = [], stock = [], pile = null, round = 1, score = 0, taken = 0, allClr = 0, msg = "", msgT = 0, busy = false, fly = null;
   function deal() { let d = []; for (let s = 0; s < 4; s++) for (let r = 0; r < 13; r++) d.push({ s, r }); d = shuffle(d); cols = []; for (let c = 0; c < 7; c++) cols.push(d.splice(0, 5)); pile = d.pop(); stock = d; busy = false; msg = ""; msgT = 0; }
-  function init() { round = 1; score = 0; taken = 0; allClr = 0; deal(); sparks = []; texts = []; }
-  function drawStats() { stat(score, round + " / " + ROUNDS, stock.length); }
+  function init() { round = 1; score = 0; taken = 0; allClr = 0; fortune = null; fortuneAt = 0; deal(); sparks = []; texts = []; }
+  function drawStats() { stat(score, cols.reduce((a, c) => a + c.length, 0), stock.length); }
   const fits = (c) => { const d = Math.abs(c.r - pile.r); return d === 1 || d === 12; };
   function canMove() { return stock.length > 0 || cols.some((col) => col.length && fits(col[col.length - 1])); }
   function take(ci) { if (state !== "play" || busy) return; const col = cols[ci]; if (!col.length) return; const c = col[col.length - 1]; if (!fits(c)) { quake = 0.12; return; } col.pop(); pile = c; taken++; score += 10; const x = OX + ci * (CW + 4) + CW / 2, y = OY + col.length * DY + CH / 2; puff(x, y, "#ffd36a", 8, 70); afterMove(); }
@@ -451,7 +454,15 @@
     if (!canMove()) { msg = t().end; return endRound(); }
     drawStats();
   }
-  function endRound() { busy = true; msgT = 99; drawStats(); setTimeout(() => { if (state !== "play") return; round++; if (round > ROUNDS) { round = ROUNDS; over(100); return; } deal(); drawStats(); }, 1800); }
+  function divine() { // 残ったカードのマークと枚数で運勢を決める
+    const cnt = [0, 0, 0, 0]; cols.forEach((col) => col.forEach((c) => cnt[c.s]++)); const total = cnt.reduce((a, b) => a + b, 0);
+    if (total === 0) return { best: true, v: (stock.length + taken) % 4, total, cnt };
+    const order = [1, 0, 2, 3]; let suit = order[0]; order.forEach((k) => { if (cnt[k] > cnt[suit]) suit = k; });
+    const lv = total <= 4 ? 0 : total <= 10 ? 1 : total <= 18 ? 2 : 3, v = (total * 7 + cnt[suit] * 3 + stock.length) % 6;
+    return { best: false, suit, lv, v, total, cnt };
+  }
+  function fText(f) { const i = lang === "ja" ? 0 : 1; if (f.best) return { lv: t().bestLv, area: "", msg: FORTUNE.best[f.v][i] }; return { lv: t().lv[f.lv], area: t().area[f.suit], msg: FORTUNE.s[f.suit][f.lv][f.v][i] }; }
+  function endRound() { busy = true; msgT = 99; drawStats(); if (round >= ROUNDS) { fortune = divine(); fortuneAt = performance.now() + 2000; return; } setTimeout(() => { if (state !== "play") return; round++; if (round > ROUNDS) { round = ROUNDS; over(100); return; } deal(); drawStats(); }, 1800); }
   function update() {}
   function card(x, y, c, hi, back) { ctx.fillStyle = "rgba(0,0,0,0.3)"; ctx.fillRect(x + 2, y + 2, CW, CH); if (back) { ctx.fillStyle = lg(x, y, x + CW, y + CH, ["#2a3a7a", "#16204a"]); ctx.fillRect(x, y, CW, CH); ctx.strokeStyle = "#e8d8a8"; ctx.lineWidth = 1.2; ctx.strokeRect(x + 3, y + 3, CW - 6, CH - 6); ctx.strokeStyle = "rgba(232,216,168,0.7)"; ctx.beginPath(); ctx.arc(x + CW / 2, y + CH / 2, Math.min(CW, CH) * 0.28, 0, 7); ctx.stroke(); ctx.fillStyle = "#e8d8a8"; ctx.font = "12px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("✦", x + CW / 2, y + CH / 2); return; }
     ctx.fillStyle = lg(x, y, x + CW, y + CH, hi ? ["#fff8e0", "#f0e0b0"] : ["#f4ead0", "#d8c8a0"]); ctx.fillRect(x, y, CW, CH); ctx.strokeStyle = "rgba(42,58,122,0.45)"; ctx.lineWidth = 1; ctx.strokeRect(x + 1.5, y + 1.5, CW - 3, CH - 3); if (hi) { ctx.strokeStyle = "#ffd36a"; ctx.lineWidth = 2.5; ctx.strokeRect(x - 1, y - 1, CW + 2, CH + 2); }
@@ -464,17 +475,37 @@
     glow(W * 0.15, 30, 160, "rgba(255,210,150,0.5)", 0.7);
     const f = 0.85 + 0.15 * Math.sin(now / 90); glow(W - 24, H - 150, 90, "rgba(255,180,80,0.55)", f); ctx.fillStyle = "#e8dcc0"; ctx.fillRect(W - 28, H - 146, 8, 20); ctx.fillStyle = "#ffd070"; ctx.beginPath(); ctx.ellipse(W - 24, H - 150 + Math.sin(now / 70), 2.6, 5, 0, 0, 7); ctx.fill();
     glow(W / 2 + 10, H - 70, 26, "rgba(200,220,255,0.6)", 0.7); ctx.fillStyle = rg(W / 2 + 6, H - 74, 2, 12, ["rgba(255,255,255,0.9)", "rgba(170,190,230,0.7)", "rgba(90,110,160,0.6)"]); ctx.beginPath(); ctx.arc(W / 2 + 10, H - 70, 11, 0, 7); ctx.fill(); ctx.fillStyle = "#5a3a1e"; ctx.fillRect(W / 2 + 2, H - 60, 16, 5);
-    txt((lang === "ja" ? "ラウンド " : "Round ") + round, W / 2, 24, 16, "#ffd36a");
+    txt(lang === "ja" ? "魔法使いのカード占い" : "The Wizard's Card Reading", W / 2, 24, 16, "#ffd36a");
     cols.forEach((col, ci) => col.forEach((c, k) => { const top = k === col.length - 1; card(OX + ci * (CW + 4), OY + k * DY, c, top && state === "play" && !busy && fits(c)); }));
     const by = H - 92; if (stock.length) { for (let k = 0; k < Math.min(5, stock.length); k++) card(50 - k * 1.5, by - k * 1.5, null, false, true); txt(String(stock.length), 50 + CW / 2, by + CH + 14, 13, "#c8e8d8", 700); } else { ctx.strokeStyle = "rgba(255,255,255,0.25)"; ctx.setLineDash([4, 4]); ctx.strokeRect(50, by, CW, CH); ctx.setLineDash([]); }
     card(W - 50 - CW * 1.25, by - 8, pile, false); txt(lang === "ja" ? "台札" : "Pile", W - 50 - CW * 0.75, by + CH + 14, 13, "#c8e8d8", 700);
     txt(lang === "ja" ? "山札" : "Stock", 50 + CW / 2, by - 14, 12, "#c8e8d8", 700);
     vignette(0.45);
-    if (msgT > 0) txt(msg, W / 2, H / 2 + 30, 22, "#ffd36a");
+    if (msgT > 0 && (!fortune || performance.now() < fortuneAt)) txt(msg, W / 2, H / 2 + 30, 22, "#ffd36a");
+    if (fortune) reading(now);
+  }
+  function wrapLines(str, maxW, size) { ctx.font = "700 " + size + "px sans-serif"; const out = []; let line = ""; const parts = lang === "ja" ? [...str] : str.split(/(\s+)/); for (const p of parts) { const tl = line + p; if (ctx.measureText(tl).width > maxW && line.trim()) { out.push(line.trim()); line = p.trimStart(); } else line = tl; } if (line.trim()) out.push(line.trim()); return out; }
+  // 水晶玉に浮かぶ占いの結果
+  function reading(now) {
+    const e = (performance.now() - fortuneAt) / 1000; if (e < 0) return; const k = Math.min(1, e / 0.8), f = fText(fortune); ctx.save(); ctx.globalAlpha = k;
+    ctx.fillStyle = "rgba(10,6,24,0.92)"; ctx.fillRect(0, 0, W, H);
+    for (let i = 0; i < 30; i++) { ctx.fillStyle = "rgba(255,250,220," + (0.3 + 0.5 * Math.abs(Math.sin(now / 300 + i))) + ")"; ctx.fillRect((i * 67) % W, (i * 43) % H, 1.5, 1.5); }
+    const cx = W / 2, cy = 140, R = 62, hue = fortune.best ? (now / 8) % 360 : [210, 330, 45, 140][fortune.suit];
+    glow(cx, cy, 130, "hsla(" + hue + ",90%,70%,1)", 0.55 + 0.15 * Math.sin(now / 300));
+    ctx.fillStyle = rg(cx - 18, cy - 20, 6, R, ["rgba(255,255,255,0.95)", "hsla(" + hue + ",70%,75%,0.85)", "hsla(" + hue + ",60%,35%,0.9)"]); ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill();
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R - 2, 0, 7); ctx.clip(); ctx.globalCompositeOperation = "lighter"; for (let i = 0; i < 5; i++) { ctx.strokeStyle = "hsla(" + (hue + i * 20) + ",100%,80%,0.35)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx + Math.cos(now / 700 + i) * 14, cy + Math.sin(now / 900 + i) * 10, 20 + i * 7, now / 600 + i, now / 600 + i + 2.4); ctx.stroke(); } ctx.restore();
+    ctx.font = "900 40px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "rgba(255,255,255,0.9)"; ctx.fillText(fortune.best ? "★" : SUITS[fortune.suit], cx, cy + 2);
+    ctx.fillStyle = "#4a3018"; ctx.beginPath(); ctx.moveTo(cx - 44, cy + R + 14); ctx.lineTo(cx - 30, cy + R - 6); ctx.lineTo(cx + 30, cy + R - 6); ctx.lineTo(cx + 44, cy + R + 14); ctx.fill(); ctx.fillStyle = "#c8a040"; ctx.fillRect(cx - 46, cy + R + 12, 92, 5);
+    const ty = cy + R + 44; txt(t().fTitle, cx, ty, 13, "#c8b8ff", 700);
+    const sc = Math.min(1, Math.max(0, (e - 0.6) / 0.4)); ctx.save(); ctx.translate(cx, ty + 30); ctx.scale(sc, sc); ctx.shadowColor = "hsla(" + hue + ",100%,70%,1)"; ctx.shadowBlur = 16; txt(f.lv + (f.area ? "・" + f.area : ""), 0, 0, f.area ? 24 : 28, "#fff4c0", 900); ctx.shadowBlur = 0; ctx.restore();
+    if (e > 1.1) { ctx.globalAlpha = k * Math.min(1, (e - 1.1) * 2); wrapLines(f.msg, W - 40, 14).forEach((ln, i) => txt(ln, cx, ty + 66 + i * 22, 14, "#ffffff", 700));
+      const cnt = fortune.cnt; if (e > 1.8) { ctx.globalAlpha = k * (0.55 + 0.45 * Math.sin(now / 250)); txt(t().fNext, cx, H - 16, 12, "#ffd36a", 700); ctx.globalAlpha = k; }
+      txt(t().left(fortune.total) + "　♥" + cnt[1] + " ♠" + cnt[0] + " ♦" + cnt[2] + " ♣" + cnt[3], cx, H - 40, 12, "#c8b8ff", 700); }
+    ctx.restore();
   }
   function onDown(p) { const by = H - 92; if (p.x > 40 && p.x < 50 + CW + 10 && p.y > by - 10 && p.y < by + CH + 10) { flip(); return; } for (let ci = 0; ci < 7; ci++) { const col = cols[ci], x = OX + ci * (CW + 4), y0 = OY + Math.max(0, col.length - 1) * DY; if (p.x >= x - 2 && p.x <= x + CW + 2 && p.y >= OY && p.y <= y0 + CH + 6) { take(ci); return; } } }
   function gameKey(e) { const m = e.code.match(/^(Digit|Numpad)([1-7])$/); if (m) { e.preventDefault(); take(Number(m[2]) - 1); } if (e.code === "Space" || e.code === "Enter") { e.preventDefault(); flip(); } }
-  function resultInfo() { return { head: t().head, score, unit: t().unit, rank: rankOf(score), detail: t().detail(taken, allClr) }; }
+  function resultInfo() { if (fortune) { const f = fText(fortune); return { head: f.lv + (f.area ? "・" + f.area : ""), score, unit: t().unit, rank: rankOf(score), detail: f.msg + "（" + t().left(fortune.total) + "）" }; } return { head: t().head, score, unit: t().unit, rank: rankOf(score), detail: t().detail(taken, allClr) }; }
 
 
   /* ===== ランキング（上位10名）・セーブ／ロード（1つ） ===== */
@@ -738,19 +769,23 @@
   $("lang").addEventListener("change", () => { if ($("rkmodal").classList.contains("show")) rkModalFill(); });
 
   /* ===== セーブ／ロード用（自動生成） ===== */
-  function __snapVars() { return { sparks: sparks, texts: texts, quake: quake, cols: cols, stock: stock, pile: pile, round: round, score: score, taken: taken, allClr: allClr, msg: msg, msgT: msgT, busy: busy, fly: fly }; }
-  function __snapRestore(o) { if ("sparks" in o) sparks = o.sparks; if ("texts" in o) texts = o.texts; if ("quake" in o) quake = o.quake; if ("cols" in o) cols = o.cols; if ("stock" in o) stock = o.stock; if ("pile" in o) pile = o.pile; if ("round" in o) round = o.round; if ("score" in o) score = o.score; if ("taken" in o) taken = o.taken; if ("allClr" in o) allClr = o.allClr; if ("msg" in o) msg = o.msg; if ("msgT" in o) msgT = o.msgT; if ("busy" in o) busy = o.busy; if ("fly" in o) fly = o.fly; }
+  function __snapVars() { return { fortune: fortune, sparks: sparks, texts: texts, quake: quake, cols: cols, stock: stock, pile: pile, round: round, score: score, taken: taken, allClr: allClr, msg: msg, msgT: msgT, busy: busy, fly: fly }; }
+  function __snapRestore(o) { if ("fortune" in o) fortune = o.fortune; if ("sparks" in o) sparks = o.sparks; if ("texts" in o) texts = o.texts; if ("quake" in o) quake = o.quake; if ("cols" in o) cols = o.cols; if ("stock" in o) stock = o.stock; if ("pile" in o) pile = o.pile; if ("round" in o) round = o.round; if ("score" in o) score = o.score; if ("taken" in o) taken = o.taken; if ("allClr" in o) allClr = o.allClr; if ("msg" in o) msg = o.msg; if ("msgT" in o) msgT = o.msgT; if ("busy" in o) busy = o.busy; if ("fly" in o) fly = o.fly; }
   function __snapReg() { const r = {}; try { r["rnd"] = rnd; } catch (e) {} try { r["shuffle"] = shuffle; } catch (e) {} try { r["esc"] = esc; } catch (e) {} try { r["t"] = t; } catch (e) {} try { r["clamp"] = clamp; } catch (e) {} try { r["endDrag"] = endDrag; } catch (e) {} try { r["RANKS"] = RANKS; } catch (e) {} try { r["ROUNDS"] = ROUNDS; } catch (e) {} try { r["CW"] = CW; } catch (e) {} try { r["CH"] = CH; } catch (e) {} try { r["OX"] = OX; } catch (e) {} try { r["OY"] = OY; } catch (e) {} try { r["DY"] = DY; } catch (e) {} try { r["SUITS"] = SUITS; } catch (e) {} try { r["RK"] = RK; } catch (e) {} try { r["fits"] = fits; } catch (e) {} try { r["stamp"] = stamp; } catch (e) {} return r; }
   function __snapMut() { const r = {};  return r; }
   function __snapCls() { return {  }; }
-  const __snapTsKind = {};
-  function __snapTsGet() { const o = {};  return o; }
-  function __snapTsSet(o) {  }
+  const __snapTsKind = {"fortuneAt":"perf"};
+  function __snapTsGet() { const o = {}; o.fortuneAt = fortuneAt; return o; }
+  function __snapTsSet(o) { if ("fortuneAt" in o) fortuneAt = o.fortuneAt; }
   const __snapDeep = [];
   /* ===== 起動と操作 ===== */
   lang = store.get(KEY + "-lang") || ((navigator.language || "ja").startsWith("ja") ? "ja" : "en");
   $("overlay").addEventListener("pointerdown", (e) => { e.preventDefault(); if (state === "ready") startGame(); });
   $("again").addEventListener("click", reset);
+  // 占いの表示中は、画面タップか何かキーを押すまで結果画面に進まない
+  const fDismiss = (e) => { if (!fortune || state !== "play") return; e.preventDefault(); e.stopImmediatePropagation(); if (performance.now() >= fortuneAt + 1000) over(200); };
+  document.addEventListener("keydown", (e) => { if (e.repeat || (e.target && (e.target.id === "lang" || e.target.tagName === "INPUT"))) return; fDismiss(e); }, true);
+  $("stg").addEventListener("pointerdown", fDismiss, true); document.querySelectorAll(".pads").forEach((el) => el.addEventListener("pointerdown", fDismiss, true));
   document.addEventListener("keydown", (e) => {
     if (e.target && (e.target.id === "lang" || e.target.tagName === "INPUT")) return;
     if (e.repeat) return;

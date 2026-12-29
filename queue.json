@@ -129,7 +129,7 @@
   "game067": "    {\n      id: \"game067\",\n      date: \"2027-02-04\",\n      level: 2,\n      icon: \"💰\",\n      ja: { title: \"宝石まきマンカラ\", text: \"旅の商人と宝石まきのマンカラで勝負。宝石を1つずつまいて、宝箱に多く集めたほうが勝ち。\" },\n      en: { title: \"Gem Mancala\", text: \"Play Mancala with a traveling merchant. Sow gems one by one; whoever gathers more in their chest wins.\" }\n    },\n",
   "game068": "    {\n      id: \"game068\",\n      date: \"2027-02-05\",\n      level: 2,\n      icon: \"🔯\",\n      ja: { title: \"魔法陣の陣取り\", text: \"魔導士と点つなぎの陣取り合戦。四角の4辺目を引いたら魔法陣を獲得してもう1回。全3局。\" },\n      en: { title: \"Rune Boxes\", text: \"Dots and boxes against a sorcerer. Draw the 4th side of a square to claim it and go again. 3 games.\" }\n    },\n",
   "game069": "    {\n      id: \"game069\",\n      date: \"2027-02-06\",\n      level: 2,\n      icon: \"🍺\",\n      ja: { title: \"酒場の21\", text: \"冒険者の酒場でカードの21勝負。金貨を賭けて、親より21に近づけよう。全10勝負（得点のみ）。\" },\n      en: { title: \"Tavern 21\", text: \"Play 21 at the adventurers' tavern. Bet gold and get closer to 21 than the dealer. 10 hands (points only).\" }\n    },\n",
-  "game070": "    {\n      id: \"game070\",\n      date: \"2027-02-07\",\n      level: 2,\n      icon: \"🃏\",\n      ja: { title: \"魔法使いのゴルフ\", text: \"台札と1ちがいのカードを取っていく、魔法使いのひとり遊び「ゴルフ」。全3ラウンド。\" },\n      en: { title: \"Wizard Golf\", text: \"Golf solitaire with a wizard: take cards one higher or lower than the pile. 3 rounds.\" }\n    },\n"
+  "game070": "    {\n      id: \"game070\",\n      date: \"2027-02-07\",\n      level: 2,\n      icon: \"🔮\",\n      ja: { title: \"魔法使いの占い\", text: \"魔法使いのカード占い。ひとり遊び「ゴルフ」で台札と1ちがいのカードを取り、残ったカードのマークと枚数で運勢を占う。全100種類。\" },\n      en: { title: \"Wizard's Fortune\", text: \"A wizard's card reading. Play Golf solitaire, taking cards one higher or lower than the pile; the suits and number of cards left tell your fortune. 100 fortunes.\" }\n    },\n"
  },
  "next_after": {
   "game007": {
@@ -443,9 +443,9 @@
    "en": "Tavern 21"
   },
   "game069": {
-   "icon": "🃏",
-   "ja": "魔法使いのゴルフ",
-   "en": "Wizard Golf"
+   "icon": "🔮",
+   "ja": "魔法使いの占い",
+   "en": "Wizard's Fortune"
   }
  },
  "blog": {
@@ -512,6 +512,6 @@
   "game067": "  {\n    id: \"game067\", no: 67, date: \"2000-01-01\", icon: \"💰\",\n    ja: { title: \"宝石まきマンカラ\", body: \"完全無料！旅の商人と宝石まきのマンカラで勝負。宝石を1つずつまいて、宝箱に多く集めたほうが勝ち。\" },\n    en: { title: \"Gem Mancala\", body: \"100% free! Play Mancala with a traveling merchant. Sow gems one by one; whoever gathers more in their chest wins.\" }\n  },\n",
   "game068": "  {\n    id: \"game068\", no: 68, date: \"2000-01-01\", icon: \"🔯\",\n    ja: { title: \"魔法陣の陣取り\", body: \"完全無料！魔導士と点つなぎの陣取り合戦。四角の4辺目を引いたら魔法陣を獲得してもう1回。全3局。\" },\n    en: { title: \"Rune Boxes\", body: \"100% free! Dots and boxes against a sorcerer. Draw the 4th side of a square to claim it and go again. 3 games.\" }\n  },\n",
   "game069": "  {\n    id: \"game069\", no: 69, date: \"2000-01-01\", icon: \"🍺\",\n    ja: { title: \"酒場の21\", body: \"完全無料！冒険者の酒場でカードの21勝負。金貨を賭けて、親より21に近づけよう。全10勝負（得点のみ）。\" },\n    en: { title: \"Tavern 21\", body: \"100% free! Play 21 at the adventurers' tavern. Bet gold and get closer to 21 than the dealer. 10 hands (points only).\" }\n  },\n",
-  "game070": "  {\n    id: \"game070\", no: 70, date: \"2000-01-01\", icon: \"🃏\",\n    ja: { title: \"魔法使いのゴルフ\", body: \"完全無料！台札と1ちがいのカードを取っていく、魔法使いのひとり遊び「ゴルフ」。全3ラウンド。\" },\n    en: { title: \"Wizard Golf\", body: \"100% free! Golf solitaire with a wizard: take cards one higher or lower than the pile. 3 rounds.\" }\n  },\n"
+  "game070": "  {\n    id: \"game070\", no: 70, date: \"2000-01-01\", icon: \"🔮\",\n    ja: { title: \"魔法使いの占い\", body: \"完全無料！魔法使いのカード占い。ひとり遊び「ゴルフ」で台札と1ちがいのカードを取り、残ったカードのマークと枚数で運勢を占う。全100種類。\" },\n    en: { title: \"Wizard's Fortune\", body: \"100% free! A wizard's card reading. Play Golf solitaire, taking cards one higher or lower than the pile; the suits and number of cards left tell your fortune. 100 fortunes.\" }\n  },\n"
  }
 }
