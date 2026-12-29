@@ -486,11 +486,11 @@
   function draw(now) {
     // 古代の地下回廊：彫刻の壁と、奥のアーチから差す光
     sky(["#1a120a", "#4a3420", "#6a4a2a", "#4a3420", "#1a120a"]);
-    const ax = W * 0.62 - (scroll * 0.05) % 40;
-    glow(ax, H / 2, 160, "rgba(255,214,140,0.9)", 0.85);
+    const ax = W + 100 - ((scroll + base) * 0.1) % (W + 200), afade = clamp(Math.min(ax + 100, W + 100 - ax) / 140, 0, 1); // 画面の外で入れ替わり、光は端で薄れる
+    glow(ax, H / 2, 160, "rgba(255,214,140,0.9)", 0.85 * afade);
     ctx.fillStyle = "rgba(255,230,170,0.9)"; ctx.beginPath(); ctx.moveTo(ax - 22, H / 2 + 50); ctx.lineTo(ax - 22, H / 2 - 20); ctx.arc(ax, H / 2 - 20, 22, Math.PI, 0); ctx.lineTo(ax + 22, H / 2 + 50); ctx.fill();
-    rays(ax, H / 2 - 10, 7, 300, "rgba(255,220,150,1)", 0.12, now, 1.6, Math.PI * 0.75);
-    for (let i = 0; i < 6; i++) { const x = ((i * 80 - scroll * 0.3) % (W + 80) + W + 80) % (W + 80) - 40;
+    rays(ax, H / 2 - 10, 7, 300, "rgba(255,220,150,1)", 0.12 * afade, now, 1.6, Math.PI * 0.75);
+    for (let i = 0; i < 6; i++) { const x = ((i * 80 - (scroll + base) * 0.3) % (W + 80) + W + 80) % (W + 80) - 40;
       ctx.globalAlpha = 0.75; ctx.fillStyle = lg(x, 0, x + 24, 0, ["#3a2a18", "#6a4e30", "#4a3620", "#24180c"]); ctx.fillRect(x, TOP, 24, BOT - TOP); ctx.globalAlpha = 1;
       ctx.fillStyle = "rgba(20,12,6,0.35)"; for (let k = 0; k < 4; k++) { ctx.fillRect(x + 3, TOP + 20 + k * 80, 18, 2); ctx.fillRect(x + 8, TOP + 34 + k * 80, 8, 30); }
       ctx.fillStyle = "rgba(255,200,130,0.18)"; ctx.fillRect(x + 20, TOP, 3, BOT - TOP);
