@@ -63,7 +63,17 @@
   "game067",
   "game068",
   "game069",
-  "game070"
+  "game070",
+  "game071",
+  "game072",
+  "game073",
+  "game074",
+  "game075",
+  "game076",
+  "game077",
+  "game078",
+  "game079",
+  "game080"
  ],
  "entries": {
   "game007": "    {\n      id: \"game007\",\n      date: \"2026-12-06\",\n      level: 2,\n      icon: \"🧙\",\n      ja: { title: \"魔法暗算バトル\", text: \"計算の答えを4択で選んで闇の魔女に魔法を放て！ミスや時間切れで反撃される、ライフ3つの勝負。\" },\n      en: { title: \"Arcane Math\", text: \"Pick the right answer to blast the dark witch with magic! Mistakes and timeouts let her strike back. 3 lives.\" }\n    },\n",
@@ -129,7 +139,17 @@
   "game067": "    {\n      id: \"game067\",\n      date: \"2027-02-04\",\n      level: 2,\n      icon: \"💰\",\n      ja: { title: \"宝石まきマンカラ\", text: \"旅の商人と宝石まきのマンカラで勝負。宝石を1つずつまいて、宝箱に多く集めたほうが勝ち。\" },\n      en: { title: \"Gem Mancala\", text: \"Play Mancala with a traveling merchant. Sow gems one by one; whoever gathers more in their chest wins.\" }\n    },\n",
   "game068": "    {\n      id: \"game068\",\n      date: \"2027-02-05\",\n      level: 2,\n      icon: \"🔯\",\n      ja: { title: \"魔法陣の陣取り\", text: \"魔導士と点つなぎの陣取り合戦。四角の4辺目を引いたら魔法陣を獲得してもう1回。全3局。\" },\n      en: { title: \"Rune Boxes\", text: \"Dots and boxes against a sorcerer. Draw the 4th side of a square to claim it and go again. 3 games.\" }\n    },\n",
   "game069": "    {\n      id: \"game069\",\n      date: \"2027-02-06\",\n      level: 2,\n      icon: \"🍺\",\n      ja: { title: \"酒場の21\", text: \"冒険者の酒場でカードの21勝負。金貨を賭けて、親より21に近づけよう。全10勝負（得点のみ）。\" },\n      en: { title: \"Tavern 21\", text: \"Play 21 at the adventurers' tavern. Bet gold and get closer to 21 than the dealer. 10 hands (points only).\" }\n    },\n",
-  "game070": "    {\n      id: \"game070\",\n      date: \"2027-02-07\",\n      level: 2,\n      icon: \"🔮\",\n      ja: { title: \"魔法使いの占い\", text: \"魔法使いのカード占い。ひとり遊び「ゴルフ」で台札と1ちがいのカードを取り、残ったカードのマークと枚数で運勢を占う。全100種類。\" },\n      en: { title: \"Wizard's Fortune\", text: \"A wizard's card reading. Play Golf solitaire, taking cards one higher or lower than the pile; the suits and number of cards left tell your fortune. 100 fortunes.\" }\n    },\n"
+  "game070": "    {\n      id: \"game070\",\n      date: \"2027-02-07\",\n      level: 2,\n      icon: \"🔮\",\n      ja: { title: \"魔法使いの占い\", text: \"魔法使いのカード占い。ひとり遊び「ゴルフ」で台札と1ちがいのカードを取り、残ったカードのマークと枚数で運勢を占う。全100種類。\" },\n      en: { title: \"Wizard's Fortune\", text: \"A wizard's card reading. Play Golf solitaire, taking cards one higher or lower than the pile; the suits and number of cards left tell your fortune. 100 fortunes.\" }\n    },\n",
+  "game071": "    {\n      id: \"game071\",\n      date: \"2027-02-08\",\n      level: 1,\n      icon: \"🔤\",\n      ja: { title: \"魔法の言葉さがし\", text: \"魔法の石板にかくれた言葉をさがす言葉さがしパズル。縦・横・ななめ・逆向きの言葉を、文字をなぞって見つけよう。制限時間120秒。\" },\n      en: { title: \"Rune Word Search\", text: \"A word search on a magic tablet. Trace across the letters to find words hidden across, down, diagonally or backwards. 120 seconds.\" }\n    },\n",
+  "game072": "    {\n      id: \"game072\",\n      date: \"2027-02-09\",\n      level: 1,\n      icon: \"🎵\",\n      ja: { title: \"竪琴の音あて\", text: \"吟遊詩人の竪琴が鳴らすメロディーを、同じ順番で弦をタップしてまねする音あてゲーム。正解するたびに1音ずつ長くなる。\" },\n      en: { title: \"Harp Echo\", text: \"Listen to the bard's harp and tap the strings in the same order. Each correct answer adds one more note.\" }\n    },\n",
+  "game073": "    {\n      id: \"game073\",\n      date: \"2027-02-10\",\n      level: 2,\n      icon: \"🥁\",\n      ja: { title: \"精霊のリズム\", text: \"森の精霊と音楽を奏でるリズムゲーム。落ちてくる光の音符が線に重なった瞬間に、その列をタップしよう。約30秒の曲。\" },\n      en: { title: \"Spirit Rhythm\", text: \"A rhythm game with the forest spirits. Tap each lane the moment its falling note of light meets the line. A song of about 30 seconds.\" }\n    },\n",
+  "game074": "    {\n      id: \"game074\",\n      date: \"2027-02-11\",\n      level: 2,\n      icon: \"🖌️\",\n      ja: { title: \"魔術士の一筆\", text: \"魔術士の修行は筆から。お手本の文字を筆順どおりになぞると、文字が輝いて浮かび上がり、その文字の魔法が発動する。全100ステージ。\" },\n      en: { title: \"Sorcerer's Brush\", text: \"A sorcerer's training begins with the brush. Trace each character in stroke order, and it shines, rises and casts its magic. 100 stages.\" }\n    },\n",
+  "game075": "    {\n      id: \"game075\",\n      date: \"2027-02-12\",\n      level: 2,\n      icon: \"🥌\",\n      ja: { title: \"氷の魔石カーリング\", text: \"氷の湖で魔石カーリング。魔石を引っぱって放し、奥の魔法陣の中心をねらおう。氷の魔物の石をはじき出すとボーナス。全3エンド。\" },\n      en: { title: \"Ice Rune Curling\", text: \"Rune-stone curling on a frozen lake. Pull back and release to aim for the center of the far circle. Knock out the frost-monster stones for a bonus. 3 ends.\" }\n    },\n",
+  "game076": "    {\n      id: \"game076\",\n      date: \"2027-02-13\",\n      level: 2,\n      icon: \"⛳\",\n      ja: { title: \"妖精の森パターゴルフ\", text: \"妖精の森のパターゴルフ。ボールを引っぱって放して打ち、柵ではね返らせてカップをねらおう。全9ホール。\" },\n      en: { title: \"Fairy Forest Mini Golf\", text: \"Mini golf in the fairy forest. Pull back and release to putt, bank shots off the fences, and sink the ball in the cup. 9 holes.\" }\n    },\n",
+  "game077": "    {\n      id: \"game077\",\n      date: \"2027-02-14\",\n      level: 2,\n      icon: \"🏀\",\n      ja: { title: \"魔法玉シュート\", text: \"見習い魔法使いのシュート練習。魔法玉を引っぱって放し、弧をえがいて光の輪にくぐらせよう。制限時間60秒。\" },\n      en: { title: \"Magic Orb Shot\", text: \"Shooting practice for a young wizard. Pull back and release the magic orb so it arcs through the ring of light. 60 seconds.\" }\n    },\n",
+  "game078": "    {\n      id: \"game078\",\n      date: \"2027-02-15\",\n      level: 2,\n      icon: \"🔥\",\n      ja: { title: \"竜の門番\", text: \"王城と魔王城の炎の撃ち合い。せめる番は門の6か所から炎をぶつける場所を選び、守る番は防ぐ場所を選ぶ。城のHP5を先に0にしたほうが勝ち。\" },\n      en: { title: \"Dragon Keeper\", text: \"A fire duel between the Royal Castle and the Demon King's Castle. Pick one of 6 spots to attack, then guess where to block. First to bring the other castle's 5 HP to 0 wins.\" }\n    },\n",
+  "game079": "    {\n      id: \"game079\",\n      date: \"2027-02-16\",\n      level: 2,\n      icon: \"🧱\",\n      ja: { title: \"ルーン石落とし\", text: \"落ちてくるルーン石を動かして回し、横一列をそろえて消すブロックパズル。10列消すごとにレベルアップ。\" },\n      en: { title: \"Rune Blocks\", text: \"A falling-block puzzle with magic rune stones. Move and rotate them to fill rows and clear them. The level rises every 10 rows.\" }\n    },\n",
+  "game080": "    {\n      id: \"game080\",\n      date: \"2027-02-17\",\n      level: 2,\n      icon: \"🟢\",\n      ja: { title: \"スライム連鎖\", text: \"2つ組で落ちてくるスライムを積み、同じ色を4つつなげて消す落ち物パズル。連鎖で大きく得点しよう。\" },\n      en: { title: \"Slime Chain\", text: \"A falling puzzle with slime pairs. Link 4 of the same color to pop them, and set up chains for big scores.\" }\n    },\n"
  },
  "next_after": {
   "game007": {
@@ -446,6 +466,56 @@
    "icon": "🔮",
    "ja": "魔法使いの占い",
    "en": "Wizard's Fortune"
+  },
+  "game070": {
+   "icon": "🔤",
+   "ja": "魔法の言葉さがし",
+   "en": "Rune Word Search"
+  },
+  "game071": {
+   "icon": "🎵",
+   "ja": "竪琴の音あて",
+   "en": "Harp Echo"
+  },
+  "game072": {
+   "icon": "🥁",
+   "ja": "精霊のリズム",
+   "en": "Spirit Rhythm"
+  },
+  "game073": {
+   "icon": "🖌️",
+   "ja": "魔術士の一筆",
+   "en": "Sorcerer's Brush"
+  },
+  "game074": {
+   "icon": "🥌",
+   "ja": "氷の魔石カーリング",
+   "en": "Ice Rune Curling"
+  },
+  "game075": {
+   "icon": "⛳",
+   "ja": "妖精の森パターゴルフ",
+   "en": "Fairy Forest Mini Golf"
+  },
+  "game076": {
+   "icon": "🏀",
+   "ja": "魔法玉シュート",
+   "en": "Magic Orb Shot"
+  },
+  "game077": {
+   "icon": "🔥",
+   "ja": "竜の門番",
+   "en": "Dragon Keeper"
+  },
+  "game078": {
+   "icon": "🧱",
+   "ja": "ルーン石落とし",
+   "en": "Rune Blocks"
+  },
+  "game079": {
+   "icon": "🟢",
+   "ja": "スライム連鎖",
+   "en": "Slime Chain"
   }
  },
  "blog": {
@@ -512,6 +582,16 @@
   "game067": "  {\n    id: \"game067\", no: 67, date: \"2000-01-01\", icon: \"💰\",\n    ja: { title: \"宝石まきマンカラ\", body: \"完全無料！旅の商人と宝石まきのマンカラで勝負。宝石を1つずつまいて、宝箱に多く集めたほうが勝ち。\" },\n    en: { title: \"Gem Mancala\", body: \"100% free! Play Mancala with a traveling merchant. Sow gems one by one; whoever gathers more in their chest wins.\" }\n  },\n",
   "game068": "  {\n    id: \"game068\", no: 68, date: \"2000-01-01\", icon: \"🔯\",\n    ja: { title: \"魔法陣の陣取り\", body: \"完全無料！魔導士と点つなぎの陣取り合戦。四角の4辺目を引いたら魔法陣を獲得してもう1回。全3局。\" },\n    en: { title: \"Rune Boxes\", body: \"100% free! Dots and boxes against a sorcerer. Draw the 4th side of a square to claim it and go again. 3 games.\" }\n  },\n",
   "game069": "  {\n    id: \"game069\", no: 69, date: \"2000-01-01\", icon: \"🍺\",\n    ja: { title: \"酒場の21\", body: \"完全無料！冒険者の酒場でカードの21勝負。金貨を賭けて、親より21に近づけよう。全10勝負（得点のみ）。\" },\n    en: { title: \"Tavern 21\", body: \"100% free! Play 21 at the adventurers' tavern. Bet gold and get closer to 21 than the dealer. 10 hands (points only).\" }\n  },\n",
-  "game070": "  {\n    id: \"game070\", no: 70, date: \"2000-01-01\", icon: \"🔮\",\n    ja: { title: \"魔法使いの占い\", body: \"完全無料！魔法使いのカード占い。ひとり遊び「ゴルフ」で台札と1ちがいのカードを取り、残ったカードのマークと枚数で運勢を占う。全100種類。\" },\n    en: { title: \"Wizard's Fortune\", body: \"100% free! A wizard's card reading. Play Golf solitaire, taking cards one higher or lower than the pile; the suits and number of cards left tell your fortune. 100 fortunes.\" }\n  },\n"
+  "game070": "  {\n    id: \"game070\", no: 70, date: \"2000-01-01\", icon: \"🔮\",\n    ja: { title: \"魔法使いの占い\", body: \"完全無料！魔法使いのカード占い。ひとり遊び「ゴルフ」で台札と1ちがいのカードを取り、残ったカードのマークと枚数で運勢を占う。全100種類。\" },\n    en: { title: \"Wizard's Fortune\", body: \"100% free! A wizard's card reading. Play Golf solitaire, taking cards one higher or lower than the pile; the suits and number of cards left tell your fortune. 100 fortunes.\" }\n  },\n",
+  "game071": "  {\n    id: \"game071\", no: 71, date: \"2000-01-01\", icon: \"🔤\",\n    ja: { title: \"魔法の言葉さがし\", body: \"完全無料！魔法の石板にかくれた言葉をさがす言葉さがしパズル。縦・横・ななめ・逆向きの言葉を、文字をなぞって見つけよう。制限時間120秒。\" },\n    en: { title: \"Rune Word Search\", body: \"100% free! A word search on a magic tablet. Trace across the letters to find words hidden across, down, diagonally or backwards. 120 seconds.\" }\n  },\n",
+  "game072": "  {\n    id: \"game072\", no: 72, date: \"2000-01-01\", icon: \"🎵\",\n    ja: { title: \"竪琴の音あて\", body: \"完全無料！吟遊詩人の竪琴が鳴らすメロディーを、同じ順番で弦をタップしてまねする音あてゲーム。正解するたびに1音ずつ長くなる。\" },\n    en: { title: \"Harp Echo\", body: \"100% free! Listen to the bard's harp and tap the strings in the same order. Each correct answer adds one more note.\" }\n  },\n",
+  "game073": "  {\n    id: \"game073\", no: 73, date: \"2000-01-01\", icon: \"🥁\",\n    ja: { title: \"精霊のリズム\", body: \"完全無料！森の精霊と音楽を奏でるリズムゲーム。落ちてくる光の音符が線に重なった瞬間に、その列をタップしよう。約30秒の曲。\" },\n    en: { title: \"Spirit Rhythm\", body: \"100% free! A rhythm game with the forest spirits. Tap each lane the moment its falling note of light meets the line. A song of about 30 seconds.\" }\n  },\n",
+  "game074": "  {\n    id: \"game074\", no: 74, date: \"2000-01-01\", icon: \"🖌️\",\n    ja: { title: \"魔術士の一筆\", body: \"完全無料！魔術士の修行は筆から。お手本の文字を筆順どおりになぞると、文字が輝いて浮かび上がり、その文字の魔法が発動する。全100ステージ。\" },\n    en: { title: \"Sorcerer's Brush\", body: \"100% free! A sorcerer's training begins with the brush. Trace each character in stroke order, and it shines, rises and casts its magic. 100 stages.\" }\n  },\n",
+  "game075": "  {\n    id: \"game075\", no: 75, date: \"2000-01-01\", icon: \"🥌\",\n    ja: { title: \"氷の魔石カーリング\", body: \"完全無料！氷の湖で魔石カーリング。魔石を引っぱって放し、奥の魔法陣の中心をねらおう。氷の魔物の石をはじき出すとボーナス。全3エンド。\" },\n    en: { title: \"Ice Rune Curling\", body: \"100% free! Rune-stone curling on a frozen lake. Pull back and release to aim for the center of the far circle. Knock out the frost-monster stones for a bonus. 3 ends.\" }\n  },\n",
+  "game076": "  {\n    id: \"game076\", no: 76, date: \"2000-01-01\", icon: \"⛳\",\n    ja: { title: \"妖精の森パターゴルフ\", body: \"完全無料！妖精の森のパターゴルフ。ボールを引っぱって放して打ち、柵ではね返らせてカップをねらおう。全9ホール。\" },\n    en: { title: \"Fairy Forest Mini Golf\", body: \"100% free! Mini golf in the fairy forest. Pull back and release to putt, bank shots off the fences, and sink the ball in the cup. 9 holes.\" }\n  },\n",
+  "game077": "  {\n    id: \"game077\", no: 77, date: \"2000-01-01\", icon: \"🏀\",\n    ja: { title: \"魔法玉シュート\", body: \"完全無料！見習い魔法使いのシュート練習。魔法玉を引っぱって放し、弧をえがいて光の輪にくぐらせよう。制限時間60秒。\" },\n    en: { title: \"Magic Orb Shot\", body: \"100% free! Shooting practice for a young wizard. Pull back and release the magic orb so it arcs through the ring of light. 60 seconds.\" }\n  },\n",
+  "game078": "  {\n    id: \"game078\", no: 78, date: \"2000-01-01\", icon: \"🔥\",\n    ja: { title: \"竜の門番\", body: \"完全無料！王城と魔王城の炎の撃ち合い。せめる番は門の6か所から炎をぶつける場所を選び、守る番は防ぐ場所を選ぶ。城のHP5を先に0にしたほうが勝ち。\" },\n    en: { title: \"Dragon Keeper\", body: \"100% free! A fire duel between the Royal Castle and the Demon King's Castle. Pick one of 6 spots to attack, then guess where to block. First to bring the other castle's 5 HP to 0 wins.\" }\n  },\n",
+  "game079": "  {\n    id: \"game079\", no: 79, date: \"2000-01-01\", icon: \"🧱\",\n    ja: { title: \"ルーン石落とし\", body: \"完全無料！落ちてくるルーン石を動かして回し、横一列をそろえて消すブロックパズル。10列消すごとにレベルアップ。\" },\n    en: { title: \"Rune Blocks\", body: \"100% free! A falling-block puzzle with magic rune stones. Move and rotate them to fill rows and clear them. The level rises every 10 rows.\" }\n  },\n",
+  "game080": "  {\n    id: \"game080\", no: 80, date: \"2000-01-01\", icon: \"🟢\",\n    ja: { title: \"スライム連鎖\", body: \"完全無料！2つ組で落ちてくるスライムを積み、同じ色を4つつなげて消す落ち物パズル。連鎖で大きく得点しよう。\" },\n    en: { title: \"Slime Chain\", body: \"100% free! A falling puzzle with slime pairs. Link 4 of the same color to pop them, and set up chains for big scores.\" }\n  },\n"
  }
 }
