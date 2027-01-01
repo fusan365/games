@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>ルーン石落とし</title>
+<title>ゴーレム倒し</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
@@ -148,7 +148,7 @@
 
   <div class="arena" id="arena">
     <div class="stage" id="stg"><canvas id="cv" tabindex="-1"></canvas></div>
-    <div class="pads" style="grid-template-columns:repeat(5, 1fr)"><button class="btn" data-m="-1" type="button" aria-label="left">◀</button><button class="btn" data-a="rot" type="button" aria-label="rotate">⟳</button><button class="btn" data-m="2" type="button" aria-label="down">▼</button><button class="btn" data-a="drop" type="button" aria-label="drop">⤓</button><button class="btn" data-m="1" type="button" aria-label="right">▶</button></div>
+    <div class="pads" style="grid-template-columns:repeat(2, 1fr)"><button class="btn" data-a="rot" type="button" aria-label="rotate">⟳</button><button class="btn" data-a="drop" type="button" aria-label="drop">⤓</button></div>
     <button class="overlay" id="overlay" type="button"><span class="big" id="ovBig"></span><span class="small" id="ovSmall"></span></button>
   </div>
   <p class="hint" id="hint" data-i18n="hint"></p>
@@ -420,7 +420,7 @@
   const HERO = ["....hhhh....", "...hhhhhh...", "...hffffh...", "...fefeff...", "....ffff....", "..aabbbbaa..", ".aabbybbbaa.", ".f.bbybbb.f.", "...kkkkkk...", "...bb..bb...", "...nn..nn..."];
   const HPAL = { h: "#d8a030", f: "#f2c9a0", e: "#201010", a: "#c0c8d8", b: "#2f6fd6", y: "#f0d050", k: "#6a3a1a", n: "#5a3414" };
   const KEY = "runeblocks";
-  const TITLE = { ja: "ルーン石<span>落とし</span>", en: "Rune <span>Blocks</span>" };
+  const TITLE = { ja: "ゴーレム<span>倒し</span>", en: "Golem <span>Breaker</span>" };
   const RANKS = [2000, 6000, 14000, 26000];
   const COLS = 10, ROWS = 20, CS = 18, BX = 12, BY = 30;
   const SHAPES = [
@@ -428,29 +428,30 @@
     [[1, 0], [2, 0], [0, 1], [1, 1]], [[0, 0], [1, 0], [1, 1], [2, 1]], [[0, 0], [0, 1], [1, 1], [2, 1]], [[2, 0], [0, 1], [1, 1], [2, 1]]
   ];
   const SIZE = [4, 2, 3, 3, 3, 3, 3], HUE = [190, 50, 280, 120, 0, 220, 30], RUNE = ["ᚠ", "ᚢ", "ᚦ", "ᚨ", "ᚱ", "ᚲ", "ᚷ"];
-  const LINEPTS = [0, 100, 300, 500, 800];
+  const LINEPTS = [0, 100, 300, 500, 800], GK = 7, GBONUS = 3000;
+  const GOLEM = ["...####...", "...####...", ".########.", "##.####.##", "#..####..#", "...####...", "...#..#...", "..##..##..", "..##..##.."];
   const T = {
     ja: { best: "ハイスコア", l1: "スコア", l2: "レベル", l3: "ライン",
-      hint: "◀▶で移動、⟳で回転、▼でゆっくり落とす、⤓で一気に落とす（PCは矢印キー・↑かXで回転・スペースで落とす）",
-      startSub: "魔法のルーン石を積み上げよう！\n落ちてくるルーン石を動かしたり回したりして、横一列をすき間なくそろえると消える。\n一度にたくさん消すほど高得点（4列で800点×レベル）。\n10列消すごとにレベルが上がり、落ちるのが速くなる。\nいちばん上まで積み上がったらおしまい。\n◀▶移動・⟳回転・▼ゆっくり・⤓一気に落とす。PCは ←→ 移動、↑/X 回転、Z 逆回転、↓ ゆっくり、スペースで一気に。",
+      hint: "ドラッグで左右に移動、タップか⟳ボタンで回転、⤓ボタンで一気に落とす（PCはマウスでも同じ。矢印キー・↑かXで回転・スペースで落とす）",
+      startSub: "ルーン石で石のゴーレムを倒そう！\nスタート時、下にゴーレムが立っている。落ちてくるルーン石で横一列をすき間なくうめると、その列が消えてゴーレムがくずれる。全部消すと退治ボーナス3000点！\n倒したあともゲームは続く。得点をのばそう。\n一度にたくさん消すほど高得点。10列ごとにレベルが上がって速くなる。上まで積み上がったらおしまい。\nドラッグで移動、タップか⟳で回転、⤓で一気に落とす（マウスも同じ）。PCは矢印キー、↑/X 回転、スペースで一気に。",
       head: "塔がいっぱい！", unit: "点", next: "つぎ", lv: "レベルアップ！", ln: ["", "", "ダブル！", "トリプル！", "ルーンマスター！"],
-      detail: (l, v, q) => "消したライン " + l + "・レベル " + v + "・4列消し " + q + " 回",
-      ranks: ["石運びの見習い", "ルーン積みの職人", "塔の建築士", "古代ルーンの賢者", "ルーン石の大魔導師"] },
+      detail: (l, v, q) => "消したライン " + l + "・レベル " + v + "・4列消し " + q + " 回" + (golemDead ? "・ゴーレム退治" : ""),
+      golemDown: "ゴーレムを倒した！", golemLeft: (n) => "ゴーレム のこり " + n, golemDone: "ゴーレム退治ずみ", ranks: ["石運びの見習い", "ゴーレム使いの弟子", "ゴーレム退治の名人", "古代ルーンの賢者", "ルーン石の大魔導師"] },
     en: { best: "High score", l1: "Score", l2: "Level", l3: "Lines",
-      hint: "◀▶ move, ⟳ rotate, ▼ soft drop, ⤓ hard drop (PC: arrows, ↑ or X rotate, Space hard drop)",
-      startSub: "Stack the magic rune stones!\nMove and rotate the falling rune stones to fill a row with no gaps and clear it.\nClearing more rows at once scores more (4 rows = 800 × level).\nEvery 10 rows the level rises and stones fall faster.\nThe game ends when the stack reaches the top.\n◀▶ move · ⟳ rotate · ▼ soft drop · ⤓ hard drop. PC: ←→ move, ↑/X rotate, Z rotate back, ↓ soft drop, Space hard drop.",
+      hint: "Drag to move left and right, tap or press ⟳ to rotate, ⤓ to drop at once (PC: the same with the mouse, or arrows, ↑ or X to rotate, Space to drop)",
+      startSub: "Break the stone golem with rune stones!\nA golem stands at the bottom at the start. Fill a row with no gaps using the falling rune stones to clear it and crumble the golem. Clear all of it for a 3000-point bonus!\nThe game keeps going after the golem falls, so keep scoring.\nClearing more rows at once scores more. Every 10 rows the level rises and stones fall faster. The game ends when the stack reaches the top.\nDrag to move, tap or ⟳ to rotate, ⤓ to drop at once (the mouse works too). PC: arrow keys, ↑/X rotate, Space hard drop.",
       head: "The tower is full!", unit: "pts", next: "Next", lv: "Level up!", ln: ["", "", "Double!", "Triple!", "Rune Master!"],
-      detail: (l, v, q) => "Lines " + l + " · level " + v + " · 4-row clears " + q,
-      ranks: ["Stone Carrier", "Rune Stacker", "Tower Builder", "Ancient Rune Sage", "Grand Rune Archmage"] }
+      detail: (l, v, q) => "Lines " + l + " · level " + v + " · 4-row clears " + q + (golemDead ? " · golem defeated" : ""),
+      golemDown: "The golem is down!", golemLeft: (n) => "Golem left " + n, golemDone: "Golem defeated", ranks: ["Stone Carrier", "Golem Apprentice", "Golem Breaker", "Ancient Rune Sage", "Grand Rune Archmage"] }
   };
   let best = Number(store.get(KEY + "-best")) || 0;
-  let board = [], cur = null, nextK = 0, bag = [], score = 0, level = 1, lines = 0, quads = 0, fallT = 0, das = 0, dasDir = 0, clearing = [], clearT = 0, msg = "", msgT = 0, dead = false, lockT = 0;
+  let golemDead = false, board = [], cur = null, nextK = 0, bag = [], score = 0, level = 1, lines = 0, quads = 0, fallT = 0, das = 0, dasDir = 0, clearing = [], clearT = 0, msg = "", msgT = 0, dead = false, lockT = 0;
   function newBag() { bag = shuffle([0, 1, 2, 3, 4, 5, 6]); }
   function draw7() { if (!bag.length) newBag(); return bag.pop(); }
   function cells(p) { return p.c.map(([x, y]) => [p.x + x, p.y + y]); }
   function fits(p) { return cells(p).every(([x, y]) => x >= 0 && x < COLS && y < ROWS && (y < 0 || board[y][x] < 0)); }
   function spawn() { const k = nextK; nextK = draw7(); cur = { k, c: SHAPES[k].map((q) => q.slice()), x: k === 1 ? 4 : 3, y: k === 0 ? -1 : 0 }; lockT = 0; if (!fits(cur)) { dead = true; over(900); } }
-  function init() { board = Array.from({ length: ROWS }, () => Array(COLS).fill(-1)); bag = []; nextK = draw7(); score = 0; level = 1; lines = 0; quads = 0; fallT = 0; clearing = []; clearT = 0; msg = ""; msgT = 0; dead = false; spawn(); sparks = []; texts = []; }
+  function init() { board = Array.from({ length: ROWS }, () => Array(COLS).fill(-1)); GOLEM.forEach((r, i) => { for (let x = 0; x < COLS; x++) if (r[x] === "#") board[ROWS - GOLEM.length + i][x] = GK; }); golemDead = false; bag = []; nextK = draw7(); score = 0; level = 1; lines = 0; quads = 0; fallT = 0; clearing = []; clearT = 0; msg = ""; msgT = 0; dead = false; spawn(); sparks = []; texts = []; }
   function drawStats() { stat(score, level, lines); }
   const interval = () => Math.max(0.06, 0.8 * Math.pow(0.82, level - 1));
   function move(dx, dy) { if (!cur || clearing.length) return false; const p = Object.assign({}, cur, { x: cur.x + dx, y: cur.y + dy }); if (fits(p)) { cur.x += dx; cur.y += dy; if (dx) lockT = 0; return true; } return false; }
@@ -460,14 +461,14 @@
     cells(cur).forEach(([x, y]) => { if (y >= 0) board[y][x] = cur.k; }); if (cells(cur).some(([, y]) => y < 0)) { cur = null; dead = true; over(900); return; }
     const full = []; for (let y = 0; y < ROWS; y++) if (board[y].every((v) => v >= 0)) full.push(y);
     cur = null; if (full.length) { clearing = full; clearT = 0.3; const n = full.length; score += LINEPTS[n] * level; lines += n; if (n === 4) quads++; if (t().ln[n]) { msg = t().ln[n]; msgT = 1.2; }
-      full.forEach((y) => { for (let x = 0; x < COLS; x += 2) puff(BX + x * CS + CS, BY + y * CS + CS / 2, "hsl(" + HUE[board[y][x]] + ",90%,70%)", 3, 90); });
+      full.forEach((y) => { for (let x = 0; x < COLS; x += 2) puff(BX + x * CS + CS, BY + y * CS + CS / 2, (board[y][x] === GK ? "#c8b8a0" : "hsl(" + HUE[board[y][x]] + ",90%,70%)"), 3, 90); });
       const nl = 1 + Math.floor(lines / 10); if (nl > level) { level = nl; msg = t().lv; msgT = 1.4; } drawStats(); }
     else spawn();
   }
   function hardDrop() { if (!cur || clearing.length) return; let n = 0; while (move(0, 1)) n++; score += n * 2; drawStats(); lock(); }
   function update(dt) {
     if (msgT > 0) msgT -= dt;
-    if (clearing.length) { clearT -= dt; if (clearT <= 0) { clearing.sort((a, b) => a - b).forEach((y) => { board.splice(y, 1); board.unshift(Array(COLS).fill(-1)); }); clearing = []; spawn(); } return; }
+    if (clearing.length) { clearT -= dt; if (clearT <= 0) { clearing.sort((a, b) => a - b).forEach((y) => { board.splice(y, 1); board.unshift(Array(COLS).fill(-1)); }); clearing = []; if (!golemDead && golemCount() === 0) { golemDead = true; score += GBONUS; msg = t().golemDown; msgT = 2; quake = 0.5; pop(BX + COLS * CS / 2, BY + ROWS * CS - 60, "+" + GBONUS, "#ffe08a"); puff(BX + COLS * CS / 2, BY + ROWS * CS - 60, "#c8b8a0", 40, 200); drawStats(); } spawn(); } return; }
     if (!cur) return;
     const dir = btnDir === 1 || held.ArrowRight ? 1 : btnDir === -1 || held.ArrowLeft ? -1 : 0;
     if (dir !== dasDir) { dasDir = dir; das = 0; if (dir) move(dir, 0); } else if (dir) { das += dt; if (das > 0.17) { das -= 0.05; move(dir, 0); } }
@@ -476,9 +477,16 @@
     if (cur) { const p = Object.assign({}, cur, { y: cur.y + 1 }); if (!fits(p)) { lockT += dt * 0; } }
     drawStats();
   }
+  let dg = null;
+  function onDown(p) { dg = { x0: p.x, y0: p.y, moved: false, t: performance.now() }; }
+  function onDrag(p) { if (!dg) return; const d = Math.round((p.x - dg.x0) / CS); if (Math.abs(p.x - dg.x0) > 8 || Math.abs(p.y - dg.y0) > 8) dg.moved = true; let k = 0; while (d !== 0 && k < 10) { if (!move(Math.sign(d), 0)) break; dg.x0 += Math.sign(d) * CS; k++; if (Math.round((p.x - dg.x0) / CS) === 0) break; } }
+  function onUp() { if (dg && !dg.moved && performance.now() - dg.t < 500) rotate(1); dg = null; }
+  $("stg").addEventListener("pointerdown", (e) => { try { $("stg").setPointerCapture(e.pointerId); } catch (err) {} });
   function onPad(d) { if (d.a === "rot") rotate(1); if (d.a === "drop") hardDrop(); }
   function gameKey(e) { const c = e.code; if (c === "ArrowUp" || c === "KeyX") { e.preventDefault(); rotate(1); } else if (c === "KeyZ") rotate(-1); else if (c === "Space") { e.preventDefault(); hardDrop(); } }
-  function stone(x, y, k, a) { const h = HUE[k]; ctx.globalAlpha = a == null ? 1 : a; ctx.fillStyle = lg(x, y, x + CS, y + CS, ["hsl(" + h + ",70%,68%)", "hsl(" + h + ",65%,40%)"]); ctx.fillRect(x + 1, y + 1, CS - 2, CS - 2);
+  function golemCount() { let n = 0; board.forEach((r) => r.forEach((v) => { if (v === GK) n++; })); return n; }
+  function golemStone(x, y) { ctx.fillStyle = lg(x, y, x + CS, y + CS, ["#a8a090", "#5a5448"]); ctx.fillRect(x + 1, y + 1, CS - 2, CS - 2); ctx.fillStyle = "rgba(255,255,255,0.25)"; ctx.fillRect(x + 1, y + 1, CS - 2, 2); ctx.strokeStyle = "rgba(40,30,20,0.55)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x + 4, y + 5); ctx.lineTo(x + 9, y + 9); ctx.lineTo(x + 7, y + 14); ctx.stroke(); ctx.fillStyle = "rgba(120,220,255,0.35)"; ctx.fillRect(x + 11, y + 4, 2, 6); }
+  function stone(x, y, k, a) { if (k === GK) { golemStone(x, y); return; } const h = HUE[k]; ctx.globalAlpha = a == null ? 1 : a; ctx.fillStyle = lg(x, y, x + CS, y + CS, ["hsl(" + h + ",70%,68%)", "hsl(" + h + ",65%,40%)"]); ctx.fillRect(x + 1, y + 1, CS - 2, CS - 2);
     ctx.fillStyle = "rgba(255,255,255,0.35)"; ctx.fillRect(x + 1, y + 1, CS - 2, 3); ctx.fillStyle = "rgba(0,0,0,0.25)"; ctx.fillRect(x + 1, y + CS - 4, CS - 2, 3);
     ctx.fillStyle = "rgba(255,255,255,0.7)"; ctx.font = "700 11px serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(RUNE[k], x + CS / 2, y + CS / 2 + 1); ctx.globalAlpha = 1; }
   function draw(now) {
@@ -487,6 +495,8 @@
     ctx.fillStyle = "#0c0a16"; ctx.fillRect(BX, BY, COLS * CS, ROWS * CS);
     ctx.strokeStyle = "rgba(255,255,255,0.04)"; ctx.lineWidth = 1; for (let x = 1; x < COLS; x++) { ctx.beginPath(); ctx.moveTo(BX + x * CS, BY); ctx.lineTo(BX + x * CS, BY + ROWS * CS); ctx.stroke(); } for (let y = 1; y < ROWS; y++) { ctx.beginPath(); ctx.moveTo(BX, BY + y * CS); ctx.lineTo(BX + COLS * CS, BY + y * CS); ctx.stroke(); }
     for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (board[y][x] >= 0) { if (clearing.indexOf(y) >= 0) { ctx.fillStyle = "rgba(255,255,230," + (0.5 + clearT * 1.5) + ")"; ctx.fillRect(BX + x * CS, BY + y * CS, CS, CS); } else stone(BX + x * CS, BY + y * CS, board[y][x]); }
+    if (!golemDead) { let hy = -1; for (let y = 0; y < ROWS && hy < 0; y++) if (board[y].some((v) => v === GK)) hy = y; if (hy >= 0) { const xs = []; for (let x = 0; x < COLS; x++) if (board[hy][x] === GK) xs.push(x); if (xs.length >= 2) { const cx = BX + (xs[0] + xs[xs.length - 1] + 1) / 2 * CS, cy = BY + hy * CS + CS * 0.55, gl = 0.6 + 0.4 * Math.sin(now / 250); glow(cx - 9, cy, 10, "rgba(255,80,40,1)", gl * 0.7); glow(cx + 9, cy, 10, "rgba(255,80,40,1)", gl * 0.7); ctx.fillStyle = "#ff6a3a"; ctx.fillRect(cx - 13, cy - 2, 8, 4); ctx.fillRect(cx + 5, cy - 2, 8, 4); } }
+      txt(t().golemLeft(golemCount()), BX + COLS * CS / 2, BY + 10, 11, "#ffd8b0", 800); }
     if (cur) { const g = Object.assign({}, cur); while (fits(Object.assign({}, g, { y: g.y + 1 }))) g.y++; cells(g).forEach(([x, y]) => { if (y >= 0) { ctx.strokeStyle = "hsla(" + HUE[cur.k] + ",80%,70%,0.45)"; ctx.lineWidth = 1.5; ctx.strokeRect(BX + x * CS + 2, BY + y * CS + 2, CS - 4, CS - 4); } });
       cells(cur).forEach(([x, y]) => { if (y >= 0) stone(BX + x * CS, BY + y * CS, cur.k); }); }
     // 右パネル
@@ -761,9 +771,9 @@
   $("lang").addEventListener("change", () => { if ($("rkmodal").classList.contains("show")) rkModalFill(); });
 
   /* ===== セーブ／ロード用（自動生成） ===== */
-  function __snapVars() { return { sparks: sparks, texts: texts, quake: quake, board: board, cur: cur, nextK: nextK, bag: bag, score: score, level: level, lines: lines, quads: quads, fallT: fallT, das: das, dasDir: dasDir, clearing: clearing, clearT: clearT, msg: msg, msgT: msgT, dead: dead, lockT: lockT }; }
-  function __snapRestore(o) { if ("sparks" in o) sparks = o.sparks; if ("texts" in o) texts = o.texts; if ("quake" in o) quake = o.quake; if ("board" in o) board = o.board; if ("cur" in o) cur = o.cur; if ("nextK" in o) nextK = o.nextK; if ("bag" in o) bag = o.bag; if ("score" in o) score = o.score; if ("level" in o) level = o.level; if ("lines" in o) lines = o.lines; if ("quads" in o) quads = o.quads; if ("fallT" in o) fallT = o.fallT; if ("das" in o) das = o.das; if ("dasDir" in o) dasDir = o.dasDir; if ("clearing" in o) clearing = o.clearing; if ("clearT" in o) clearT = o.clearT; if ("msg" in o) msg = o.msg; if ("msgT" in o) msgT = o.msgT; if ("dead" in o) dead = o.dead; if ("lockT" in o) lockT = o.lockT; }
-  function __snapReg() { const r = {}; try { r["rnd"] = rnd; } catch (e) {} try { r["shuffle"] = shuffle; } catch (e) {} try { r["esc"] = esc; } catch (e) {} try { r["t"] = t; } catch (e) {} try { r["clamp"] = clamp; } catch (e) {} try { r["endDrag"] = endDrag; } catch (e) {} try { r["KEY"] = KEY; } catch (e) {} try { r["TITLE"] = TITLE; } catch (e) {} try { r["RANKS"] = RANKS; } catch (e) {} try { r["COLS"] = COLS; } catch (e) {} try { r["SHAPES"] = SHAPES; } catch (e) {} try { r["SIZE"] = SIZE; } catch (e) {} try { r["LINEPTS"] = LINEPTS; } catch (e) {} try { r["T"] = T; } catch (e) {} try { r["newBag"] = newBag; } catch (e) {} try { r["draw7"] = draw7; } catch (e) {} try { r["cells"] = cells; } catch (e) {} try { r["fits"] = fits; } catch (e) {} try { r["spawn"] = spawn; } catch (e) {} try { r["init"] = init; } catch (e) {} try { r["drawStats"] = drawStats; } catch (e) {} try { r["interval"] = interval; } catch (e) {} try { r["move"] = move; } catch (e) {} try { r["rotate"] = rotate; } catch (e) {} try { r["lock"] = lock; } catch (e) {} try { r["hardDrop"] = hardDrop; } catch (e) {} try { r["update"] = update; } catch (e) {} try { r["onPad"] = onPad; } catch (e) {} try { r["gameKey"] = gameKey; } catch (e) {} try { r["stone"] = stone; } catch (e) {} try { r["draw"] = draw; } catch (e) {} try { r["resultInfo"] = resultInfo; } catch (e) {} return r; }
+  function __snapVars() { return { sparks: sparks, texts: texts, quake: quake, golemDead: golemDead, board: board, cur: cur, nextK: nextK, bag: bag, score: score, level: level, lines: lines, quads: quads, fallT: fallT, das: das, dasDir: dasDir, clearing: clearing, clearT: clearT, msg: msg, msgT: msgT, dead: dead, lockT: lockT, dg: dg }; }
+  function __snapRestore(o) { if ("sparks" in o) sparks = o.sparks; if ("texts" in o) texts = o.texts; if ("quake" in o) quake = o.quake; if ("golemDead" in o) golemDead = o.golemDead; if ("board" in o) board = o.board; if ("cur" in o) cur = o.cur; if ("nextK" in o) nextK = o.nextK; if ("bag" in o) bag = o.bag; if ("score" in o) score = o.score; if ("level" in o) level = o.level; if ("lines" in o) lines = o.lines; if ("quads" in o) quads = o.quads; if ("fallT" in o) fallT = o.fallT; if ("das" in o) das = o.das; if ("dasDir" in o) dasDir = o.dasDir; if ("clearing" in o) clearing = o.clearing; if ("clearT" in o) clearT = o.clearT; if ("msg" in o) msg = o.msg; if ("msgT" in o) msgT = o.msgT; if ("dead" in o) dead = o.dead; if ("lockT" in o) lockT = o.lockT; if ("dg" in o) dg = o.dg; }
+  function __snapReg() { const r = {}; try { r["rnd"] = rnd; } catch (e) {} try { r["shuffle"] = shuffle; } catch (e) {} try { r["esc"] = esc; } catch (e) {} try { r["t"] = t; } catch (e) {} try { r["clamp"] = clamp; } catch (e) {} try { r["endDrag"] = endDrag; } catch (e) {} try { r["KEY"] = KEY; } catch (e) {} try { r["TITLE"] = TITLE; } catch (e) {} try { r["RANKS"] = RANKS; } catch (e) {} try { r["COLS"] = COLS; } catch (e) {} try { r["SHAPES"] = SHAPES; } catch (e) {} try { r["SIZE"] = SIZE; } catch (e) {} try { r["LINEPTS"] = LINEPTS; } catch (e) {} try { r["GOLEM"] = GOLEM; } catch (e) {} try { r["T"] = T; } catch (e) {} try { r["newBag"] = newBag; } catch (e) {} try { r["draw7"] = draw7; } catch (e) {} try { r["cells"] = cells; } catch (e) {} try { r["fits"] = fits; } catch (e) {} try { r["spawn"] = spawn; } catch (e) {} try { r["init"] = init; } catch (e) {} try { r["drawStats"] = drawStats; } catch (e) {} try { r["interval"] = interval; } catch (e) {} try { r["move"] = move; } catch (e) {} try { r["rotate"] = rotate; } catch (e) {} try { r["lock"] = lock; } catch (e) {} try { r["hardDrop"] = hardDrop; } catch (e) {} try { r["update"] = update; } catch (e) {} try { r["onDown"] = onDown; } catch (e) {} try { r["onDrag"] = onDrag; } catch (e) {} try { r["onUp"] = onUp; } catch (e) {} try { r["onPad"] = onPad; } catch (e) {} try { r["gameKey"] = gameKey; } catch (e) {} try { r["golemCount"] = golemCount; } catch (e) {} try { r["golemStone"] = golemStone; } catch (e) {} try { r["stone"] = stone; } catch (e) {} try { r["draw"] = draw; } catch (e) {} try { r["resultInfo"] = resultInfo; } catch (e) {} return r; }
   function __snapMut() { const r = {};  return r; }
   function __snapCls() { return {  }; }
   const __snapTsKind = {};
