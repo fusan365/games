@@ -4,9 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ふーさんのゲーム工房 | Fu-san's Game Lab</title>
-<meta name="description" content="完全無料。ブラウザで遊べるファンタジーゲームを公開中。スマホでもPCでも、インストール不要。タップ、クリックだけの簡単操作。だれでも遊べます。ソースはGitHubで公開中！広告なし">
+<link rel="icon" type="image/jpeg" href="icon.jpg">
+<link rel="apple-touch-icon" href="icon.jpg">
+<meta name="description" content="完全無料。ブラウザで遊べるファンタジーゲームを公開中。スマホでもPCでも、インストール不要。タップ、クリックだけの簡単操作。だれでも遊べます。広告なし">
 <meta property="og:title" content="ふーさんのゲーム工房 | Fu-san's Game Lab">
-<meta property="og:description" content="完全無料。ブラウザで遊べるファンタジーゲームを公開中。スマホでもPCでも、インストール不要。タップ、クリックだけの簡単操作。だれでも遊べます。ソースはGitHubで公開中！広告なし">
+<meta property="og:description" content="完全無料。ブラウザで遊べるファンタジーゲームを公開中。スマホでもPCでも、インストール不要。タップ、クリックだけの簡単操作。だれでも遊べます。広告なし">
 <style>
   :root {
     --bg: #12131a;
@@ -38,6 +40,9 @@
     padding-block: 14px;
   }
   .logo { font-weight: 800; font-size: 18px; letter-spacing: 0.04em; text-decoration: none; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .brand img { width: 40px; height: 40px; border-radius: 50%; flex: none; }
+  @media (max-width: 420px) { .logo { font-size: 14px; white-space: nowrap; letter-spacing: 0; } .brand { gap: 8px; } .lang { width: 112px; flex: none; font-size: 14px; padding: 8px 6px; } }
   .logo span { color: var(--accent2); }
   .lang {
     background: var(--panel);
@@ -126,7 +131,13 @@
 
   .src { display: inline-flex; align-items: center; gap: 8px; margin: 4px 0 14px; padding: 8px 14px; border-radius: 999px;
     background: var(--panel); border: 1px solid var(--panel2); color: var(--text, #fff); text-decoration: none; font-size: 14px; font-weight: 700; }
-  .src + .src { margin-left: 6px; }
+  .src { margin-right: 6px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .filters button { font: inherit; font-size: 14px; min-height: 40px; padding: 6px 14px; border-radius: 999px; background: var(--panel); border: 1px solid var(--panel2); color: var(--text); cursor: pointer; }
+  .filters button[aria-pressed="true"] { background: var(--accent2); border-color: var(--accent2); color: #1c1406; font-weight: 700; }
+  .genre { align-self: flex-start; font-size: 12px; border: 1px solid var(--panel2); border-radius: 999px; padding: 1px 10px; color: var(--accent2); }
+  .rank { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .rank a { min-height: 31px; }
   .src:hover { border-color: var(--accent); }
   footer { border-top: 1px solid var(--panel2); padding-block: 20px; color: var(--sub); font-size: 13px; text-align: center; }
   :focus-visible { outline: 3px solid var(--accent2); outline-offset: 2px; }
@@ -135,7 +146,7 @@
 </head>
 <body>
 <header class="wrap top">
-  <a class="logo" id="logo" href="./">ふーさんのゲーム<span>工房</span></a>
+  <a class="brand" href="./"><img src="icon.jpg" width="40" height="40" alt=""><span class="logo" id="logo">ふーさんのゲーム<span>工房</span></span></a>
   <select class="lang" id="lang" aria-label="Language">
     <option value="ja">Japanese</option>
     <option value="en">English</option>
@@ -147,9 +158,12 @@
 <section class="hero">
   <div class="wrap">
     <h1 id="heroTitle">さあ、冒険の旅に出よう！</h1>
-    <p id="heroText">完全無料。ブラウザで遊べるファンタジーゲームを公開中。スマホでもPCでも、インストール不要。タップ、クリックだけの簡単操作。だれでも遊べます。ソースはGitHubで公開中！広告なし</p>
-    <a class="src" href="https://github.com/fusan365/games" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span id="srcLabel">GitHubでソースを見る</span></a>
+    <p id="heroText">完全無料。ブラウザで遊べるファンタジーゲームを公開中。スマホでもPCでも、インストール不要。タップ、クリックだけの簡単操作。だれでも遊べます。広告なし</p>
     <a class="src" id="blogLink" href="https://fusan365games.wordpress.com/category/ja/">📝 <span id="blogLabel">開発ブログ</span></a>
+    <a class="src" href="https://x.com/fia1029791" target="_blank" rel="noopener">𝕏 X</a>
+    <a class="src" href="https://www.threads.com/@fusan365" target="_blank" rel="noopener">@ Threads</a>
+    <a class="src" href="https://www.instagram.com/fusan365/" target="_blank" rel="noopener">📷 Instagram</a>
+    <a class="src" href="https://fusan365-tools.github.io/" target="_blank" rel="noopener">🛠 <span id="toolLabel">ツール工房</span></a>
     <div class="progress">
       <div class="row"><span id="progLabel">100本チャレンジ</span><b><span id="done">0</span> / 100</b></div>
       <div class="meter"><div id="meter" style="width:0%"></div></div>
@@ -162,10 +176,17 @@
     <h2 id="listTitle">ゲーム一覧</h2>
     <small id="listNote">新しい順</small>
   </div>
+  <div class="filters" id="filters" role="group" aria-label="Genre"></div>
   <div class="grid" id="grid"></div>
 </main>
 
-<footer class="wrap" id="footer">© ふーさんのゲーム工房</footer>
+<footer class="wrap">
+  <div class="rank">
+    <a href="https://blog.with2.net/link/?id=2143844&cid=1096" target="_blank" rel="noopener"><img src="https://blog.with2.net/img/banner/c/banner_1/br_c_1096_1.gif" alt="人気ブログランキング（ゲーム開発）"></a>
+    <a href="https://game.blogmura.com/browsergame/ranking/in?p_cid=11220814" target="_blank" rel="noopener"><img src="https://b.blogmura.com/game/browsergame/88_31.gif" width="88" height="31" alt="にほんブログ村（ブラウザゲーム）"></a>
+  </div>
+  <div id="footer">© ふーさんのゲーム工房</div>
+</footer>
 
 <script>
 {
@@ -454,20 +475,51 @@
   // 次に公開予定のゲーム（「準備中」カードとして表示）
   const NEXT = { icon: "💠", ja: "宝石の色ちがい", en: "Odd Gem Out" };
 
+  // ジャンル（アイデア表のジャンル列）。新しい番号はここにあるので、公開時の追記は不要
+  const GENRE_NAMES = {
+    action: ["アクション", "Action"], casual: ["カジュアル", "Casual"], brain: ["脳トレ", "Brain"], retro: ["レトロ", "Retro"],
+    card: ["カード", "Card"], mystery: ["推理", "Deduction"], memory: ["記憶", "Memory"], board: ["ボード", "Board"],
+    puzzle: ["パズル", "Puzzle"], idle: ["放置・育成", "Idle"], quiz: ["クイズ", "Quiz"], sports: ["スポーツ", "Sports"],
+    music: ["音楽", "Music"], word: ["言葉", "Word"], race: ["レース", "Racing"],
+    strategy: ["戦略", "Strategy"], rpg: ["RPG", "RPG"], management: ["経営", "Management"]
+  };
+  const GENRE = {
+    game001: "action", game002: "action", game003: "casual", game004: "action", game005: "brain",
+    game006: "brain", game007: "brain", game008: "retro", game009: "card", game010: "casual",
+    game011: "retro", game012: "mystery", game013: "brain", game014: "memory", game015: "memory",
+    game016: "action", game017: "casual", game018: "casual", game019: "casual", game020: "board",
+    game021: "board", game022: "board", game023: "puzzle", game024: "puzzle", game025: "puzzle",
+    game026: "puzzle", game027: "action", game028: "brain", game029: "brain", game030: "brain",
+    game031: "action", game032: "action", game033: "idle", game034: "quiz", game035: "brain",
+    game036: "puzzle", game037: "retro", game038: "retro", game039: "retro", game040: "card",
+    game041: "action", game042: "action", game043: "action", game044: "action", game045: "casual",
+    game046: "retro", game047: "race", game048: "action", game049: "action", game050: "action",
+    game051: "action", game052: "retro", game053: "retro", game054: "puzzle", game055: "puzzle",
+    game056: "puzzle", game057: "puzzle", game058: "puzzle", game059: "puzzle", game060: "puzzle",
+    game061: "puzzle", game062: "puzzle", game063: "puzzle", game064: "puzzle", game065: "board",
+    game066: "board", game067: "board", game068: "board", game069: "card", game070: "card",
+    game071: "word", game072: "music", game073: "music", game074: "action", game075: "sports",
+    game076: "sports", game077: "sports", game078: "sports", game079: "retro", game080: "puzzle",
+    game081: "puzzle", game082: "puzzle", game083: "puzzle", game084: "retro", game085: "retro",
+    game086: "retro", game087: "retro", game088: "retro", game089: "retro", game090: "retro",
+    game091: "action", game092: "retro", game093: "strategy", game094: "action", game095: "rpg",
+    game096: "rpg", game097: "retro", game098: "mystery", game099: "management", game100: "management"
+  };
+
   const T = {
     ja: {
       heroTitle: "さあ、冒険の旅に出よう！",
-      heroText: "完全無料。ブラウザで遊べるファンタジーゲームを公開中。スマホでもPCでも、インストール不要。タップ、クリックだけの簡単操作。だれでも遊べます。ソースはGitHubで公開中！広告なし",
+      heroText: "完全無料。ブラウザで遊べるファンタジーゲームを公開中。スマホでもPCでも、インストール不要。タップ、クリックだけの簡単操作。だれでも遊べます。広告なし",
       progLabel: "100本チャレンジ", listTitle: "ゲーム一覧", listNote: "新しい順",
       play: "遊ぶ", soon: "準備中", soonText: "次のゲームを制作中です。お楽しみに！",
-      srcLabel: "GitHubでソースを見る", blogLabel: "開発ブログ", level: "難易度", pageTitle: "ふーさんのゲーム工房 | Fu-san's Game Lab", footer: "© ふーさんのゲーム工房"
+      blogLabel: "開発ブログ", toolLabel: "ツール工房", level: "難易度", pageTitle: "ふーさんのゲーム工房 | Fu-san's Game Lab", footer: "© ふーさんのゲーム工房"
     },
     en: {
       heroTitle: "Let’s go on an adventure!",
-      heroText: "A completely free fantasy game, playable right in your browser. No installation required—works on both smartphones and PCs. Simple controls—just tap or click. Accessible to everyone! Source code available on GitHub! No ads.",
+      heroText: "A completely free fantasy game, playable right in your browser. No installation required—works on both smartphones and PCs. Simple controls—just tap or click. Accessible to everyone! No ads.",
       progLabel: "100-game challenge", listTitle: "Games", listNote: "Newest first",
       play: "Play", soon: "Coming soon", soonText: "The next game is in the works. Stay tuned!",
-      srcLabel: "View the source on GitHub", blogLabel: "Dev Blog", level: "Level", pageTitle: "Fu-san's Game Lab | ふーさんのゲーム工房", footer: "© Fu-san's Game Lab"
+      blogLabel: "Dev Blog", toolLabel: "Tool Workshop", level: "Level", pageTitle: "Fu-san's Game Lab | ふーさんのゲーム工房", footer: "© Fu-san's Game Lab"
     }
   };
 
@@ -479,13 +531,15 @@
 
   let lang = store.get("hub-lang") || ((navigator.language || "ja").startsWith("ja") ? "ja" : "en");
 
+  let genre = store.get("hub-genre") || "all";
+
   function render() {
     const t = T[lang];
     document.documentElement.lang = lang;
     document.title = t.pageTitle;
     document.getElementById("lang").value = lang;
     document.getElementById("logo").innerHTML = lang === "ja" ? "ふーさんのゲーム<span>工房</span>" : "Fu-san's Game <span>Lab</span>";
-    ["heroTitle", "heroText", "srcLabel", "blogLabel", "progLabel", "listTitle", "listNote", "footer"].forEach((id) => {
+    ["heroTitle", "heroText", "blogLabel", "toolLabel", "progLabel", "listTitle", "listNote", "footer"].forEach((id) => {
       document.getElementById(id).textContent = t[id];
     });
 
@@ -497,7 +551,16 @@
     const sorted = GAMES.slice().sort((a, b) => b.id.localeCompare(a.id)); // 番号の大きい順（新しい順）
     const newest = sorted.length ? sorted[0].id : null;
 
-    const cards = sorted.map((g) => {
+    const keyOf = (g) => GENRE[g.id] || "casual";
+    const counts = {};
+    sorted.forEach((g) => { counts[keyOf(g)] = (counts[keyOf(g)] || 0) + 1; });
+    if (genre !== "all" && !counts[genre]) genre = "all";
+    const li = lang === "ja" ? 0 : 1;
+    document.getElementById("filters").innerHTML = [["all", lang === "ja" ? "すべて" : "All", sorted.length]]
+      .concat(Object.keys(GENRE_NAMES).filter((k) => counts[k]).map((k) => [k, GENRE_NAMES[k][li], counts[k]]))
+      .map((x) => '<button type="button" data-g="' + x[0] + '" aria-pressed="' + (x[0] === genre) + '">' + esc(x[1]) + " (" + x[2] + ")</button>").join("");
+
+    const cards = sorted.filter((g) => genre === "all" || keyOf(g) === genre).map((g) => {
       const no = "No." + g.id.replace(/\D/g, "").replace(/^0+/, "");
       const isNew = g.id === newest;
       return '<a class="card" href="' + esc(g.id) + '/">' +
@@ -507,6 +570,7 @@
           (isNew ? '<span class="badge new">NEW</span>' : '') +
         '</div>' +
         '<div class="info">' +
+          '<span class="genre">' + esc(GENRE_NAMES[keyOf(g)][li]) + '</span>' +
           '<h3>' + esc(g[lang].title) + '</h3>' +
           '<p>' + esc(g[lang].text) + '</p>' +
           '<div class="meta"><span>' + esc(g.date) + '</span>' +
@@ -515,7 +579,7 @@
         '</div></a>';
     });
 
-    if (NEXT && GAMES.length < 100) {
+    if (NEXT && genre === "all" && GAMES.length < 100) {
       cards.push('<div class="card soon">' +
         '<div class="thumb">' + esc(NEXT.icon) + '<span class="badge">No.' + (GAMES.length + 1) + '</span></div>' +
         '<div class="info"><h3>' + esc(NEXT[lang]) + '</h3><p>' + esc(t.soonText) + '</p>' +
@@ -529,6 +593,15 @@
     lang = e.target.value;
     store.set("hub-lang", lang);
     render();
+  });
+
+  document.getElementById("filters").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    genre = b.dataset.g;
+    store.set("hub-genre", genre);
+    render();
+    document.querySelector('#filters [data-g="' + genre + '"]').focus();
   });
 
   render();
